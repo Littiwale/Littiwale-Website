@@ -3273,6 +3273,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.getElementById('checkout-total').textContent = '₹0';
                 const chkDiscountRow = document.getElementById('checkout-discount-row');
                 if (chkDiscountRow) chkDiscountRow.style.display = 'none';
+                const placeBtn = document.getElementById('checkout-place-order-btn');
+                const browseBtn = document.getElementById('checkout-empty-browse-btn');
+                const mobileBar = document.getElementById('checkout-mobile-sticky-bar');
+                if (placeBtn) placeBtn.style.display = 'none';
+                if (browseBtn) browseBtn.style.display = 'block';
+                if (mobileBar) mobileBar.style.display = 'none';
+                document.body.classList.remove('has-checkout-mobile-bar');
             }
         } else {
             container.innerHTML = '';
@@ -3498,6 +3505,16 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 const chkTotalEl = document.getElementById('checkout-total');
                 if (chkTotalEl) chkTotalEl.textContent = `₹${finalTotal}`;
+
+                const placeBtn = document.getElementById('checkout-place-order-btn');
+                const browseBtn = document.getElementById('checkout-empty-browse-btn');
+                const mobileBar = document.getElementById('checkout-mobile-sticky-bar');
+                const mobileTotal = document.getElementById('checkout-mobile-total');
+                if (placeBtn) placeBtn.style.display = 'block';
+                if (browseBtn) browseBtn.style.display = 'none';
+                if (mobileTotal) mobileTotal.textContent = `₹${finalTotal}`;
+                if (mobileBar) mobileBar.style.display = '';
+                document.body.classList.add('has-checkout-mobile-bar');
             }
         }
         
@@ -4014,7 +4031,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function toggleCart() {
+            const willOpen = !cartDrawer.classList.contains('open');
             cartDrawer.classList.toggle('open');
+            document.body.style.overflow = willOpen ? 'hidden' : '';
             syncStickyCartBarVisibility();
         }
         
@@ -4031,6 +4050,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('lw-sticky-view-cart-btn')?.addEventListener('click', () => {
             cartDrawer.classList.add('open');
+            document.body.style.overflow = 'hidden';
             syncStickyCartBarVisibility();
         });
 
@@ -4659,6 +4679,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 whatsappPhone: whatsappPhone,
                 deliveryAddress: address,
                 landmark: landmark,
+                store: sessionStorage.getItem('littiWaleLocation') || 'cloud',
                 deliveryLocation: sessionStorage.getItem('littiWaleLocation') || 'cloud',
                 orderType: isDelivery ? 'delivery' : 'takeaway',
                 items: cart.map(item => ({
@@ -4688,47 +4709,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const cleanCustPhone = String(phone || '').replace(/\D/g, '').slice(-10);
 
-            // Save Customer Profile for Instant Reorder & Auto-Fill
-            if (cleanCustPhone) {
-                localStorage.setItem('littiwale_customer_phone', cleanCustPhone);
-                if (isDelivery && address && !address.toLowerCase().includes('self pickup')) {
-                    localStorage.setItem('littiwale_customer_profile', JSON.stringify({
-                        name: name,
-                        phone: cleanCustPhone,
-                        email: custEmail || '',
-                        address: address,
-                        landmark: landmark || ''
-                    }));
-                } else {
-                    const existingProfile = JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}');
-                    const prevRealAddr = (existingProfile.address && !existingProfile.address.toLowerCase().includes('self pickup')) ? existingProfile.address : '';
-                    localStorage.setItem('littiwale_customer_profile', JSON.stringify({
-                        name: name,
-                        phone: cleanCustPhone,
-                        email: custEmail || existingProfile.email || '',
-                        address: prevRealAddr,
-                        landmark: existingProfile.landmark || ''
-                    }));
-                }
-
-                // Supabase customer sync in background
-                const apiBase = window.ADMIN_API_BASE_URL || 'http://localhost:5001/api';
-                fetch(`${apiBase}/customers/${cleanCustPhone}`, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, whatsapp_phone: whatsappPhone || phone, email: custEmail || '' })
-                }).catch(() => {});
-
-                if (isDelivery && address && !address.toLowerCase().includes('self pickup')) {
-                    fetch(`${apiBase}/customers/${cleanCustPhone}/addresses`, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ address, landmark: landmark || '' })
-                    }).catch(() => {});
-                }
-            }
-
-            // Build WhatsApp Message
+            // Build WhatsApp Message (before order clear)
             const message = window.buildWhatsAppMessage({
                 isCOD,
                 cart,
@@ -4740,7 +4721,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 discountAmount: typeof discountAmount !== 'undefined' ? discountAmount : 0,
                 selectedPaymentMode,
                 name,
-                phone,
+                phone: cleanCustPhone || phone,
                 address,
                 restaurantNote
             });
@@ -4749,7 +4730,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = 'https://wa.me/' + phoneTarget + '?text=' + encodedMessage;
 
-            // ⚡ Save order to database FIRST (only cache active order if DB insert succeeds)
+            // ⚡ Save order to database FIRST (also atomically creates/links customer account + PIN + JWT token)
             let createdOrder = null;
             try {
                 const saveResult = await saveOrderToDatabase(orderPayload);
@@ -4767,6 +4748,34 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
                 window.showAlert('Order could not be saved. Please verify the delivery address and try again.', { title: 'Order Not Placed', icon: '⚠️', type: 'error' });
                 return;
+            }
+
+            // Auto-create / update logged-in customer session seamlessly from checkout details
+            const existingProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; } })();
+            const serverCust = createdOrder && createdOrder.customer ? createdOrder.customer : {};
+            const finalPhone = serverCust.phone || cleanCustPhone || '';
+            const finalAddress = (isDelivery && address && !address.toLowerCase().includes('self pickup'))
+                ? address
+                : ((existingProfile.address && !existingProfile.address.toLowerCase().includes('self pickup')) ? existingProfile.address : '');
+            const mergedProfile = {
+                id: serverCust.id || existingProfile.id || undefined,
+                name: serverCust.name || name || existingProfile.name || 'Customer',
+                phone: finalPhone,
+                email: serverCust.email || custEmail || existingProfile.email || '',
+                whatsapp: whatsappPhone || finalPhone,
+                address: finalAddress,
+                landmark: (isDelivery ? landmark : existingProfile.landmark) || '',
+                addresses: Array.isArray(serverCust.addresses) ? serverCust.addresses : (Array.isArray(existingProfile.addresses) ? existingProfile.addresses : [])
+            };
+            if (finalPhone || mergedProfile.email) {
+                if (finalPhone) localStorage.setItem('littiwale_customer_phone', finalPhone);
+                localStorage.setItem('littiwale_customer_profile', JSON.stringify(mergedProfile));
+                localStorage.setItem('littiwale_customer_user', JSON.stringify(mergedProfile));
+                if (createdOrder && createdOrder.token) {
+                    localStorage.setItem('littiwale_customer_token', createdOrder.token);
+                }
+                localStorage.removeItem('littiwale_is_guest');
+                if (typeof updateNavAuthButton === 'function') updateNavAuthButton();
             }
 
             const confirmedOrderId = (createdOrder && (createdOrder.orderId || createdOrder._id || createdOrder.id)) || trackingId;
@@ -4814,6 +4823,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             paymentModal.classList.remove('show');
             cartDrawer.classList.remove('open');
+            document.body.style.overflow = '';
 
             // Store whatsapp url for fallback/resend on track page
             try {
@@ -4848,14 +4858,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
             
-            const phoneRegex = /^(\+91\d{10}|0\d{10}|\d{10})$/;
-            if (!phoneRegex.test(phone)) {
+            const phoneDigits = String(phone || '').replace(/\D/g, '');
+            const isValidPhone = phoneDigits.length === 10 || (phoneDigits.length === 12 && phoneDigits.startsWith('91')) || (phoneDigits.length === 11 && phoneDigits.startsWith('0'));
+            if (!isValidPhone) {
                 window.showAlert('Please enter a valid 10-digit Indian phone number.', { title: 'Invalid Phone', icon: '📱', type: 'error' });
-                phoneInput.style.borderColor = 'red';
-                phoneInput.focus();
+                if (phoneInput) {
+                    phoneInput.style.borderColor = 'red';
+                    phoneInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    phoneInput.focus();
+                }
                 return;
-            } else {
+            } else if (phoneInput) {
                 phoneInput.style.borderColor = '';
+            }
+
+            const sameWaChk = document.getElementById('same-whatsapp-chk');
+            const waInput = document.getElementById('checkout-whatsapp');
+            if (sameWaChk && !sameWaChk.checked && waInput && waInput.value.trim()) {
+                const waDigits = waInput.value.replace(/\D/g, '');
+                const isValidWa = waDigits.length === 10 || (waDigits.length === 12 && waDigits.startsWith('91')) || (waDigits.length === 11 && waDigits.startsWith('0'));
+                if (!isValidWa) {
+                    window.showAlert('Please enter a valid 10-digit WhatsApp number.', { title: 'Invalid WhatsApp', icon: '💬', type: 'warning' });
+                    waInput.style.borderColor = 'red';
+                    waInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    waInput.focus();
+                    return;
+                }
+                waInput.style.borderColor = '';
             }
 
             currentOrderSubtotal = 0;
@@ -4900,18 +4929,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem('littiWaleOrderType', deliveryRadio.checked ? 'delivery' : 'takeaway');
                 }
 
-                // Check if user is logged in or already continuing as guest
-                const isCustomerLoggedIn = Boolean(
-                    localStorage.getItem('littiwale_customer_profile') || 
-                    localStorage.getItem('littiwale_customer_user') || 
-                    localStorage.getItem('littiwale_customer_phone')
-                );
-
-                if (isCustomerLoggedIn) {
-                    window.location.href = 'checkout.html';
-                } else {
-                    window.openCheckoutAuthModal();
-                }
+                // Proceed directly to checkout without blocking guests with an auth popup
+                document.body.style.overflow = '';
+                window.location.href = 'checkout.html';
             });
         }
 
@@ -4991,22 +5011,54 @@ document.addEventListener('DOMContentLoaded', () => {
         if (pageCheckoutBtn) {
             pageCheckoutBtn.addEventListener('click', (e) => {
                 e.preventDefault();
-                
-                const name = document.getElementById('checkout-name')?.value.trim();
-                const phone = document.getElementById('checkout-phone')?.value.trim();
-                const address = document.getElementById('checkout-address')?.value.trim();
+
+                if (window.isRestaurantCurrentlyOpen === false) {
+                    const overlay = document.getElementById('restaurant-closed-overlay');
+                    if (overlay) overlay.classList.add('show');
+                    return;
+                }
+
+                if (!cart || cart.length === 0) {
+                    window.showAlert('Your cart is empty. Please add items from the menu before placing an order.', { title: 'Empty Cart', icon: '🛒', type: 'warning' });
+                    return;
+                }
+
+                const nameInput = document.getElementById('checkout-name');
+                const phoneInputEl = document.getElementById('checkout-phone');
+                const addrInput = document.getElementById('checkout-address');
+                const name = nameInput?.value.trim();
+                const phone = phoneInputEl?.value.trim();
+                const address = addrInput?.value.trim();
                 const isDelivery = document.getElementById('checkout-type-delivery')?.checked;
                 
-                if (!name || !phone) {
-                    window.showAlert('Please fill in your Name and Phone Number to continue.', { title: 'Missing Details', icon: '📝', type: 'warning' });
+                if (!name) {
+                    window.showAlert('Please enter your Name to continue.', { title: 'Name Required', icon: '📝', type: 'warning' });
+                    nameInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    nameInput?.focus();
+                    return;
+                }
+                if (!phone) {
+                    window.showAlert('Please enter your 10-digit Phone Number to continue.', { title: 'Phone Required', icon: '📱', type: 'warning' });
+                    phoneInputEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    phoneInputEl?.focus();
                     return;
                 }
                 if (isDelivery && !address) {
                     window.showAlert('Please provide your delivery address.', { title: 'Address Required', icon: '📍', type: 'warning' });
+                    addrInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    addrInput?.focus();
                     return;
                 }
 
                 executeCheckout('checkout-name', 'checkout-phone', 'checkout-address', 'checkout-type-delivery');
+            });
+        }
+
+        const mobileCheckoutBtn = document.getElementById('checkout-mobile-place-order-btn');
+        if (mobileCheckoutBtn && pageCheckoutBtn) {
+            mobileCheckoutBtn.addEventListener('click', (e) => {
+                e.preventDefault();
+                pageCheckoutBtn.click();
             });
         }
         
@@ -5166,8 +5218,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 container.innerHTML += html;
             });
 
+            btnsContainer.className = 'lw-upsell-footer-sticky';
             btnsContainer.innerHTML = `
-                <button id="btn-upsell-refresh" class="btn btn-outline btn-block mb-2 py-3" style="font-size:1rem; border-color:var(--primary-color); color:var(--primary-color); font-weight:700; border-radius:10px; cursor:pointer;">Show More Options <i class="fas fa-sync-alt" style="font-size:0.9em; margin-left:5px;"></i></button>
+                <button id="btn-upsell-refresh" class="btn btn-outline btn-block mb-2 py-2" style="font-size:0.92rem; border-color:var(--primary-color); color:var(--primary-color); font-weight:700; border-radius:10px; cursor:pointer;">Show More Options <i class="fas fa-sync-alt" style="font-size:0.9em; margin-left:5px;"></i></button>
                 <button id="btn-continue-order" class="btn btn-primary btn-block py-3" style="font-size:1.05rem; font-weight:800; border-radius:10px; cursor:pointer;">Continue with current order &rarr;</button>
             `;
 
@@ -5188,14 +5241,14 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!upsellModal) {
                 const upsellHTML = `
                     <div id="upsell-modal" class="payment-modal">
-                        <div class="payment-modal-content" style="max-height: 80vh; overflow-y: auto;">
+                        <div class="payment-modal-content" style="max-height: 84dvh; display: flex; flex-direction: column; overflow: hidden; padding: 24px 20px 14px;">
                             <span id="close-upsell-modal" class="close-btn" style="position: absolute; right: 15px; top: 15px;">&times;</span>
-                            <h3 class="text-center mb-2" style="font-family: var(--font-heading); font-size: 1.4rem;">You may also like this 😋</h3>
+                            <h3 class="text-center mb-2" style="font-family: var(--font-heading); font-size: 1.35rem; flex-shrink: 0;">You may also like this 😋</h3>
                             
-                            <div id="upsell-items-container" style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; margin-top:20px;">
+                            <div id="upsell-items-container" style="display: flex; flex-direction: column; gap: 12px; margin-top: 14px; overflow-y: auto; flex: 1; min-height: 0; padding-right: 2px;">
                             </div>
                             
-                            <div id="upsell-buttons-container"></div>
+                            <div id="upsell-buttons-container" style="flex-shrink: 0; padding-top: 12px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.1);"></div>
                         </div>
                     </div>
                 `;
@@ -5670,12 +5723,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (checkoutTypeDel && checkoutTypeTake) {
         const savedOrderType = localStorage.getItem('littiWaleOrderType') || 'delivery';
         let cachedUserDeliveryAddress = '';
+        let cachedUserDeliveryLandmark = '';
 
         const updateAddressVisibility = () => {
             const addrInput = document.getElementById('checkout-address');
+            const landmarkInput = document.getElementById('checkout-landmark');
+            const delLabel = checkoutTypeDel.closest('.order-type-label');
+            const takeLabel = checkoutTypeTake.closest('.order-type-label');
+            if (delLabel) delLabel.style.borderColor = checkoutTypeDel.checked ? 'var(--primary-color)' : '#444';
+            if (takeLabel) takeLabel.style.borderColor = checkoutTypeTake.checked ? 'var(--primary-color)' : '#444';
+
             if (checkoutTypeTake.checked) {
                 if (addrInput && addrInput.value.trim() && !addrInput.value.toLowerCase().includes('self pickup')) {
                     cachedUserDeliveryAddress = addrInput.value.trim();
+                }
+                if (landmarkInput && landmarkInput.value.trim()) {
+                    cachedUserDeliveryLandmark = landmarkInput.value.trim();
                 }
                 if (checkoutAddressBlock) checkoutAddressBlock.style.display = 'none';
                 if (takeawayInfoBlock) takeawayInfoBlock.style.display = 'block';
@@ -5685,14 +5748,36 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (takeawayInfoBlock) takeawayInfoBlock.style.display = 'none';
                 localStorage.setItem('littiWaleOrderType', 'delivery');
                 
-                // If address input is empty or polluted with 'Self Pickup', restore the real address
+                // Restore delivery address & landmark seamlessly (cached -> selected saved pill -> profile -> addresses[0])
                 if (addrInput) {
                     const currentVal = addrInput.value.trim();
                     if (!currentVal || currentVal.toLowerCase().includes('self pickup')) {
-                        const fallbackProfile = JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}');
-                        const realProfileAddr = (fallbackProfile.address && !fallbackProfile.address.toLowerCase().includes('self pickup')) ? fallbackProfile.address : '';
-                        addrInput.value = cachedUserDeliveryAddress || realProfileAddr || '';
+                        let restoredAddr = cachedUserDeliveryAddress;
+                        let restoredLandmark = cachedUserDeliveryLandmark;
+                        if (!restoredAddr && Array.isArray(customerSavedAddressesCache) && customerSavedAddressesCache.length > 0) {
+                            const picked = customerSavedAddressesCache.find(a => a.id === selectedSavedAddressId)
+                                || customerSavedAddressesCache.find(a => a.isDefault)
+                                || customerSavedAddressesCache[0];
+                            if (picked && picked.address) {
+                                restoredAddr = picked.address;
+                                restoredLandmark = restoredLandmark || picked.landmark || '';
+                            }
+                        }
+                        if (!restoredAddr) {
+                            const fallbackProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; } })();
+                            const realProfileAddr = (fallbackProfile.address && !fallbackProfile.address.toLowerCase().includes('self pickup')) ? fallbackProfile.address : '';
+                            const arrayAddrObj = Array.isArray(fallbackProfile.addresses) ? (fallbackProfile.addresses.find(a => a.isDefault) || fallbackProfile.addresses[0]) : null;
+                            restoredAddr = realProfileAddr || (arrayAddrObj && arrayAddrObj.address) || '';
+                            restoredLandmark = restoredLandmark || fallbackProfile.landmark || (arrayAddrObj && arrayAddrObj.landmark) || '';
+                        }
+                        addrInput.value = restoredAddr || '';
+                        if (landmarkInput && !landmarkInput.value.trim() && restoredLandmark) {
+                            landmarkInput.value = restoredLandmark;
+                        }
                     }
+                }
+                if (Array.isArray(customerSavedAddressesCache) && customerSavedAddressesCache.length > 0) {
+                    renderSavedAddressPills(customerSavedAddressesCache);
                 }
             }
             if (typeof updateCartUI === 'function') updateCartUI();
@@ -6864,17 +6949,26 @@ window.fetchCustomerOrders = async function(identifier) {
         const avatarUrl = finalCustomer?.avatarUrl || '';
         const initial = custName.charAt(0).toUpperCase() || 'L';
 
-        // Address resolution
-        let address = '';
-        let landmark = '';
-        if (finalCustomer?.address && typeof finalCustomer.address === 'string') {
-            address = finalCustomer.address;
-            landmark = finalCustomer.landmark || '';
-        } else if (Array.isArray(finalCustomer?.addresses) && finalCustomer.addresses.length > 0) {
-            const defAddr = finalCustomer.addresses.find(a => a.isDefault) || finalCustomer.addresses[0];
-            address = defAddr?.address || '';
-            landmark = defAddr?.landmark || '';
+        // Multi-address resolution
+        let addressesList = Array.isArray(finalCustomer?.addresses) ? [...finalCustomer.addresses] : [];
+        if (addressesList.length === 0 && finalCustomer?.address && typeof finalCustomer.address === 'string' && !finalCustomer.address.toLowerCase().includes('self pickup')) {
+            addressesList.push({
+                id: 'addr_primary',
+                label: 'Home',
+                name: custName,
+                phone: custPhone,
+                address: finalCustomer.address,
+                landmark: finalCustomer.landmark || '',
+                latitude: finalCustomer.latitude || null,
+                longitude: finalCustomer.longitude || null,
+                isDefault: true
+            });
         }
+        window.cachedCustomerProfileData = finalCustomer;
+        window.cachedCustomerAddresses = addressesList;
+        const defAddr = addressesList.find(a => a.isDefault) || addressesList[0] || null;
+        const address = defAddr?.address || '';
+        const landmark = defAddr?.landmark || finalCustomer?.landmark || '';
 
         // Active Order in progress check
         const activeOrder = orders.find(o => o.status === 'pending' || o.status === 'accepted' || o.status === 'confirmed' || o.status === 'dispatched');
@@ -6997,7 +7091,7 @@ window.fetchCustomerOrders = async function(identifier) {
                         📦 My Orders (${orders.length})
                     </button>
                     <button type="button" id="cust-tab-address" onclick="window.switchProfileTab('address')" style="flex:1; padding:10px; font-size:13px; font-weight:800; border:none; border-radius:8px; background:transparent; color:#cbd5e1; cursor:pointer; transition:all 0.2s ease;">
-                        📍 Saved Address
+                        📍 Saved Addresses (${addressesList.length})
                     </button>
                     <button type="button" id="cust-tab-security" onclick="window.switchProfileTab('security')" style="flex:1; padding:10px; font-size:13px; font-weight:800; border:none; border-radius:8px; background:transparent; color:#cbd5e1; cursor:pointer; transition:all 0.2s ease;">
                         🔒 Security & PIN
@@ -7010,33 +7104,75 @@ window.fetchCustomerOrders = async function(identifier) {
                     ${ordersListHtml}
                 </div>
 
-                <!-- SECTION 2: SAVED ADDRESS WITH GPS LIVE LOCATION -->
+                <!-- SECTION 2: MULTI-ADDRESS BOOK WITH GPS LIVE LOCATION -->
                 <div id="cust-sec-address" style="display:none;">
-                    ${address ? `
-                        <div style="background:rgba(255,255,255,0.03); border:1px solid rgba(245,158,11,0.25); border-radius:16px; padding:20px; margin-bottom:18px;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-                                <span style="font-size:11px; font-weight:800; text-transform:uppercase; color:#f59e0b; letter-spacing:0.8px;">📍 Primary Delivery Address</span>
-                                <button type="button" onclick="window.toggleAddressEditForm()" style="background:rgba(245,158,11,0.15); border:1px solid #f59e0b; color:#f59e0b; font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:6px; cursor:pointer;">✏️ Edit Address</button>
-                            </div>
-                            <div style="font-size:14.5px; color:#ffffff; font-weight:700;">${custName} ${custPhone ? `• 📱 +91 ${custPhone}` : ''}</div>
-                            <div style="font-size:13.5px; color:#cbd5e1; margin-top:4px; line-height:1.45;">${address}</div>
-                            ${landmark ? `<div style="font-size:12.5px; color:#94a3b8; margin-top:3px;">📍 Landmark: ${landmark}</div>` : ''}
-                            ${finalCustomer?.latitude && finalCustomer?.longitude ? `
-                                <div style="margin-top:12px; padding:10px 14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.25); border-radius:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
-                                    <span style="font-size:12px; color:#22c55e; font-weight:700;">📍 GPS Linked (${Number(finalCustomer.latitude).toFixed(4)}, ${Number(finalCustomer.longitude).toFixed(4)})</span>
-                                    <a href="https://maps.google.com/?q=${finalCustomer.latitude},${finalCustomer.longitude}" target="_blank" style="font-size:11.5px; color:#38bdf8; text-decoration:none; font-weight:800;">🗺️ Open in Google Maps →</a>
-                                </div>
-                            ` : ''}
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                        <div>
+                            <h4 style="margin:0; font-size:15px; font-weight:800; color:#fff;">📍 Your Saved Delivery Addresses</h4>
+                            <div style="font-size:12px; color:#94a3b8; margin-top:2px;">Add Home, Office, or multiple Barbil addresses for 1-tap checkout</div>
+                        </div>
+                        <button type="button" onclick="window.openNewCustomerAddressForm()" style="background:linear-gradient(135deg, #f59e0b, #d97706); color:#000; border:none; padding:8px 14px; border-radius:9px; font-size:12.5px; font-weight:800; cursor:pointer; font-family:'Poppins',sans-serif; box-shadow:0 4px 14px rgba(245,158,11,0.3);">
+                            ➕ Add New Address
+                        </button>
+                    </div>
+
+                    ${addressesList.length > 0 ? `
+                        <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
+                            ${addressesList.map(addrItem => {
+                                const lbl = addrItem.label || 'Saved';
+                                const lblIcon = lbl.toLowerCase().includes('home') ? '🏠' : (lbl.toLowerCase().includes('office') || lbl.toLowerCase().includes('work') ? '🏢' : '📍');
+                                const isDef = Boolean(addrItem.isDefault);
+                                const safeAddrId = String(addrItem.id || '').replace(/'/g, "\\'");
+                                return `
+                                    <div style="background:rgba(255,255,255,0.03); border:1px solid ${isDef ? 'rgba(245,158,11,0.45)' : 'rgba(255,255,255,0.1)'}; border-radius:14px; padding:16px;">
+                                        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+                                            <div style="display:flex; align-items:center; gap:8px;">
+                                                <span style="background:rgba(245,158,11,0.14); color:#fbbf24; border:1px solid rgba(245,158,11,0.3); font-size:11.5px; font-weight:800; padding:3px 10px; border-radius:20px;">${lblIcon} ${window.escapeOrderItemName(lbl)}</span>
+                                                ${isDef ? '<span style="background:rgba(34,197,94,0.16); color:#4ade80; border:1px solid rgba(34,197,94,0.35); font-size:11px; font-weight:800; padding:2px 8px; border-radius:12px;">✓ Default</span>' : ''}
+                                            </div>
+                                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                                                ${!isDef ? `<button type="button" onclick="window.setCustomerDefaultAddress('${safeAddrId}')" style="background:rgba(34,197,94,0.14); border:1px solid rgba(34,197,94,0.35); color:#4ade80; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">Set Default</button>` : ''}
+                                                <button type="button" onclick="window.editCustomerAddress('${safeAddrId}')" style="background:rgba(245,158,11,0.15); border:1px solid rgba(245,158,11,0.45); color:#f59e0b; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">✏️ Edit</button>
+                                                ${addressesList.length > 1 ? `<button type="button" onclick="window.deleteCustomerAddress('${safeAddrId}')" style="background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.35); color:#f87171; font-size:11.5px; font-weight:700; padding:4px 10px; border-radius:6px; cursor:pointer;">🗑️ Delete</button>` : ''}
+                                            </div>
+                                        </div>
+                                        <div style="font-size:13.5px; color:#ffffff; font-weight:700;">${window.escapeOrderItemName(addrItem.name || custName)} ${(addrItem.phone || custPhone) ? `• 📱 +91 ${window.escapeOrderItemName(addrItem.phone || custPhone)}` : ''}</div>
+                                        <div style="font-size:13.5px; color:#cbd5e1; margin-top:4px; line-height:1.45;">${window.escapeOrderItemName(addrItem.address || '')}</div>
+                                        ${addrItem.landmark ? `<div style="font-size:12px; color:#94a3b8; margin-top:3px;">📍 Landmark: ${window.escapeOrderItemName(addrItem.landmark)}</div>` : ''}
+                                        ${addrItem.latitude && addrItem.longitude ? `
+                                            <div style="margin-top:10px; padding:8px 12px; background:rgba(34,197,94,0.08); border:1px solid rgba(34,197,94,0.25); border-radius:8px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                                                <span style="font-size:11.5px; color:#22c55e; font-weight:700;">📍 GPS Linked (${Number(addrItem.latitude).toFixed(4)}, ${Number(addrItem.longitude).toFixed(4)})</span>
+                                                <a href="https://maps.google.com/?q=${addrItem.latitude},${addrItem.longitude}" target="_blank" style="font-size:11.5px; color:#38bdf8; text-decoration:none; font-weight:800;">🗺️ Open in Maps →</a>
+                                            </div>
+                                        ` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
                         </div>
                     ` : ''}
 
                     <!-- Address Add / Edit Form -->
-                    <div id="cust-address-form-box" style="${address ? 'display:none;' : 'display:block;'} background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:20px;">
-                        <h4 style="font-size:14.5px; font-weight:800; color:#f59e0b; margin-bottom:14px;">🏠 ${address ? 'Edit Delivery Address' : 'Add New Delivery Address'}</h4>
+                    <div id="cust-address-form-box" style="${addressesList.length > 0 ? 'display:none;' : 'display:block;'} background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); border-radius:16px; padding:20px;">
+                        <h4 id="cust-addr-form-heading" style="font-size:14.5px; font-weight:800; color:#f59e0b; margin-bottom:14px;">🏠 Add New Delivery Address</h4>
                         <form onsubmit="window.handleSaveCustomerAddress(event)">
+                            <input type="hidden" id="cust-addr-editing-id" value="">
+                            <div style="margin-bottom:14px;">
+                                <label style="font-size:11px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:6px; text-transform:uppercase;">Address Label</label>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <label style="flex:1; min-width:85px; display:flex; align-items:center; justify-content:center; gap:5px; padding:8px; background:#161822; border:1px solid rgba(255,255,255,0.15); border-radius:8px; font-size:12.5px; color:#fff; cursor:pointer;">
+                                        <input type="radio" name="custAddrLabel" value="Home" checked style="accent-color:#f59e0b;"> 🏠 Home
+                                    </label>
+                                    <label style="flex:1; min-width:85px; display:flex; align-items:center; justify-content:center; gap:5px; padding:8px; background:#161822; border:1px solid rgba(255,255,255,0.15); border-radius:8px; font-size:12.5px; color:#fff; cursor:pointer;">
+                                        <input type="radio" name="custAddrLabel" value="Office" style="accent-color:#f59e0b;"> 🏢 Office
+                                    </label>
+                                    <label style="flex:1; min-width:85px; display:flex; align-items:center; justify-content:center; gap:5px; padding:8px; background:#161822; border:1px solid rgba(255,255,255,0.15); border-radius:8px; font-size:12.5px; color:#fff; cursor:pointer;">
+                                        <input type="radio" name="custAddrLabel" value="Other" style="accent-color:#f59e0b;"> 📍 Other
+                                    </label>
+                                </div>
+                            </div>
                             <div style="margin-bottom:14px;">
                                 <label style="font-size:11px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px; text-transform:uppercase;">Recipient Name *</label>
-                                <input type="text" id="cust-addr-name" value="${custName}" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px;" required>
+                                <input type="text" id="cust-addr-name" value="${window.escapeOrderItemName(custName)}" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px;" required>
                             </div>
                             <div style="margin-bottom:14px;">
                                 <label style="font-size:11px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px; text-transform:uppercase;">Mobile Number * (For Delivery Call)</label>
@@ -7047,12 +7183,16 @@ window.fetchCustomerOrders = async function(identifier) {
                             </div>
                             <div style="margin-bottom:14px;">
                                 <label style="font-size:11px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px; text-transform:uppercase;">House / Flat / Street / Area Address *</label>
-                                <textarea id="cust-addr-text" rows="2" placeholder="e.g. Flat 302, Royal Residency, Main Road, Barbil" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px; resize:vertical;" required>${address}</textarea>
+                                <textarea id="cust-addr-text" rows="2" placeholder="e.g. Flat 302, Royal Residency, Main Road, Barbil" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px; resize:vertical;" required>${window.escapeOrderItemName(address)}</textarea>
                             </div>
-                            <div style="margin-bottom:16px;">
+                            <div style="margin-bottom:14px;">
                                 <label style="font-size:11px; font-weight:700; color:#cbd5e1; display:block; margin-bottom:4px; text-transform:uppercase;">Landmark (Optional)</label>
-                                <input type="text" id="cust-addr-landmark" value="${landmark}" placeholder="e.g. Near Shiv Temple / Behind Petrol Pump" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px;">
+                                <input type="text" id="cust-addr-landmark" value="${window.escapeOrderItemName(landmark)}" placeholder="e.g. Near Shiv Temple / Behind Petrol Pump" style="width:100%; padding:11px 14px; background:#161822; border:1px solid rgba(255,255,255,0.1); border-radius:8px; color:#fff; font-family:'Poppins',sans-serif; font-size:13.5px;">
                             </div>
+                            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#cbd5e1; margin-bottom:16px; cursor:pointer;">
+                                <input type="checkbox" id="cust-addr-make-default" checked style="accent-color:#f59e0b; width:16px; height:16px;">
+                                <span>Set as my default delivery address</span>
+                            </label>
 
                             <!-- 📍 GPS LIVE LOCATION CAPTURE BUTTON -->
                             <div style="margin-bottom:18px; background:#12131a; border:1px dashed rgba(245,158,11,0.4); border-radius:12px; padding:14px; text-align:center;">
@@ -7070,7 +7210,7 @@ window.fetchCustomerOrders = async function(identifier) {
                                 <button type="submit" id="btn-save-address" style="flex:1; background:#f59e0b; color:#000; font-family:'Poppins',sans-serif; font-weight:800; font-size:14px; border:none; padding:13px; border-radius:8px; cursor:pointer; text-transform:uppercase; letter-spacing:0.5px; box-shadow:0 6px 20px rgba(245,158,11,0.35);">
                                     💾 Save Address
                                 </button>
-                                ${address ? `<button type="button" onclick="window.toggleAddressEditForm()" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; font-family:'Poppins',sans-serif; font-size:13px; padding:0 16px; border-radius:8px; cursor:pointer;">Cancel</button>` : ''}
+                                ${addressesList.length > 0 ? `<button type="button" onclick="window.toggleAddressEditForm(false)" style="background:transparent; border:1px solid rgba(255,255,255,0.2); color:#cbd5e1; font-family:'Poppins',sans-serif; font-size:13px; padding:0 16px; border-radius:8px; cursor:pointer;">Cancel</button>` : ''}
                             </div>
                         </form>
                     </div>
@@ -7107,10 +7247,172 @@ window.fetchCustomerOrders = async function(identifier) {
     }
 };
 
-window.toggleAddressEditForm = function() {
+window.toggleAddressEditForm = function(forceShow) {
     const box = document.getElementById('cust-address-form-box');
     if (box) {
-        box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        if (typeof forceShow === 'boolean') {
+            box.style.display = forceShow ? 'block' : 'none';
+        } else {
+            box.style.display = box.style.display === 'none' ? 'block' : 'none';
+        }
+    }
+};
+
+window.openNewCustomerAddressForm = function() {
+    const profile = window.cachedCustomerProfileData || {};
+    const editIdEl = document.getElementById('cust-addr-editing-id');
+    const headingEl = document.getElementById('cust-addr-form-heading');
+    const textEl = document.getElementById('cust-addr-text');
+    const landEl = document.getElementById('cust-addr-landmark');
+    const nameEl = document.getElementById('cust-addr-name');
+    const phoneEl = document.getElementById('cust-addr-phone');
+    const latEl = document.getElementById('cust-addr-lat');
+    const lngEl = document.getElementById('cust-addr-lng');
+    const defChk = document.getElementById('cust-addr-make-default');
+    const gpsMsg = document.getElementById('gps-status-msg');
+
+    if (editIdEl) editIdEl.value = '';
+    if (headingEl) headingEl.textContent = '➕ Add New Delivery Address';
+    if (nameEl && !nameEl.value.trim()) nameEl.value = profile.name || '';
+    if (phoneEl && !phoneEl.value.trim()) phoneEl.value = profile.phone || '';
+    if (textEl) textEl.value = '';
+    if (landEl) landEl.value = '';
+    if (latEl) latEl.value = '';
+    if (lngEl) lngEl.value = '';
+    if (defChk) defChk.checked = (window.cachedCustomerAddresses || []).length === 0;
+    if (gpsMsg) {
+        gpsMsg.textContent = 'Click above to link your exact live pin for fast delivery!';
+        gpsMsg.style.color = '#94a3b8';
+    }
+    const homeRadio = document.querySelector('input[name="custAddrLabel"][value="Home"]');
+    if (homeRadio) homeRadio.checked = true;
+
+    window.toggleAddressEditForm(true);
+    document.getElementById('cust-address-form-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    textEl?.focus();
+};
+
+window.editCustomerAddress = function(addrId) {
+    const list = window.cachedCustomerAddresses || [];
+    const target = list.find(a => a.id === addrId);
+    if (!target) return;
+
+    const editIdEl = document.getElementById('cust-addr-editing-id');
+    const headingEl = document.getElementById('cust-addr-form-heading');
+    const textEl = document.getElementById('cust-addr-text');
+    const landEl = document.getElementById('cust-addr-landmark');
+    const nameEl = document.getElementById('cust-addr-name');
+    const phoneEl = document.getElementById('cust-addr-phone');
+    const latEl = document.getElementById('cust-addr-lat');
+    const lngEl = document.getElementById('cust-addr-lng');
+    const defChk = document.getElementById('cust-addr-make-default');
+    const gpsMsg = document.getElementById('gps-status-msg');
+
+    if (editIdEl) editIdEl.value = target.id;
+    if (headingEl) headingEl.textContent = `✏️ Edit ${target.label || 'Saved'} Address`;
+    if (nameEl && target.name) nameEl.value = target.name;
+    if (phoneEl && target.phone) phoneEl.value = target.phone;
+    if (textEl) textEl.value = target.address || '';
+    if (landEl) landEl.value = target.landmark || '';
+    if (latEl) latEl.value = target.latitude || '';
+    if (lngEl) lngEl.value = target.longitude || '';
+    if (defChk) defChk.checked = Boolean(target.isDefault);
+    if (gpsMsg) {
+        gpsMsg.textContent = target.latitude
+            ? `✅ GPS Coordinates saved (${Number(target.latitude).toFixed(4)}, ${Number(target.longitude).toFixed(4)})`
+            : 'Click above to link your exact live pin for fast delivery!';
+        gpsMsg.style.color = target.latitude ? '#22c55e' : '#94a3b8';
+    }
+
+    const lblVal = ['Home', 'Office', 'Other'].find(l => l.toLowerCase() === String(target.label || '').toLowerCase()) || 'Other';
+    const lblRadio = document.querySelector(`input[name="custAddrLabel"][value="${lblVal}"]`);
+    if (lblRadio) lblRadio.checked = true;
+
+    window.toggleAddressEditForm(true);
+    document.getElementById('cust-address-form-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+window.setCustomerDefaultAddress = async function(addrId) {
+    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch(e) { return {}; } })();
+    const cleanPhone = String(storedProfile.phone || localStorage.getItem('littiwale_customer_phone') || '').replace(/\D/g, '').slice(-10);
+    const email = storedProfile.email || '';
+    const list = (window.cachedCustomerAddresses || []).map(a => ({ ...a, isDefault: a.id === addrId }));
+    const picked = list.find(a => a.id === addrId);
+    const apiBase = window.ADMIN_API_BASE_URL || 'https://admin.littiwale.co.in/api';
+
+    try {
+        const res = await fetch(`${apiBase}/customer/update-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: storedProfile.id,
+                email,
+                phone: cleanPhone,
+                addresses: list
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.customer) {
+            const updated = {
+                ...storedProfile,
+                ...data.customer,
+                address: picked?.address || storedProfile.address || '',
+                landmark: picked?.landmark || ''
+            };
+            localStorage.setItem('littiwale_customer_profile', JSON.stringify(updated));
+            localStorage.setItem('littiwale_customer_user', JSON.stringify(updated));
+            if (typeof window.showToast === 'function') window.showToast('✅ Default delivery address updated!', 'success');
+            window.renderCustomerOrdersUI();
+            window.switchProfileTab('address');
+        }
+    } catch (err) {
+        if (typeof window.showAlert === 'function') window.showAlert('Could not update default address. Please try again.', { type: 'error' });
+    }
+};
+
+window.deleteCustomerAddress = async function(addrId) {
+    const confirmed = typeof window.showConfirm === 'function'
+        ? await window.showConfirm('Delete this saved delivery address?', { title: 'Remove Address', icon: '🗑️', okText: 'Delete', cancelText: 'Cancel', type: 'danger' })
+        : confirm('Delete this saved delivery address?');
+    if (!confirmed) return;
+
+    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch(e) { return {}; } })();
+    const cleanPhone = String(storedProfile.phone || localStorage.getItem('littiwale_customer_phone') || '').replace(/\D/g, '').slice(-10);
+    const email = storedProfile.email || '';
+    let nextList = (window.cachedCustomerAddresses || []).filter(a => a.id !== addrId);
+    if (nextList.length > 0 && !nextList.some(a => a.isDefault)) {
+        nextList[0] = { ...nextList[0], isDefault: true };
+    }
+    const defItem = nextList.find(a => a.isDefault) || nextList[0] || null;
+    const apiBase = window.ADMIN_API_BASE_URL || 'https://admin.littiwale.co.in/api';
+
+    try {
+        const res = await fetch(`${apiBase}/customer/update-profile`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                id: storedProfile.id,
+                email,
+                phone: cleanPhone,
+                addresses: nextList
+            })
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.customer) {
+            const updated = {
+                ...storedProfile,
+                ...data.customer,
+                address: defItem?.address || '',
+                landmark: defItem?.landmark || ''
+            };
+            localStorage.setItem('littiwale_customer_profile', JSON.stringify(updated));
+            localStorage.setItem('littiwale_customer_user', JSON.stringify(updated));
+            if (typeof window.showToast === 'function') window.showToast('Address removed', 'success');
+            window.renderCustomerOrdersUI();
+            window.switchProfileTab('address');
+        }
+    } catch (err) {
+        if (typeof window.showAlert === 'function') window.showAlert('Could not delete address. Please try again.', { type: 'error' });
     }
 };
 
@@ -7157,6 +7459,9 @@ window.fetchLiveGPSLocation = function() {
 
 window.handleSaveCustomerAddress = async function(e) {
     if (e) e.preventDefault();
+    const editingId = (document.getElementById('cust-addr-editing-id')?.value || '').trim();
+    const labelChoice = document.querySelector('input[name="custAddrLabel"]:checked')?.value || 'Home';
+    const makeDefault = document.getElementById('cust-addr-make-default') ? document.getElementById('cust-addr-make-default').checked : true;
     const name = document.getElementById('cust-addr-name')?.value?.trim();
     const phone = document.getElementById('cust-addr-phone')?.value?.trim();
     const address = document.getElementById('cust-addr-text')?.value?.trim();
@@ -7166,7 +7471,11 @@ window.handleSaveCustomerAddress = async function(e) {
     const btn = document.getElementById('btn-save-address');
 
     if (!name || !phone || !address) {
-        alert('Please fill recipient name, phone, and address');
+        if (typeof window.showAlert === 'function') {
+            window.showAlert('Please fill recipient name, phone, and address', { type: 'warning', title: 'Missing Details' });
+        } else {
+            alert('Please fill recipient name, phone, and address');
+        }
         return;
     }
 
@@ -7177,8 +7486,10 @@ window.handleSaveCustomerAddress = async function(e) {
         const email = storedProfile.email || '';
         const apiBase = window.ADMIN_API_BASE_URL || 'https://admin.littiwale.co.in/api';
 
+        const isNewPrimary = !editingId && ((window.cachedCustomerAddresses || []).length === 0);
         const addressObj = {
-            id: 'addr_' + Date.now(),
+            id: editingId || ('addr_' + Date.now()),
+            label: labelChoice,
             name,
             phone,
             address,
@@ -7186,13 +7497,14 @@ window.handleSaveCustomerAddress = async function(e) {
             latitude: lat ? parseFloat(lat) : null,
             longitude: lng ? parseFloat(lng) : null,
             mapsUrl: (lat && lng) ? `https://maps.google.com/?q=${lat},${lng}` : '',
-            isDefault: true
+            isDefault: Boolean(makeDefault || isNewPrimary)
         };
 
         const res = await fetch(`${apiBase}/customer/update-profile`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
+                id: storedProfile.id,
                 email: email,
                 phone: phone,
                 name: name,
@@ -7202,22 +7514,31 @@ window.handleSaveCustomerAddress = async function(e) {
 
         const data = await res.json();
         if (res.ok && data.success && data.customer) {
-            const updated = { ...storedProfile, ...data.customer, address, landmark, latitude: lat, longitude: lng };
+            const defAddr = Array.isArray(data.customer.addresses) ? (data.customer.addresses.find(a => a.isDefault) || data.customer.addresses[0]) : null;
+            const updated = {
+                ...storedProfile,
+                ...data.customer,
+                address: defAddr?.address || address,
+                landmark: defAddr?.landmark || landmark,
+                latitude: defAddr?.latitude || lat,
+                longitude: defAddr?.longitude || lng
+            };
             localStorage.setItem('littiwale_customer_profile', JSON.stringify(updated));
-            localStorage.setItem('littiwale_customer_phone', phone);
+            localStorage.setItem('littiwale_customer_user', JSON.stringify(updated));
+            localStorage.setItem('littiwale_customer_phone', phone.replace(/\D/g, '').slice(-10));
             
-            if (typeof window.showToast === 'function') window.showToast('✅ Address & GPS Location saved!', 'success');
-            else alert('✅ Address & GPS Location saved successfully!');
+            if (typeof window.showToast === 'function') window.showToast('✅ Address saved!', 'success');
 
-            window.renderCustomerOrdersUI();
+            await window.fetchCustomerOrders(phone || email);
+            window.switchProfileTab('address');
         } else {
             alert(data.error || 'Could not save address');
-            if (btn) { btn.disabled = false; btn.textContent = 'Save Address'; }
+            if (btn) { btn.disabled = false; btn.textContent = '💾 Save Address'; }
         }
     } catch(err) {
         console.error(err);
         alert('Error saving address');
-        if (btn) { btn.disabled = false; btn.textContent = 'Save Address'; }
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save Address'; }
     }
 };
 

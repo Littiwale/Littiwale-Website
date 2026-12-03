@@ -236,13 +236,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         '🔑',
                         () => {
                             // Switch to Login Tab and prefill email
-                            const loginTabBtn = document.getElementById('tab-btn-login') || document.querySelector('.auth-tab[data-tab="login"]');
+                            const loginTabBtn = document.getElementById('tab-login') || document.getElementById('tab-btn-login') || document.querySelector('.auth-tab[data-tab="login"]');
                             if (loginTabBtn) {
                                 loginTabBtn.click();
                             } else if (typeof window.switchAuthTab === 'function') {
                                 window.switchAuthTab('login');
                             }
-                            const loginIdent = document.getElementById('login-ident');
+                            const loginIdent = document.getElementById('login-identifier') || document.getElementById('login-ident');
                             if (loginIdent) {
                                 loginIdent.value = email;
                             }
@@ -266,7 +266,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (forgotForm) {
         forgotForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const ident = document.getElementById('forgot-ident')?.value?.trim();
+            const ident = (document.getElementById('forgot-identifier') || document.getElementById('forgot-ident'))?.value?.trim();
 
             if (!ident) {
                 if (forgotError) forgotError.textContent = 'Please enter your registered email address or phone';
@@ -294,13 +294,13 @@ document.addEventListener('DOMContentLoaded', () => {
                         '📩',
                         () => {
                             // Switch to Login tab
-                            const loginTabBtn = document.getElementById('tab-btn-login') || document.querySelector('.auth-tab[data-tab="login"]');
+                            const loginTabBtn = document.getElementById('tab-login') || document.getElementById('tab-btn-login') || document.querySelector('.auth-tab[data-tab="login"]');
                             if (loginTabBtn) {
                                 loginTabBtn.click();
                             } else if (typeof window.switchAuthTab === 'function') {
                                 window.switchAuthTab('login');
                             }
-                            const loginIdent = document.getElementById('login-ident');
+                            const loginIdent = document.getElementById('login-identifier') || document.getElementById('login-ident');
                             if (loginIdent) loginIdent.value = ident;
                         }
                     );
