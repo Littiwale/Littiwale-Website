@@ -1,4 +1,4 @@
-const CACHE_NAME = 'littiwale-client-pwa-v1.5-seo-favicons';
+const CACHE_NAME = 'littiwale-client-pwa-v1.10-zomato-v5';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,13 +7,14 @@ const STATIC_ASSETS = [
   '/checkout.html',
   '/menu/index.html',
   '/css/style.css',
-  '/css/restaurant-status.css',
+  '/css/animations.css',
   '/css/receipt-printer.css',
   '/js/main.js',
   '/js/restaurant-timing.js',
-  '/css/style.css?v=20261119-universal-variants',
-  '/js/main.js?v=20261119-universal-variants',
-  '/js/restaurant-timing.js?v=20261119-universal-variants',
+  '/css/style.css?v=20261203-zomato-v5',
+  '/js/main.js?v=20261203-zomato-v5',
+  '/js/restaurant-timing.js?v=20261203-zomato-v5',
+  '/js/location-picker.js?v=20261203-zomato-v5',
   '/js/receipt-printer.js',
   '/favicon.ico',
   '/images/favicon-48x48.png',

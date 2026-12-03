@@ -61,7 +61,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link rel="stylesheet" href="css/style.css?v=20261119-universal-variants">
+    <link rel="stylesheet" href="css/style.css?v=20261203-zomato-v5">
 
     <link
         href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
@@ -95,10 +95,10 @@
             </ul>
 
             <div style="display:flex; align-items:center; gap:8px;">
-                <button type="button" class="nav-my-orders-btn" onclick="openCustomerOrdersDrawer()" title="View past orders & saved address">
+                <a href="/login.html" id="nav-auth-btn" class="nav-my-orders-btn" title="Sign In / My Orders" style="text-decoration:none; display:inline-flex; align-items:center; gap:6px;">
                     <i class="fas fa-user-circle"></i>
-                    <span>My Orders</span>
-                </button>
+                    <span id="nav-auth-text">Sign In</span>
+                </a>
 
                 <a href="javascript:void(0)" class="cart-link nav-cart-btn">
                     <i class="fas fa-shopping-cart"></i>
@@ -475,8 +475,8 @@
         </div>
     </div>
 
-    <script src="js/main.js?v=20261119-universal-variants"></script>
-    <script src="js/restaurant-timing.js?v=20261119-universal-variants"></script>
+    <script src="js/main.js?v=20261203-zomato-v5"></script>
+    <script src="js/restaurant-timing.js?v=20261203-zomato-v5"></script>
 </body>
 
 </html>

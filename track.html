@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Global Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=20261119-universal-variants">
+    <link rel="stylesheet" href="css/style.css?v=20261203-zomato-v5">
     <link rel="stylesheet" href="css/receipt-printer.css">
 
     <style>
@@ -1765,9 +1765,23 @@
                                 ⏳
                             </div>
                             <h3 style="color:#fff; font-size:1.25rem; font-weight:800; margin-bottom:8px;">Order Sent to Kitchen</h3>
-                            <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:20px; line-height:1.6;">
+                            <p style="color:var(--text-dim); font-size:13.5px; margin-bottom:18px; line-height:1.6;">
                                 The kitchen is reviewing your order details. Your live verified bill will generate automatically on the next step (<strong style="color:#fbbf24;">Kitchen Preparing</strong>).
                             </p>
+                            ${(() => {
+                    const savedWaUrl = localStorage.getItem('lw_last_whatsapp_url');
+                    const savedWaOrd = localStorage.getItem('lw_last_whatsapp_order_id');
+                    const isUpi = String(order.paymentMethod || '').toUpperCase() === 'UPI';
+                    const fallbackText = encodeURIComponent(`Hi Littiwale, I just placed Order #${shortId} (${order.paymentMethod || 'COD'} - ₹${finalTotal}). Please confirm!`);
+                    const waHref = (savedWaUrl && (!savedWaOrd || String(savedWaOrd) === String(order.orderId || order._id || order.id)))
+                        ? savedWaUrl
+                        : `https://wa.me/916370680744?text=${fallbackText}`;
+                    return `
+                                <a href="${waHref}" target="_blank" rel="noopener" style="display:inline-flex; align-items:center; justify-content:center; gap:8px; width:100%; max-width:300px; margin:0 auto 14px; padding:12px 16px; border-radius:12px; background:#25d366; color:#06210f; font-weight:800; font-size:13.5px; text-decoration:none; box-shadow:0 6px 20px rgba(37,211,102,0.3);">
+                                    <i class="fab fa-whatsapp" style="font-size:16px;"></i>
+                                    <span>${isUpi ? 'Share Payment Screenshot on WhatsApp' : 'Send Order Details on WhatsApp'}</span>
+                                </a>`;
+                })()}
                             <div style="padding:10px 16px; background:rgba(255,255,255,0.03); border:1px dashed rgba(255,255,255,0.12); border-radius:10px; font-size:12px; color:#cbd5e1; display:inline-flex; align-items:center; gap:8px;">
                                 <span>🔒</span>
                                 <span>Live POS Bill unlocks on Kitchen Acceptance</span>
@@ -2096,8 +2110,8 @@
 </div>
 
 <div id="cart-toast"></div>
-<script src="js/main.js?v=20261119-universal-variants"></script>
-<script src="js/restaurant-timing.js?v=20261119-universal-variants"></script>
+<script src="js/main.js?v=20261203-zomato-v5"></script>
+<script src="js/restaurant-timing.js?v=20261203-zomato-v5"></script>
 <script src="js/receipt-printer.js"></script>
 </body>
 

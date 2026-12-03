@@ -329,9 +329,39 @@ document.addEventListener('DOMContentLoaded', () => {
         ? 'http://localhost:5001/api' 
         : 'https://admin.littiwale.co.in/api';
 
-    const ADMIN_SERVER_ORIGIN = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
-        ? 'http://localhost:5001' 
+    const IS_LOCALHOST = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
+    const ADMIN_SERVER_ORIGIN = IS_LOCALHOST
+        ? 'http://localhost:5001'
         : 'https://admin.littiwale.co.in';
+
+    function resolveAssetUrl(rawUrl, fallbackDishName = '') {
+        const norm = fallbackDishName ? getNormalizedName(fallbackDishName) : '';
+        const localBundled = (norm && typeof DEFAULT_IMAGE_MAP !== 'undefined' && DEFAULT_IMAGE_MAP[norm]) ? DEFAULT_IMAGE_MAP[norm] : '';
+        if (!rawUrl || rawUrl === 'images/logo.png' || String(rawUrl).trim() === '') {
+            return localBundled || 'images/logo.png';
+        }
+        const str = String(rawUrl).trim();
+        // Always prioritize Supabase/Admin media proxy (/api/assets/...); fallback to local only on error
+        if (str.startsWith('/api/assets/')) {
+            return `${ADMIN_SERVER_ORIGIN}${str}`;
+        }
+        if (!IS_LOCALHOST && str.startsWith('http://localhost:5001/api/assets/')) {
+            return str.replace('http://localhost:5001', ADMIN_SERVER_ORIGIN);
+        }
+        return str;
+    }
+
+    window.lwOnImgError = function(imgEl, fallbackImg = 'images/logo.png') {
+        if (!imgEl) return;
+        const current = imgEl.getAttribute('src') || '';
+        if (!imgEl.dataset.triedFallback && fallbackImg && fallbackImg !== 'images/logo.png' && current !== fallbackImg) {
+            imgEl.dataset.triedFallback = '1';
+            imgEl.src = fallbackImg;
+            return;
+        }
+        imgEl.onerror = null;
+        imgEl.src = 'images/logo.png';
+    };
 
     async function fetchWithTimeout(url, timeoutMs = 8000) {
         const controller = new AbortController();
@@ -352,18 +382,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function initMenu() {
+        try {
+            const cachedBs = localStorage.getItem('lw_cached_bestsellers_v1');
+            if (cachedBs) {
+                const parsedBs = JSON.parse(cachedBs);
+                if (Array.isArray(parsedBs) && parsedBs.length > 0) window.lwBestsellersList = parsedBs;
+            }
+        } catch(e) {}
+
         // Fast Instant Render from Local Cache (0ms)
         try {
             const cachedMenuStr = localStorage.getItem('lw_cached_menu_v3');
             if (cachedMenuStr) {
                 const cachedArr = JSON.parse(cachedMenuStr);
                 if (Array.isArray(cachedArr) && cachedArr.length > 0 && (!menuData || menuData.length === 0)) {
-                    menuData = cachedArr;
+                    menuData = cachedArr.map(it => {
+                        const fixedImg = resolveAssetUrl(it.image, it.name);
+                        const norm = getNormalizedName(it.name);
+                        if (fixedImg) menuImageMap[norm] = fixedImg;
+                        return Object.assign({}, it, { image: fixedImg });
+                    });
                     isMenuDataLoaded = true;
                     initMenuDisplay();
                 }
             }
         } catch(e) {}
+
+        // Fetch real Admin bestsellers from Orders DB
+        fetchWithTimeout(`${ADMIN_API_BASE_URL}/menu/bestsellers`, 15000).then(bsList => {
+            if (Array.isArray(bsList) && bsList.length > 0) {
+                window.lwBestsellersList = bsList;
+                try { localStorage.setItem('lw_cached_bestsellers_v1', JSON.stringify(bsList)); } catch(e) {}
+                if (isMenuDataLoaded) initMenuDisplay();
+            }
+        }).catch(() => {});
 
         // Parallel Independent Async Network Fetching (Direct from MongoDB API)
         
@@ -450,13 +502,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     }
 
                     // Preserve and prioritize item image from API, fallback to DEFAULT_IMAGE_MAP
-                    let resolvedImage = (item.image && item.image !== 'images/logo.png' && item.image.trim() !== '') 
-                        ? item.image 
-                        : (DEFAULT_IMAGE_MAP[norm] || 'images/logo.png');
-
-                    if (resolvedImage && resolvedImage.startsWith('/api/assets/')) {
-                        resolvedImage = `${ADMIN_SERVER_ORIGIN}${resolvedImage}`;
-                    }
+                    const resolvedImage = resolveAssetUrl(item.image, item.name);
 
                     if (resolvedImage) {
                         finalMap[norm] = resolvedImage;
@@ -488,9 +534,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         variants: Array.isArray(item.variants)
                             ? item.variants.map(variant => ({
                                 ...variant,
-                                image: variant.image && variant.image.startsWith('/api/assets/')
-                                    ? `${ADMIN_SERVER_ORIGIN}${variant.image}`
-                                    : variant.image || ''
+                                image: variant.image ? resolveAssetUrl(variant.image, item.name) : ''
                             }))
                             : []
                     });
@@ -573,9 +617,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const navLogos = document.querySelectorAll('.nav-brand img, .footer-brand img, .logo img');
         if (navLogos && setting.logoImage) {
-            let logoSrc = setting.logoImage;
-            if (logoSrc && logoSrc.startsWith('/api/assets/')) logoSrc = `${ADMIN_SERVER_ORIGIN}${logoSrc}`;
-            navLogos.forEach(img => { img.src = logoSrc; });
+            const logoSrc = resolveAssetUrl(setting.logoImage);
+            navLogos.forEach(img => {
+                img.onerror = () => { img.onerror = null; img.src = 'images/logo.png'; };
+                img.src = logoSrc;
+            });
         }
 
         const heroImg = document.querySelector('.hero-food-presentation img.hero-food-plate');
@@ -585,16 +631,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 heroImg.src = 'images/logo.png';
             };
             if (setting.logoImage) {
-                let logoSrc = setting.logoImage;
-                if (logoSrc && logoSrc.startsWith('/api/assets/')) logoSrc = `${ADMIN_SERVER_ORIGIN}${logoSrc}`;
-                heroImg.src = logoSrc;
+                heroImg.src = resolveAssetUrl(setting.logoImage);
             }
         }
 
         const heroHeader = document.querySelector('header.hero-section') || document.querySelector('header');
         if (heroHeader && setting.heroImage) {
-            let heroSrc = setting.heroImage;
-            if (heroSrc && heroSrc.startsWith('/api/assets/')) heroSrc = `${ADMIN_SERVER_ORIGIN}${heroSrc}`;
+            const heroSrc = resolveAssetUrl(setting.heroImage);
             heroHeader.style.backgroundImage = `radial-gradient(circle at 70% 50%, rgba(30, 25, 15, 0.85) 0%, rgba(13, 13, 15, 0.95) 70%), url('${heroSrc}')`;
         }
     }
@@ -632,9 +675,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const aboutImg = document.querySelector('.about-ambience-card img');
         if (aboutImg && setting.aboutImage) {
-            let aboutSrc = setting.aboutImage;
-            if (aboutSrc && aboutSrc.startsWith('/api/assets/')) aboutSrc = `${ADMIN_SERVER_ORIGIN}${aboutSrc}`;
-            aboutImg.src = aboutSrc;
+            aboutImg.onerror = () => { aboutImg.onerror = null; aboutImg.src = 'images/about-img.webp'; };
+            aboutImg.src = resolveAssetUrl(setting.aboutImage);
         }
 
         const statNum = document.querySelector('.ambience-stat-badge .stat-num');
@@ -897,10 +939,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!list || !Array.isArray(list) || list.length === 0) list = defaultReels;
 
         grid.innerHTML = list.map(item => {
-            let reelImg = item.image || item.thumbnail || 'images/logo.png';
-            if (reelImg && reelImg.startsWith('/api/assets/')) {
-                reelImg = `${ADMIN_SERVER_ORIGIN}${reelImg}`;
-            }
+            const reelImg = resolveAssetUrl(item.image || item.thumbnail || 'images/logo.png');
             return `
             <a href="${item.link || item.url || '#'}" target="_blank" class="reel-card" title="Watch on Instagram">
                 <span class="reel-badge ${item.badgeClass || (item.badge === 'Loved' ? 'loved' : 'popular')}">${item.badge || 'Popular'}</span>
@@ -1007,10 +1046,7 @@ document.addEventListener('DOMContentLoaded', () => {
         let dotsHtml = '';
 
         active.forEach((item, index) => {
-            let imgUrl = item.image || item.imageUrl;
-            if (imgUrl && imgUrl.startsWith('/api/assets/')) {
-                imgUrl = `${ADMIN_SERVER_ORIGIN}${imgUrl}`;
-            }
+            const imgUrl = resolveAssetUrl(item.image || item.imageUrl);
             slidesHtml += `
                 <div class="announcement-slide" style="min-width: 100%; box-sizing: border-box; text-align: center; padding: 0 8px;">
                     <div style="width: 100%; max-width: 760px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(249, 115, 22, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.6); background: #0c0c0e;">
@@ -1120,9 +1156,68 @@ document.addEventListener('DOMContentLoaded', () => {
         return availableCoupons || [];
     }
 
+    function getCloudMenuItems() {
+        return (menuData || []).filter(item => {
+            const avail = (item.availability || item.locationAvailability || 'both').toLowerCase();
+            const isCloudAvailable = avail === 'both' || avail.includes('cloud');
+            const catLower = (item.category || '').toLowerCase();
+            const isDealOrPromo = catLower.includes('deal') || catLower.includes('craziest') || item.isCraziestDeal === true;
+            return isCloudAvailable && !isDealOrPromo;
+        });
+    }
+
+    function getRecommendedMenuGroups(poolGroups, maxCount = 6) {
+        const list = Array.isArray(poolGroups) ? poolGroups : [];
+        if (list.length === 0) return [];
+        const bsList = Array.isArray(window.lwBestsellersList) ? window.lwBestsellersList : [];
+        const picked = [];
+        const seenKeys = new Set();
+
+        const isMainDish = (g) => {
+            const cat = (g.category || '').toLowerCase();
+            return cat !== 'extras' && cat !== 'add-ons';
+        };
+
+        // 1. Prioritize top-selling items from Admin Orders DB (exact match first, then safe partial)
+        bsList.forEach(bs => {
+            if (picked.length >= maxCount) return;
+            const bsNorm = (bs.norm || getNormalizedName(bs.name || '')).trim();
+            if (!bsNorm) return;
+            let match = list.find(g => isMainDish(g) && (g.name || getNormalizedName(g.displayName || '')) === bsNorm);
+            if (!match && bsNorm.length >= 6) {
+                match = list.find(g => {
+                    if (!isMainDish(g)) return false;
+                    const gNorm = g.name || getNormalizedName(g.displayName || '');
+                    return gNorm.includes(bsNorm) || bsNorm.includes(gNorm);
+                });
+            }
+            if (match && !seenKeys.has(match.groupKey)) {
+                seenKeys.add(match.groupKey);
+                picked.push(match);
+            }
+        });
+
+        // 2. Fill remaining slots with available signature dishes (preferring inStock items)
+        const inStockList = list.filter(g => {
+            if (!isMainDish(g)) return false;
+            const v = g.variants || {};
+            const cvs = g.customVariants || [];
+            if (cvs.length) return cvs.some(c => c.inStock !== false);
+            return [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean).some(x => x.inStock !== false);
+        });
+        for (const g of inStockList) {
+            if (picked.length >= maxCount) break;
+            if (!seenKeys.has(g.groupKey)) {
+                seenKeys.add(g.groupKey);
+                picked.push(g);
+            }
+        }
+        return picked;
+    }
+
     function initMenuDisplay() {
         const path = window.location.pathname;
-        const isFullMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/');
+        const isFullMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
         const isOutletMenuPage = path.includes('outlet-menu');
 
         if (isOutletMenuPage) {
@@ -1132,15 +1227,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (isFullMenuPage) {
             isMenuExpanded = true;
-            // Filter menuData to include only items available for Cloud Kitchen delivery (excluding Craziest Deals promo combos)
-            const cloudOnlyMenu = menuData.filter(item => {
-                const avail = (item.availability || item.locationAvailability || 'both').toLowerCase();
-                const isCloudAvailable = avail === 'both' || avail.includes('cloud');
-                const catLower = (item.category || '').toLowerCase();
-                const nameLower = (item.name || '').toLowerCase();
-                const isDealOrPromo = catLower.includes('deal') || catLower.includes('craziest') || item.isCraziestDeal === true;
-                return isCloudAvailable && !isDealOrPromo;
-            });
+            const cloudOnlyMenu = getCloudMenuItems();
             currentFilteredData = cloudOnlyMenu;
             if (categoryFilters) categoryFilters.style.display = 'flex';
 
@@ -1163,10 +1250,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     return isInStock && isCloudAvailable && !isDealOrPromo;
                 });
 
-                // Group all available items into complete variant groups FIRST
+                // Group all available items into complete variant groups and pick Admin-ranked bestsellers
                 const allCloudGroups = Object.values(buildMenuGrouping(availableCloudItems));
-                const shuffledGroups = [...allCloudGroups].sort(() => 0.5 - Math.random()).slice(0, 6);
-                renderBestSellers(shuffledGroups);
+                const bestSellerGroups = getRecommendedMenuGroups(allCloudGroups, 6);
+                renderBestSellers(bestSellerGroups);
             }
             
             generateSmartDeals();
@@ -1584,10 +1671,15 @@ document.addEventListener('DOMContentLoaded', () => {
         if (currentDesc === 'nan' || currentDesc === 'undefined') currentDesc = "";
         
         const baseId = (group.variants.half || group.variants.full || group.variants.opt1 || group.variants.standard).id.replace(/-half|_half|-full|_full|-opt1/g, '');
+        const isCustomisable = Boolean((v1 && v2) || customVariants.length > 0);
+        const customisableTag = isCustomisable ? '<span class="lw-customisable-hint">customisable</span>' : '';
+        const localBundledFallback = (typeof DEFAULT_IMAGE_MAP !== 'undefined' && DEFAULT_IMAGE_MAP[getNormalizedName(group.displayName)])
+            ? DEFAULT_IMAGE_MAP[getNormalizedName(group.displayName)]
+            : 'images/logo.png';
 
         card.innerHTML = `
             <div class="menu-img-container image-wrapper">
-                <img src="${itemImg}" class="menu-img" loading="lazy" onerror="this.src='images/logo.png'">
+                <img src="${itemImg}" class="menu-img" loading="lazy" onerror="window.lwOnImgError(this, '${localBundledFallback.replace(/'/g, "\\'")}')">
             </div>
             <div class="menu-details menu-card-content">
                 <div class="menu-meta-top">
@@ -1597,7 +1689,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <h3 class="menu-title menu-card-title">${group.displayName}</h3>
                 </div>
                 <div class="menu-price-row">
-                    <span class="menu-item-price">${priceDisplay}</span>
+                    <span class="menu-item-price">${priceDisplay}</span>${customisableTag}
                 </div>
                 <p class="menu-desc" id="desc-${baseId}">${currentDesc}</p>
             </div>
@@ -2090,17 +2182,67 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         const orderedCategories = [...new Set([...CATEGORY_ORDER, ...Object.keys(groupedByCategory)])];
+        const categoryPopupEntries = [];
+
+        // Top "Recommended for you" section (synced with Admin top-selling orders, shown when not actively searching)
+        const activeSearchText = document.getElementById('menu-search-input')?.value?.trim() || '';
+        const recommendedGroups = !activeSearchText ? getRecommendedMenuGroups(Object.values(baseGroups), 6) : [];
+        if (recommendedGroups.length > 0) {
+            const recSlug = 'cat-recommended-for-you';
+            categoryPopupEntries.push({ name: 'Recommended for you', slug: recSlug, count: recommendedGroups.length });
+
+            const recHeader = document.createElement('div');
+            recHeader.id = recSlug;
+            recHeader.className = 'category-header lw-cat-accordion lw-recommended-header';
+            recHeader.setAttribute('data-cat-name', 'Recommended for you');
+            recHeader.innerHTML = `
+                <h2>
+                    <span>Recommended for you</span>
+                    <span class="lw-recommended-badge">🔥 Best Sellers</span>
+                    <span class="lw-cat-count-pill">${recommendedGroups.length}</span>
+                </h2>
+                <i class="fas fa-chevron-up lw-cat-chevron" aria-hidden="true"></i>
+            `;
+            recHeader.addEventListener('click', () => {
+                const isCollapsed = recHeader.classList.toggle('collapsed');
+                menuGrid.querySelectorAll(`[data-cat-section="${recSlug}"]`).forEach(node => {
+                    node.classList.toggle('lw-cat-collapsed-item', isCollapsed);
+                });
+            });
+            menuGrid.appendChild(recHeader);
+
+            recommendedGroups.forEach(group => {
+                const card = createMenuCard(group);
+                card.setAttribute('data-cat-section', recSlug);
+                menuGrid.appendChild(card);
+            });
+        }
 
         orderedCategories.forEach(category => {
             if (!groupedByCategory[category] || groupedByCategory[category].length === 0) return;
-            
+
+            const catCount = groupedByCategory[category].length;
+            const catSlug = 'cat-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+            const popupSubcategories = [];
+            categoryPopupEntries.push({ name: category, slug: catSlug, count: catCount, subcategories: popupSubcategories });
+
             const catHeader = document.createElement('div');
-            catHeader.style.gridColumn = '1/-1';
-            catHeader.style.marginTop = '20px';
-            catHeader.style.marginBottom = '10px';
-            catHeader.id = 'cat-' + category.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-            catHeader.className = 'category-header';
-            catHeader.innerHTML = `<h2 style="font-family: var(--font-heading); color: var(--primary-color); border-bottom: 2px solid var(--primary-color); display: inline-block; padding-bottom: 5px;">${category}</h2>`;
+            catHeader.id = catSlug;
+            catHeader.className = 'category-header lw-cat-accordion';
+            catHeader.setAttribute('data-cat-name', category);
+            catHeader.innerHTML = `
+                <h2>
+                    <span>${category}</span>
+                    <span class="lw-cat-count-pill">${catCount}</span>
+                </h2>
+                <i class="fas fa-chevron-up lw-cat-chevron" aria-hidden="true"></i>
+            `;
+            catHeader.addEventListener('click', () => {
+                const isCollapsed = catHeader.classList.toggle('collapsed');
+                menuGrid.querySelectorAll(`[data-cat-section="${catSlug}"]`).forEach(node => {
+                    node.classList.toggle('lw-cat-collapsed-item', isCollapsed);
+                });
+            });
             menuGrid.appendChild(catHeader);
 
             const groupedBySubcategory = {};
@@ -2120,7 +2262,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const groups = groupedBySubcategory[subcategory];
                 if (!groups || !groups.length) return;
                 if (subcategory) {
+                    const subSlug = 'subcat-' + (category + '-' + subcategory).replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+                    popupSubcategories.push({ name: subcategory, slug: subSlug, catSlug, count: groups.length });
                     const subHeader = document.createElement('div');
+                    subHeader.id = subSlug;
+                    subHeader.setAttribute('data-cat-section', catSlug);
                     subHeader.style.cssText = 'grid-column:1/-1; margin:10px 0 4px; color:var(--text-secondary); font-weight:700; font-size:1.05rem;';
                     subHeader.textContent = subcategory;
                     menuGrid.appendChild(subHeader);
@@ -2133,114 +2279,200 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? Math.min(...b.customVariants.map(variant => Number(variant.price) || 0))
                         : (b.variants && b.variants.length > 0 ? Math.min(...b.variants.map(v => v.price)) : (b.price || 0));
                     return (Number(priceA) || 0) - (Number(priceB) || 0);
-                }).forEach(group => menuGrid.appendChild(createMenuCard(group)));
+                }).forEach(group => {
+                    const card = createMenuCard(group);
+                    card.setAttribute('data-cat-section', catSlug);
+                    menuGrid.appendChild(card);
+                });
             });
         });
-        
+
+        window.lwMenuCategoryEntries = categoryPopupEntries;
+        renderZomatoCategoryPopup(categoryPopupEntries);
+
         if (isMenuExpanded) {
             initScrollSpy();
         }
-        
-        
+
         if (typeof syncMenuWithCart === 'function') syncMenuWithCart();
+    }
+
+    function openZomatoCategoryPopup() {
+        const overlay = document.getElementById('lw-menu-cat-overlay');
+        const popup = document.getElementById('lw-menu-cat-popup');
+        if (overlay) overlay.classList.add('open');
+        if (popup) popup.classList.add('open');
+    }
+
+    function closeZomatoCategoryPopup() {
+        const overlay = document.getElementById('lw-menu-cat-overlay');
+        const popup = document.getElementById('lw-menu-cat-popup');
+        if (overlay) overlay.classList.remove('open');
+        if (popup) popup.classList.remove('open');
+    }
+
+    function renderZomatoCategoryPopup(entries) {
+        const listEl = document.getElementById('lw-menu-cat-list');
+        const totalEl = document.getElementById('lw-menu-cat-total-count');
+        if (!listEl) return;
+
+        const list = Array.isArray(entries) ? entries : [];
+        const totalDishes = list.reduce((sum, entry) => sum + (Number(entry.count) || 0), 0);
+        if (totalEl) totalEl.textContent = `${totalDishes} dishes`;
+
+        listEl.innerHTML = '';
+        list.forEach((entry, idx) => {
+            const subs = Array.isArray(entry.subcategories) ? entry.subcategories : [];
+            const hasMultiSubs = subs.length > 1;
+
+            const rowWrap = document.createElement('div');
+            rowWrap.className = 'lw-menu-cat-group';
+
+            const row = document.createElement('div');
+            row.className = `lw-menu-cat-row${idx === 0 ? ' active' : ''}`;
+            row.setAttribute('data-cat-target', entry.name);
+
+            const nameBtn = document.createElement('button');
+            nameBtn.type = 'button';
+            nameBtn.className = 'lw-menu-cat-name-btn';
+            nameBtn.textContent = entry.name;
+            nameBtn.addEventListener('click', () => {
+                closeZomatoCategoryPopup();
+                if (typeof window.scrollToCategory === 'function') {
+                    window.scrollToCategory(entry.name);
+                }
+            });
+
+            const rightWrap = document.createElement('div');
+            rightWrap.className = 'lw-menu-cat-right';
+
+            let subContainer = null;
+            if (hasMultiSubs) {
+                const plusBtn = document.createElement('button');
+                plusBtn.type = 'button';
+                plusBtn.className = 'lw-menu-cat-plus-btn';
+                plusBtn.setAttribute('aria-label', `Show subcategories for ${entry.name}`);
+                plusBtn.textContent = '+';
+
+                subContainer = document.createElement('div');
+                subContainer.className = 'lw-menu-subcat-list';
+                subs.forEach(sub => {
+                    const subBtn = document.createElement('button');
+                    subBtn.type = 'button';
+                    subBtn.className = 'lw-menu-subcat-row';
+                    subBtn.innerHTML = `
+                        <span>${sub.name}</span>
+                        <span class="lw-menu-cat-row-count">${sub.count}</span>
+                    `;
+                    subBtn.addEventListener('click', () => {
+                        closeZomatoCategoryPopup();
+                        if (typeof window.scrollToTargetId === 'function') {
+                            window.scrollToTargetId(sub.slug, entry.slug, entry.name);
+                        }
+                    });
+                    subContainer.appendChild(subBtn);
+                });
+
+                plusBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const isOpen = subContainer.classList.toggle('open');
+                    plusBtn.textContent = isOpen ? '−' : '+';
+                    plusBtn.classList.toggle('open', isOpen);
+                });
+                rightWrap.appendChild(plusBtn);
+            }
+
+            const countSpan = document.createElement('span');
+            countSpan.className = 'lw-menu-cat-row-count';
+            countSpan.textContent = entry.count;
+            rightWrap.appendChild(countSpan);
+
+            row.appendChild(nameBtn);
+            row.appendChild(rightWrap);
+            rowWrap.appendChild(row);
+            if (subContainer) rowWrap.appendChild(subContainer);
+            listEl.appendChild(rowWrap);
+        });
     }
 
     function setupFilters(items) {
         if (!categoryFilters) return;
         
-        categoryFilters.innerHTML = ''; // Fresh render
+        categoryFilters.innerHTML = ''; // Clean single-row Zomato bar: Categories + All / Veg / Non-Veg
         
-        let filterItems = items;
         const loc = (typeof currentLocationFilter !== 'undefined') ? currentLocationFilter : 'all';
-        if (loc === 'cloud') {
-          filterItems = filterItems.filter(item =>
-            !item.availability || item.availability === 'cloud_only' || item.availability === 'both'
-          );
-        } else if (loc === 'outlet') {
-          filterItems = filterItems.filter(item =>
-            item.availability === 'outlet_only' || item.availability === 'both'
-          );
-        }
-        
-        const dietaryContainer = document.createElement('div');
-        dietaryContainer.style.display = 'flex';
-        dietaryContainer.style.justifyContent = 'center';
-        dietaryContainer.style.gap = '10px';
-        dietaryContainer.style.marginBottom = '20px';
-        dietaryContainer.style.width = '100%';
-        dietaryContainer.innerHTML = `
-            <button class="filter-btn active" data-diet="all">All</button>
-            <button class="filter-btn" data-diet="veg" style="color: #28a745; border-color: #28a745;">Veg</button>
-            <button class="filter-btn" data-diet="non-veg" style="color: #dc3545; border-color: #dc3545;">Non-Veg</button>
-        `;
-        categoryFilters.appendChild(dietaryContainer);
-        
-        const catContainer = document.createElement('div');
-        catContainer.style.display = 'flex';
-        catContainer.style.justifyContent = 'center';
-        catContainer.style.flexWrap = 'wrap';
-        catContainer.style.gap = '10px';
-        categoryFilters.appendChild(catContainer);
 
-        const rawCats = [...new Set(filterItems.map(item => item.category).filter(Boolean))];
-        const orderedPresentCats = CATEGORY_ORDER.filter(c => rawCats.includes(c));
-        rawCats.forEach(c => {
-            if (!orderedPresentCats.includes(c)) orderedPresentCats.push(c);
-        });
-        const categories = ['all', ...orderedPresentCats];
-        catContainer.innerHTML = '<button class="filter-btn active" data-filter="all">All Categories</button>';
-        
-        categories.slice(1).forEach(category => {
+        const openPopupBtn = document.createElement('button');
+        openPopupBtn.type = 'button';
+        openPopupBtn.id = 'lw-open-cat-popup-btn';
+        openPopupBtn.className = 'lw-filter-chip';
+        openPopupBtn.innerHTML = '<i class="fas fa-sliders-h"></i><span>Categories</span><i class="fas fa-caret-down"></i>';
+        openPopupBtn.addEventListener('click', openZomatoCategoryPopup);
+        categoryFilters.appendChild(openPopupBtn);
+
+        const dietDefs = [
+            { key: 'all', label: 'All', extraClass: '' },
+            { key: 'veg', label: '<span class="lw-chip-dot veg"></span>Veg', extraClass: ' diet-veg' },
+            { key: 'non-veg', label: '<span class="lw-chip-dot nonveg"></span>Non-Veg', extraClass: ' diet-nonveg' }
+        ];
+        dietDefs.forEach(d => {
+            if (loc === 'outlet' && d.key === 'non-veg') return;
             const btn = document.createElement('button');
-            btn.className = 'filter-btn';
-            btn.setAttribute('data-filter', category);
-            btn.textContent = category;
-            catContainer.appendChild(btn);
-        });
-
-        window.setActiveCategory = function(filterStr) {
-            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-            document.querySelectorAll(`[data-filter="${filterStr}"]`).forEach(b => b.classList.add('active'));
-        };
-
-        window.scrollToCategory = function(filterStr) {
-            window.setActiveCategory(filterStr);
-            if (!isMenuExpanded) {
-                const toggleBtn = document.getElementById('toggle-full-menu-btn');
-                if(toggleBtn) toggleBtn.click();
-            }
-            setTimeout(() => {
-                const targetId = filterStr === 'all' ? 'menu-section' : 'cat-' + filterStr.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-                const el = document.getElementById(targetId);
-                if (el) {
-                    const topPos = el.getBoundingClientRect().top + window.scrollY - 120;
-                    window.scrollTo({ top: topPos, behavior: 'smooth' });
-                } else {
-                    document.getElementById('menu-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                }
-            }, 100);
-        };
-
-        // Event for Category
-        document.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                const filter = e.target.getAttribute('data-filter');
-                window.scrollToCategory(filter);
-            });
-        });
-        
-        // Event for Dietary
-        dietaryContainer.querySelectorAll('.filter-btn').forEach(btn => {
-            btn.addEventListener('click', (e) => {
-                dietaryContainer.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
-                e.target.classList.add('active');
-                currentDietaryFilter = e.target.getAttribute('data-diet');
-                
+            btn.type = 'button';
+            btn.className = `lw-filter-chip diet-pill${d.extraClass}${currentDietaryFilter === d.key ? ' active' : ''}`;
+            btn.setAttribute('data-diet', d.key);
+            btn.innerHTML = d.label;
+            btn.addEventListener('click', () => {
+                categoryFilters.querySelectorAll('.diet-pill').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentDietaryFilter = d.key;
                 if (isMenuExpanded) {
                     renderMenu(currentFilteredData);
                 }
             });
+            categoryFilters.appendChild(btn);
         });
+
+        window.setActiveCategory = function(filterStr) {
+            document.querySelectorAll('#lw-menu-cat-list .lw-menu-cat-row').forEach(row => {
+                row.classList.toggle('active', row.getAttribute('data-cat-target') === filterStr);
+            });
+        };
+
+        window.scrollToTargetId = function(targetId, catSlug, catName) {
+            if (catName) window.setActiveCategory(catName);
+            setTimeout(() => {
+                if (catSlug) {
+                    const catEl = document.getElementById(catSlug);
+                    if (catEl && catEl.classList.contains('collapsed')) {
+                        catEl.classList.remove('collapsed');
+                        menuGrid?.querySelectorAll(`[data-cat-section="${catSlug}"]`).forEach(node => {
+                            node.classList.remove('lw-cat-collapsed-item');
+                        });
+                    }
+                }
+                const el = document.getElementById(targetId);
+                if (el) {
+                    const navbar = document.querySelector('.navbar');
+                    const stickyBar = document.getElementById('lw-search-sticky-bar');
+                    const offset = (navbar ? navbar.offsetHeight : 64) + (stickyBar ? stickyBar.offsetHeight : 0) + 10;
+                    const topPos = el.getBoundingClientRect().top + window.scrollY - offset;
+                    window.scrollTo({ top: Math.max(0, topPos), behavior: 'smooth' });
+                }
+            }, 60);
+        };
+
+        window.scrollToCategory = function(filterStr) {
+            if (!filterStr) return;
+            window.setActiveCategory(filterStr);
+            if (!isMenuExpanded) {
+                const toggleBtn = document.getElementById('toggle-full-menu-btn');
+                if (toggleBtn) toggleBtn.click();
+            }
+            const catSlug = 'cat-' + filterStr.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+            const targetId = filterStr === 'all' ? 'menu-section' : catSlug;
+            window.scrollToTargetId(targetId, catSlug, filterStr);
+        };
     }
 
     function initScrollSpy() {
@@ -2251,20 +2483,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
-                    const id = entry.target.id;
-                    let originalCatName = '';
-                    document.querySelectorAll('.filter-btn').forEach(el => {
-                        const filterVal = el.getAttribute('data-filter');
-                        if (filterVal && filterVal !== 'all' && 'cat-' + filterVal.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase() === id) {
-                            originalCatName = filterVal;
-                        }
-                    });
-                    if (originalCatName) {
-                        window.setActiveCategory(originalCatName);
+                    const catName = entry.target.getAttribute('data-cat-name');
+                    if (catName) {
+                        window.setActiveCategory(catName);
                     }
                 }
             });
-        }, { rootMargin: '-120px 0px -40% 0px', threshold: 0 }); // trigger when top crosses ~120px below viewport top
+        }, { rootMargin: '-140px 0px -55% 0px', threshold: 0 });
         
         sections.forEach(sec => observer.observe(sec));
     }
@@ -2854,10 +3079,13 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
         
-        // Auto-open the cart drawer smoothly
-        const cartDrawer = document.getElementById('cart-drawer');
-        if (cartDrawer) {
-            cartDrawer.classList.add('open');
+        // On menu page with sticky bottom cart bar, let customer keep browsing & adding items
+        const hasStickyCartBar = Boolean(document.getElementById('lw-sticky-cart-bar'));
+        if (!hasStickyCartBar) {
+            const cartDrawer = document.getElementById('cart-drawer');
+            if (cartDrawer) {
+                cartDrawer.classList.add('open');
+            }
         }
         
         return true;
@@ -2892,9 +3120,12 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
-        const cartDrawer = document.getElementById('cart-drawer');
-        if (cartDrawer) {
-            cartDrawer.classList.add('open');
+        const hasStickyCartBar = Boolean(document.getElementById('lw-sticky-cart-bar'));
+        if (!hasStickyCartBar) {
+            const cartDrawer = document.getElementById('cart-drawer');
+            if (cartDrawer) {
+                cartDrawer.classList.add('open');
+            }
         }
         return true;
     };
@@ -2977,6 +3208,24 @@ document.addEventListener('DOMContentLoaded', () => {
         
         if (navBadge) navBadge.textContent = totalItems;
         if (fabBadge) fabBadge.textContent = totalItems;
+
+        // Sync Zomato-style sticky bottom cart bar (on menu page)
+        const stickyCartBar = document.getElementById('lw-sticky-cart-bar');
+        const stickyCartCount = document.getElementById('lw-sticky-cart-count');
+        const stickyCartTotal = document.getElementById('lw-sticky-cart-total');
+        if (stickyCartBar) {
+            const itemsSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+            const drawerOpen = document.getElementById('cart-drawer')?.classList.contains('open');
+            if (totalItems > 0 && !drawerOpen) {
+                if (stickyCartCount) stickyCartCount.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} added`;
+                if (stickyCartTotal) stickyCartTotal.textContent = `₹${itemsSubtotal}`;
+                stickyCartBar.style.display = 'flex';
+                document.body.classList.add('has-sticky-cart');
+            } else {
+                stickyCartBar.style.display = 'none';
+                document.body.classList.remove('has-sticky-cart');
+            }
+        }
 
         // Update Cart Section UI
         const container = document.getElementById('cart-items-container');
@@ -3078,8 +3327,9 @@ document.addEventListener('DOMContentLoaded', () => {
             let noteHtml = '';
             let finalTotal = subtotalAmount;
             
+            const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
             const orderTypeDelivery = document.getElementById('order-type-delivery');
-            const isDelivery = orderTypeDelivery ? orderTypeDelivery.checked : true;
+            const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (orderTypeDelivery ? orderTypeDelivery.checked : true);
 
             if (!isDelivery) {
                 deliveryText = 'Pickup (Free)';
@@ -3754,8 +4004,18 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('order-type-delivery')?.addEventListener('change', updateCartUI);
         document.getElementById('order-type-takeaway')?.addEventListener('change', updateCartUI);
 
+        function syncStickyCartBarVisibility() {
+            const stickyCartBar = document.getElementById('lw-sticky-cart-bar');
+            if (!stickyCartBar) return;
+            const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const isOpen = cartDrawer.classList.contains('open');
+            stickyCartBar.style.display = (totalItems > 0 && !isOpen) ? 'flex' : 'none';
+            document.body.classList.toggle('has-sticky-cart', totalItems > 0 && !isOpen);
+        }
+
         function toggleCart() {
             cartDrawer.classList.toggle('open');
+            syncStickyCartBarVisibility();
         }
         
         if (closeBtn) closeBtn.addEventListener('click', toggleCart);
@@ -3765,8 +4025,13 @@ document.addEventListener('DOMContentLoaded', () => {
         document.querySelectorAll('.cart-link, .nav-cart-btn, .cart-fab').forEach(btn => {
             btn.addEventListener('click', (e) => {
                 e.preventDefault();
-                cartDrawer.classList.toggle('open');
+                toggleCart();
             });
+        });
+
+        document.getElementById('lw-sticky-view-cart-btn')?.addEventListener('click', () => {
+            cartDrawer.classList.add('open');
+            syncStickyCartBarVisibility();
         });
 
         const clearBtn = document.getElementById('clear-cart-btn');
@@ -4421,29 +4686,7 @@ document.addEventListener('DOMContentLoaded', () => {
             orderPayload.orderId = trackingId;
             orderPayload._id = trackingId;
 
-            // Save active order to localStorage immediately for live customer status tracking
             const cleanCustPhone = String(phone || '').replace(/\D/g, '').slice(-10);
-            localStorage.setItem('littiWaleActiveOrder', JSON.stringify({
-                _id: trackingId,
-                id: trackingId,
-                orderId: trackingId,
-                shortId: String(trackingId).slice(-6).toUpperCase(),
-                status: 'pending',
-                customerName: name,
-                customerPhone: cleanCustPhone,
-                deliveryAddress: address,
-                items: cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, subtotal: i.price * i.quantity })),
-                subtotal: subtotalAmount,
-                discount: currentDiscount,
-                deliveryCharge: currentDelCharge,
-                finalTotal: computedFinalTotal,
-                paymentMethod: isCOD ? 'COD' : 'UPI',
-                orderType: isDelivery ? 'delivery' : 'takeaway',
-                createdAt: new Date().toISOString()
-            }));
-            if (typeof window.initOrderTracker === 'function') {
-                window.initOrderTracker();
-            }
 
             // Save Customer Profile for Instant Reorder & Auto-Fill
             if (cleanCustPhone) {
@@ -4452,6 +4695,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem('littiwale_customer_profile', JSON.stringify({
                         name: name,
                         phone: cleanCustPhone,
+                        email: custEmail || '',
                         address: address,
                         landmark: landmark || ''
                     }));
@@ -4461,6 +4705,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.setItem('littiwale_customer_profile', JSON.stringify({
                         name: name,
                         phone: cleanCustPhone,
+                        email: custEmail || existingProfile.email || '',
                         address: prevRealAddr,
                         landmark: existingProfile.landmark || ''
                     }));
@@ -4471,7 +4716,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 fetch(`${apiBase}/customers/${cleanCustPhone}`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ name, whatsapp_phone: whatsappPhone || phone })
+                    body: JSON.stringify({ name, whatsapp_phone: whatsappPhone || phone, email: custEmail || '' })
                 }).catch(() => {});
 
                 if (isDelivery && address && !address.toLowerCase().includes('self pickup')) {
@@ -4504,7 +4749,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const encodedMessage = encodeURIComponent(message);
             const whatsappUrl = 'https://wa.me/' + phoneTarget + '?text=' + encodedMessage;
 
-            // ⚡ Save order to database FIRST (ensure it is saved before navigating)
+            // ⚡ Save order to database FIRST (only cache active order if DB insert succeeds)
             let createdOrder = null;
             try {
                 const saveResult = await saveOrderToDatabase(orderPayload);
@@ -4524,6 +4769,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 return;
             }
 
+            const confirmedOrderId = (createdOrder && (createdOrder.orderId || createdOrder._id || createdOrder.id)) || trackingId;
+
+            // Save active order to localStorage ONLY after DB save succeeded
+            localStorage.setItem('littiWaleActiveOrder', JSON.stringify({
+                _id: confirmedOrderId,
+                id: confirmedOrderId,
+                orderId: confirmedOrderId,
+                shortId: String(confirmedOrderId).slice(-6).toUpperCase(),
+                status: 'pending',
+                customerName: name,
+                customerPhone: cleanCustPhone,
+                customerEmail: custEmail || '',
+                deliveryAddress: address,
+                items: cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, subtotal: i.price * i.quantity })),
+                subtotal: subtotalAmount,
+                discount: currentDiscount,
+                deliveryCharge: currentDelCharge,
+                finalTotal: computedFinalTotal,
+                paymentMethod: isCOD ? 'COD' : 'UPI',
+                orderType: isDelivery ? 'delivery' : 'takeaway',
+                createdAt: new Date().toISOString()
+            }));
+            if (typeof window.initOrderTracker === 'function') {
+                window.initOrderTracker();
+            }
+
             // Restore button state
             window.isSubmittingOrder = false;
             submitBtns.forEach((b, i) => {
@@ -4531,29 +4802,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 b.innerHTML = origBtnTexts[i];
             });
 
-            if (!isCOD) {
-                localStorage.setItem('paymentInitiated', 'true');
-                
-                // UNIVERSAL FALLBACK (1.2s)
-                setTimeout(() => {
-                    const flag = localStorage.getItem("paymentInitiated");
-                    if (flag === "true") {
-                        if (typeof window.openScreenshotModal === "function") {
-                            window.openScreenshotModal();
-                        }
-                    }
-                }, 1200);
-
-                // SECOND SAFETY TIMER (3s)
-                setTimeout(() => {
-                    const flag = localStorage.getItem("paymentInitiated");
-                    if (flag === "true") {
-                        if (typeof window.openScreenshotModal === "function") {
-                            window.openScreenshotModal();
-                        }
-                    }
-                }, 3000);
-            }
+            // Never leak paymentInitiated onto track.html
+            try { localStorage.removeItem('paymentInitiated'); } catch(e) {}
             
             // Clear cart immediately
             cart = [];
@@ -4565,29 +4815,18 @@ document.addEventListener('DOMContentLoaded', () => {
             paymentModal.classList.remove('show');
             cartDrawer.classList.remove('open');
 
-            // Store whatsapp url for fallback/resend
+            // Store whatsapp url for fallback/resend on track page
             try {
                 localStorage.setItem('lw_last_whatsapp_url', whatsappUrl);
+                localStorage.setItem('lw_last_whatsapp_order_id', confirmedOrderId);
             } catch(e) {}
 
-            // Robust WhatsApp Launch for Mobile & Desktop (Bypasses popup blocker)
-            const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            const redirectTrackingId = trackingId || (createdOrder && (createdOrder.orderId || createdOrder._id || createdOrder.id));
-            const trackUrl = redirectTrackingId ? `track.html?id=${encodeURIComponent(redirectTrackingId)}` : 'track.html';
-            
-            if (isMobileDevice) {
-                // On mobile: open WhatsApp in new tab, then redirect THIS page to track
-                window.open(whatsappUrl, '_blank');
-                setTimeout(() => {
-                    window.location.href = trackUrl;
-                }, 800);
-            } else {
-                // On desktop: open WhatsApp in new tab, redirect current page to track
-                window.open(whatsappUrl, '_blank');
-                setTimeout(() => {
-                    window.location.href = trackUrl;
-                }, 600);
-            }
+            // Robust WhatsApp Launch for Mobile & Desktop + redirect to live tracking
+            const trackUrl = confirmedOrderId ? `track.html?id=${encodeURIComponent(confirmedOrderId)}` : 'track.html';
+            window.open(whatsappUrl, '_blank');
+            setTimeout(() => {
+                window.location.href = trackUrl;
+            }, 600);
         }
 
         function executeCheckout(nameId, phoneId, addressId, orderTypeDeliveryId) {
@@ -4847,8 +5086,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 const qtyNum = Number(item.quantity) || 0;
                 currentOrderSubtotal += (priceNum * qtyNum);
             });
-            const orderTypeDelivery = document.getElementById('order-type-delivery');
-            const isDelivery = orderTypeDelivery ? orderTypeDelivery.checked : true;
+            const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
+            const drawerDeliveryEl = document.getElementById('order-type-delivery');
+            const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
             
             currentOrderTotal = currentOrderSubtotal;
             if (isDelivery && deliveryStatus === 'AVAILABLE') {
@@ -5013,8 +5253,9 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('btn-back-step-2')?.addEventListener('click', () => { showStep(step2); });
 
         document.getElementById('btn-pay-items')?.addEventListener('click', () => {
-            const orderTypeDelivery = document.getElementById('order-type-delivery');
-            const isDelivery = orderTypeDelivery ? orderTypeDelivery.checked : true;
+            const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
+            const drawerDeliveryEl = document.getElementById('order-type-delivery');
+            const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
             
             if (isDelivery) {
                 paymentModal.classList.remove('show');
@@ -5387,24 +5628,17 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.addEventListener('littiWaleLocationSelected', function(e) {
       currentLocationFilter = e.detail; // 'cloud' or 'outlet'
-      
-      // If already on menu page, re-render immediately
-      if (window.location.pathname.includes('menu.html') || window.location.pathname.endsWith('/menu')) {
-        renderMenu(menuData);
-        setupFilters(menuData);
-        
-        // If outlet chosen, hide non-veg filter
-        var dietaryContainer = document.querySelector('[data-diet]')?.closest('div');
-        if (dietaryContainer) {
-          var nonVegBtn = dietaryContainer.querySelector('[data-diet="non-veg"]');
-          if (nonVegBtn) {
-            nonVegBtn.style.display = currentLocationFilter === 'outlet' ? 'none' : '';
-          }
-        }
-        // Force veg filter when outlet is selected
+      const path = window.location.pathname;
+      const isMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
+
+      if (isMenuPage) {
+        const filteredPool = currentLocationFilter === 'cloud' ? getCloudMenuItems() : menuData;
+        currentFilteredData = filteredPool;
         if (currentLocationFilter === 'outlet') {
           currentDietaryFilter = 'veg';
         }
+        setupFilters(filteredPool);
+        renderMenu(filteredPool);
       }
     });
 
@@ -5528,28 +5762,25 @@ document.addEventListener('DOMContentLoaded', () => {
         btn.addEventListener('click', closeDrawers);
     });
 
-    // --- Floating Category Filter Button (Menu Page Only) ---
+    // --- 5th Floating Button (#filter-fab) Opens Zomato Category Popup ---
     const filterFab = document.getElementById('filter-fab');
+    const menuCatOverlay = document.getElementById('lw-menu-cat-overlay');
+    const menuCatClose = document.getElementById('lw-menu-cat-close');
     if (filterFab) {
-        window.addEventListener('scroll', () => {
-            if (window.scrollY > 220) {
-                filterFab.classList.add('visible');
-            } else {
-                filterFab.classList.remove('visible');
-            }
-        });
-
         filterFab.addEventListener('click', (e) => {
             e.preventDefault();
-            const filters = document.getElementById('category-filters');
-            if (filters) {
-                const topPos = filters.getBoundingClientRect().top + window.scrollY - 120;
-                window.scrollTo({ top: topPos, behavior: 'smooth' });
-            } else {
-                window.scrollTo({ top: 0, behavior: 'smooth' });
-            }
+            openZomatoCategoryPopup();
         });
     }
+    if (menuCatOverlay) {
+        menuCatOverlay.addEventListener('click', closeZomatoCategoryPopup);
+    }
+    if (menuCatClose) {
+        menuCatClose.addEventListener('click', closeZomatoCategoryPopup);
+    }
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeZomatoCategoryPopup();
+    });
 
     // =========================================================================
     // MENU SEARCH MODULE v2 — Live Autocomplete + Filter
@@ -5896,22 +6127,24 @@ document.addEventListener('DOMContentLoaded', () => {
         // 3. Add .lw-scrolled shadow when bar is sticking.
         // ================================================================
         (function lwSetupSticky() {
-            if (!stickyBar || !spacer) return;
+            if (!stickyBar) return;
 
             function lwSyncDimensions() {
-                var navH = navbar ? navbar.offsetHeight : 70;
+                var navH = navbar ? navbar.offsetHeight : 64;
                 var outletBar = document.getElementById('lw-outlet-bar');
                 var outletH = outletBar ? outletBar.offsetHeight : 0;
                 document.documentElement.style.setProperty('--lw-nav-h', navH + 'px');
                 document.documentElement.style.setProperty('--lw-outlet-bar-h', outletH + 'px');
-                spacer.style.height = stickyBar.offsetHeight + 'px';
+                // position:sticky stays in document flow, so spacer must remain 0 to avoid extra gap
+                if (spacer) spacer.style.height = '0px';
             }
 
             lwSyncDimensions();
             window.addEventListener('resize', lwSyncDimensions, { passive: true });
 
             window.addEventListener('scroll', function() {
-                if (spacer.getBoundingClientRect().top <= 0) {
+                var headerBottom = document.querySelector('.lw-menu-brand-header')?.getBoundingClientRect().bottom ?? 999;
+                if (headerBottom <= (navbar ? navbar.offsetHeight : 64)) {
                     stickyBar.classList.add('lw-scrolled');
                 } else {
                     stickyBar.classList.remove('lw-scrolled');
