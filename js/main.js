@@ -2565,17 +2565,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     updateCartUI();
                 },
                 (error) => {
-                    console.warn("Location access denied or failed. Setting baseline delivery rate.");
+                    console.warn("Location access denied or failed. Delivery will be calculated by kitchen.");
                     deliveryStatus = 'UNKNOWN';
-                    deliveryCharge = Number(window.adminDeliveryRate || 30);
+                    deliveryCharge = 0;
                     updateCartUI();
                 },
                 { timeout: 10000 }
             );
         } else {
-            console.warn("Geolocation not supported. Setting baseline delivery rate.");
+            console.warn("Geolocation not supported. Delivery will be calculated by kitchen.");
             deliveryStatus = 'UNKNOWN';
-            deliveryCharge = Number(window.adminDeliveryRate || 30);
+            deliveryCharge = 0;
             updateCartUI();
         }
     }
@@ -3402,7 +3402,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const finalTotalLabel = document.getElementById('cart-final-total-label');
             const cartBaseTotalAmount = document.getElementById('cart-base-total-amount');
 
-            if (appliedCoupon && discountAmount > 0) {
+            if (appliedCoupon && (discountAmount > 0 || appliedCoupon.type === 'PEPSI')) {
                 finalTotal -= discountAmount;
                 if (finalTotal < 0) finalTotal = 0;
                 
@@ -3519,6 +3519,9 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         syncMenuWithCart();
+        if (typeof window.renderPendingUpiResumeBanner === 'function') {
+            window.renderPendingUpiResumeBanner();
+        }
     }
 
     function syncMenuWithCart() {
@@ -4074,6 +4077,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 
                 cart = [];
                 restaurantNote = '';
+                try {
+                    localStorage.removeItem('lw_pending_upi_order');
+                    localStorage.removeItem('paymentInitiated');
+                    localStorage.removeItem('paymentSharedPending');
+                    localStorage.removeItem('restaurantConfirmPending');
+                } catch(e) {}
                 if (typeof updateNoteUI === 'function') updateNoteUI();
                 saveCart();
                 updateCartUI();
@@ -4094,258 +4103,63 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
+        // Clean up obsolete legacy payment modal flags from older versions
+        try {
+            localStorage.removeItem('paymentInitiated');
+            localStorage.removeItem('paymentSharedPending');
+            localStorage.removeItem('restaurantConfirmPending');
+        } catch(e) {}
+
         // Delivery Info Modal HTML Injection
         if (!document.getElementById('delivery-info-modal')) {
             const deliveryInfoModalHTML = `
                 <div id="delivery-info-modal" class="payment-modal" style="z-index: 99999;">
                     <div class="payment-modal-content" style="text-align:center;">
-                        <h3 style="font-family: var(--font-heading); margin-bottom:15px; color:#856404;">⚠️ Important Payment Info</h3>
-                        <p style="font-size: 1.1rem; font-weight: bold; margin-bottom:10px;">You have not paid delivery charges.</p>
-                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:20px;">
+                        <span id="close-delivery-info-modal" class="close-btn" style="position: absolute; right: 15px; top: 15px; cursor:pointer;">&times;</span>
+                        <h3 style="font-family: var(--font-heading); margin-bottom:15px; color:#f59e0b;">⚠️ Important Payment Info</h3>
+                        <p style="font-size: 1.05rem; font-weight: bold; margin-bottom:10px;">You have not paid delivery charges.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom:18px;">You can pay the full amount now or pay only for food items now and delivery charge to the rider.</p>
+                        <div style="display:flex; flex-direction:column; gap:10px; margin-top:16px;">
                             <button id="payDeliveryNow" class="btn btn-primary btn-block py-3">Pay delivery now</button>
                             <button id="payAtDelivery" class="btn btn-outline btn-block py-3">Pay at delivery time</button>
+                            <button id="btn-delivery-info-back" class="btn btn-outline btn-block" style="border:none; text-decoration:underline; margin-top:4px;">Back</button>
                         </div>
                     </div>
                 </div>
             `;
             document.body.insertAdjacentHTML('beforeend', deliveryInfoModalHTML);
 
+            const deliveryInfoModal = document.getElementById('delivery-info-modal');
+            const returnFromDeliveryInfo = () => {
+                deliveryInfoModal?.classList.remove('show');
+                paymentModal.classList.add('show');
+                showStep(step2);
+            };
+            deliveryInfoModal?.addEventListener('click', (e) => {
+                if (e.target === deliveryInfoModal) returnFromDeliveryInfo();
+            });
+
             document.body.addEventListener('click', (e) => {
+                if (e.target && (e.target.id === 'close-delivery-info-modal' || e.target.id === 'btn-delivery-info-back')) {
+                    returnFromDeliveryInfo();
+                }
                 if (e.target && e.target.id === 'payDeliveryNow') {
-                    document.getElementById('delivery-info-modal').classList.remove('show');
+                    deliveryInfoModal?.classList.remove('show');
                     paymentModal.classList.add('show');
                     selectedPaymentMode = 'full';
-                    document.getElementById('final-pay-amount').textContent = currentOrderTotal;
-                    showStep(step3);
+                    enterUpiStep3(currentOrderTotal);
                 }
-                
                 if (e.target && e.target.id === 'payAtDelivery') {
-                    document.getElementById('delivery-info-modal').classList.remove('show');
+                    deliveryInfoModal?.classList.remove('show');
                     paymentModal.classList.add('show');
                     selectedPaymentMode = 'items';
                     let itemsToPay = currentOrderSubtotal;
                     if (appliedCoupon) {
                         itemsToPay = Math.max(0, currentOrderSubtotal - discountAmount);
                     }
-                    document.getElementById('final-pay-amount').textContent = itemsToPay;
-                    showStep(step3);
+                    enterUpiStep3(itemsToPay);
                 }
             });
-        }
-
-        // Screenshot Modal HTML Injection
-        if (!document.getElementById('screenshot-modal')) {
-            const screenshotModalHTML = `
-                <div id="screenshot-modal" class="payment-modal">
-                    <div class="payment-modal-content" style="text-align:center;">
-                        <h3 style="font-family: var(--font-heading); margin-bottom:15px;">Have you shared your payment screenshot?</h3>
-                        <p style="color:var(--text-secondary); margin-bottom:20px;">Your order will only be processed after receiving the screenshot.</p>
-                        <div style="display:flex; gap:10px;">
-                            <button id="btn-scr-yes" class="btn btn-primary btn-block">YES</button>
-                            <button id="btn-scr-no" class="btn btn-outline btn-block">NO</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.insertAdjacentHTML('beforeend', screenshotModalHTML);
-            
-            document.getElementById('btn-scr-yes')?.addEventListener('click', () => {
-                localStorage.removeItem('paymentSharedPending');
-                document.getElementById('screenshot-modal').classList.remove('show');
-                
-                // NEW: Show Step 2 Modal instead of immediately clearing cart
-                const contactModal = document.getElementById('restaurant-contact-modal');
-                if (contactModal) contactModal.classList.add('show');
-            });
-            
-            document.getElementById('btn-scr-no')?.addEventListener('click', () => {
-                // DO NOT close modal automatically on NO
-                // document.getElementById('screenshot-modal').classList.remove('show');
-                
-                localStorage.setItem('paymentSharedPending', 'true');
-                const message = 'Hi, I will share the payment screenshot for order confirmation.';
-                const phoneTarget = '916370680744';
-                const encodedMessage = encodeURIComponent(message);
-                const whatsappUrl = `https://wa.me/${phoneTarget}?text=${encodedMessage}`;
-                window.open(whatsappUrl, '_blank');
-                
-                // Safety: Re-open modal if closed by environment/re-render
-                setTimeout(() => {
-                    if (typeof window.openScreenshotModal === "function") {
-                        window.openScreenshotModal();
-                    }
-                }, 800);
-                
-                return;
-            });
-            
-            window.openScreenshotModal = function() {
-                localStorage.removeItem("paymentInitiated");
-                const modal = document.getElementById("screenshot-modal");
-                if (modal && !modal.classList.contains("show")) {
-                    modal.classList.add("show");
-                }
-            };
-
-            const checkPendingActions = () => {
-                if (localStorage.getItem('paymentInitiated') === 'true') {
-                    localStorage.removeItem('paymentInitiated');
-                    if (typeof window.openScreenshotModal === 'function') window.openScreenshotModal();
-                }
-                if (localStorage.getItem('restaurantConfirmPending') === 'true') {
-                    localStorage.removeItem('restaurantConfirmPending');
-                    document.getElementById('restaurant-verify-modal')?.classList.add('show');
-                }
-            };
-
-            document.addEventListener('visibilitychange', () => {
-                if (document.visibilityState === 'visible') checkPendingActions();
-            });
-            
-            window.addEventListener('focus', checkPendingActions);
-
-            // CHECK ON PAGE LOAD
-            checkPendingActions();
-        }
-
-        // Restaurant Contact Modal (Step 2)
-        if (!document.getElementById('restaurant-contact-modal')) {
-            const contactModalHTML = `
-                <div id="restaurant-contact-modal" class="payment-modal">
-                    <div class="payment-modal-content" style="text-align:center;">
-                        <h3 style="font-family: var(--font-heading); margin-bottom:15px;"><i class="fas fa-phone-alt"></i> Final Confirmation Required</h3>
-                        <p style="color:var(--text-secondary); margin-bottom:20px;">To confirm your order, please contact the restaurant and verify your payment with the screenshot you shared.</p>
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <a href="tel:+916370680744" id="btn-contact-call" class="btn btn-primary btn-block py-3" style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:10px;">
-                                <i class="fas fa-phone"></i> Call Restaurant
-                            </a>
-                            <button id="btn-contact-wa" class="btn btn-whatsapp btn-block py-3" style="display:flex; align-items:center; justify-content:center; gap:10px;">
-                                <i class="fab fa-whatsapp"></i> Confirm via WhatsApp
-                            </button>
-                            <button id="btn-contact-back" class="btn btn-outline btn-block">Back</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.insertAdjacentHTML('beforeend', contactModalHTML);
-            
-            document.getElementById('btn-contact-call')?.addEventListener('click', () => {
-                localStorage.setItem('restaurantConfirmPending', 'true');
-            });
-            
-            document.getElementById('btn-contact-wa')?.addEventListener('click', () => {
-                localStorage.setItem('restaurantConfirmPending', 'true');
-                const message = 'Hi, I have placed an order and shared my payment screenshot. Please confirm my order.';
-                const phoneTarget = '916370680744';
-                const encodedMessage = encodeURIComponent(message);
-                const whatsappUrl = `https://wa.me/${phoneTarget}?text=${encodedMessage}`;
-                window.open(whatsappUrl, '_blank');
-            });
-            
-            document.getElementById('btn-contact-back')?.addEventListener('click', () => {
-                document.getElementById('restaurant-contact-modal').classList.remove('show');
-            });
-        }
-
-        // Restaurant Verification Modal (Step 3)
-        if (!document.getElementById('restaurant-verify-modal')) {
-            const verifyModalHTML = `
-                <div id="restaurant-verify-modal" class="payment-modal">
-                    <div class="payment-modal-content" style="text-align:center;">
-                        <h3 style="font-family: var(--font-heading); margin-bottom:15px;">Verify Order Confirmation</h3>
-                        <p style="color:var(--text-secondary); margin-bottom:20px;">Did you confirm with the restaurant?</p>
-                        <div style="display:flex; gap:10px;">
-                            <button id="btn-verify-yes" class="btn btn-primary btn-block">YES</button>
-                            <button id="btn-verify-no" class="btn btn-outline btn-block">NO</button>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.insertAdjacentHTML('beforeend', verifyModalHTML);
-            
-            document.getElementById('btn-verify-yes')?.addEventListener('click', () => {
-                localStorage.removeItem('restaurantConfirmPending');
-                document.getElementById('restaurant-verify-modal').classList.remove('show');
-                
-                // Clear form fields
-                document.getElementById('checkout-name') && (document.getElementById('checkout-name').value = '');
-                document.getElementById('checkout-phone') && (document.getElementById('checkout-phone').value = '');
-                document.getElementById('checkout-address') && (document.getElementById('checkout-address').value = '');
-                document.getElementById('checkout-notes') && (document.getElementById('checkout-notes').value = '');
-
-                // Execute original confirmation logic
-                cart = [];
-                restaurantNote = '';
-                if (typeof updateNoteUI === 'function') updateNoteUI();
-                saveCart();
-                updateCartUI();
-                
-                window.showAlert('Order received!\n\nPlease confirm your payment status.\n\n• If your payment is still pending, contact the restaurant.\n• If the restaurant has confirmed your payment in WhatsApp, your order is successfully placed.', { title: 'Order Received! 🎉', icon: '✅', type: 'success' });
-                
-                // Sync checkout page if applicable
-                if (window.location.pathname.includes('checkout.html')) {
-                    location.reload();
-                }
-            });
-            
-            document.getElementById('btn-verify-no')?.addEventListener('click', () => {
-                window.showAlert('Please confirm your payment first before continuing.', { title: 'Payment Pending', icon: '💳', type: 'warning' });
-                document.getElementById('restaurant-verify-modal').classList.remove('show');
-                
-                // Loop back to screenshot modal
-                if (typeof window.openScreenshotModal === 'function') {
-                    window.openScreenshotModal();
-                }
-            });
-        }
-
-        // Order Confirmation Modal HTML Injection (Replaces obsolete call popup)
-        if (!document.getElementById('cod-confirm-modal')) {
-            const codConfirmModalHTML = `
-                <div id="cod-confirm-modal" class="payment-modal" style="z-index: 99999;">
-                    <div class="payment-modal-content" style="text-align:center; max-width:420px; padding:28px 22px; border-radius:20px; background:#18181b; border:1px solid rgba(255,255,255,0.12); box-shadow:0 20px 50px rgba(0,0,0,0.85);">
-                        <div style="font-size:44px; margin-bottom:12px;">🎉</div>
-                        <h3 style="font-family: var(--font-heading); margin-bottom:8px; font-size:1.35rem; color:#ffffff;">Order Sent to Kitchen!</h3>
-                        <p style="color:var(--text-secondary, #cbd5e1); margin-bottom:14px; font-size:0.95rem; line-height:1.5;">Your order details have been received. The restaurant is confirming your order now.</p>
-                        
-                        <div style="background:rgba(245,158,11,0.12); border:1px solid rgba(245,158,11,0.3); border-radius:12px; padding:12px 14px; margin-bottom:20px; text-align:left; display:flex; align-items:center; gap:12px;">
-                            <span class="tracker-dot-pulse yellow" style="flex-shrink:0;"></span>
-                            <div style="font-size:0.85rem; color:#fde68a;">
-                                <strong>Live Tracking Active:</strong> Status will update automatically as soon as kitchen accepts.
-                            </div>
-                        </div>
-
-                        <div style="display:flex; flex-direction:column; gap:10px;">
-                            <button id="btn-cod-done" class="btn btn-primary btn-block py-3" style="font-weight:800; font-size:1rem; border-radius:12px; cursor:pointer;">
-                                👍 Got It / Track Live Order
-                            </button>
-                            <a href="tel:+916370680744" id="btn-cod-call" class="btn btn-outline btn-block py-2" style="text-decoration:none; display:flex; align-items:center; justify-content:center; gap:8px; font-size:0.85rem; color:#a1a1aa; border-color:rgba(255,255,255,0.15);">
-                                <i class="fas fa-phone"></i> Need to change order? Call Restaurant
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            `;
-            document.body.insertAdjacentHTML('beforeend', codConfirmModalHTML);
-
-            const dismissAndClean = () => {
-                document.getElementById('cod-confirm-modal')?.classList.remove('show');
-                
-                // Clear form fields
-                document.getElementById('checkout-name') && (document.getElementById('checkout-name').value = '');
-                document.getElementById('checkout-phone') && (document.getElementById('checkout-phone').value = '');
-                document.getElementById('checkout-address') && (document.getElementById('checkout-address').value = '');
-                document.getElementById('checkout-notes') && (document.getElementById('checkout-notes').value = '');
-                
-                cart = [];
-                restaurantNote = '';
-                if (typeof updateNoteUI === 'function') updateNoteUI();
-                saveCart();
-                updateCartUI();
-            };
-
-            document.getElementById('btn-cod-call')?.addEventListener('click', dismissAndClean);
-            document.getElementById('btn-cod-done')?.addEventListener('click', dismissAndClean);
         }
 
         // Payment Modal HTML Injection
@@ -4358,7 +4172,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         <div id="payment-step-1" class="payment-step">
                             <h3 class="text-center mb-2" style="font-family: var(--font-heading);">Select Payment Method</h3>
                             <div class="divider" style="margin-bottom:1.5rem;"></div>
-                            <button id="btn-pay-now" class="btn btn-primary btn-block mb-3 py-3" style="font-size:1.1rem;">Pay Now</button>
+                            <button id="btn-pay-now" class="btn btn-primary btn-block mb-3 py-3" style="font-size:1.1rem;">Pay Now (UPI)</button>
                             <button id="btn-cod" class="btn btn-outline btn-block mb-2 py-3" style="font-size:1.1rem;">Cash on Delivery (COD)</button>
                         </div>
                         
@@ -4372,20 +4186,26 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                         
                         <div id="payment-step-3" class="payment-step" style="display: none; text-align: center;">
-                            <h3 style="font-family: var(--font-heading); margin-bottom:10px;">Scan to Pay: ₹<span id="final-pay-amount">0</span></h3>
-                            <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px; margin-bottom:15px;">
+                            <div id="upi-order-status-badge" style="display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:20px; font-size:0.78rem; font-weight:700; margin-bottom:10px; background:rgba(245,158,11,0.15); color:#fbbf24; border:1px solid rgba(245,158,11,0.35);">
+                                <i class="fas fa-spinner fa-spin"></i> Registering your order...
+                            </div>
+                            <h3 style="font-family: var(--font-heading); margin-bottom:10px;">Scan or Pay: ₹<span id="final-pay-amount">0</span></h3>
+                            <div style="background:rgba(255,255,255,0.05); padding:15px; border-radius:12px; margin-bottom:12px;">
                                 <img src="images/upi-qr.webp" alt="UPI QR Code" style="width: 200px; height: 200px; margin: 0 auto; border-radius:10px; box-shadow:var(--shadow-sm);">
                             </div>
-                            <p style="font-size: 1.1rem; font-weight: 700; margin-bottom: 10px; color:var(--text-primary);">UPI: manjukarmakar3-2@okaxis</p>
-                            <button id="btn-copy-upi" class="btn btn-outline mb-4" style="font-size: 0.9rem; padding: 6px 20px; border-radius: 20px; display:inline-block; width:auto; border-width:2px; font-weight:600;">Copy UPI ID</button>
-                            
-                            <div style="background-color: rgba(244,180,0,0.15); padding: 12px; border-radius: 8px; margin-bottom: 20px; border-left: 4px solid var(--primary-color); text-align:left;">
-                                <p style="color: var(--primary-color); font-size: 0.9rem; font-weight: bold; margin-bottom: 5px;">⚠️ Payment Screenshot Required</p>
-                                <p style="color: #e0e0e0; font-size: 0.85rem; line-height:1.4;">Please attach your payment screenshot in WhatsApp before sending the order to confirm it.</p>
+                            <p style="font-size: 1.05rem; font-weight: 700; margin-bottom: 10px; color:var(--text-primary);">UPI: manjukarmakar3-2@okaxis</p>
+                            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-bottom:14px;">
+                                <button id="btn-copy-upi" type="button" class="btn btn-outline" style="font-size: 0.85rem; padding: 7px 16px; border-radius: 20px; width:auto; border-width:2px; font-weight:600;">Copy UPI ID</button>
+                                <a id="btn-open-upi-app" href="upi://pay?pa=manjukarmakar3-2@okaxis&pn=Littiwale&cu=INR" class="btn btn-primary" style="font-size: 0.85rem; padding: 7px 16px; border-radius: 20px; width:auto; font-weight:700; text-decoration:none; color:#000;">Pay via UPI App</a>
                             </div>
                             
-                            <button id="btn-i-have-paid" class="btn btn-whatsapp btn-block py-3" style="font-size:1.1rem;">
-                                <i class="fab fa-whatsapp"></i> I have paid
+                            <div style="background-color: rgba(244,180,0,0.15); padding: 12px; border-radius: 8px; margin-bottom: 16px; border-left: 4px solid var(--primary-color); text-align:left;">
+                                <p style="color: var(--primary-color); font-size: 0.88rem; font-weight: bold; margin-bottom: 4px;">⚠️ Payment Screenshot Required</p>
+                                <p style="color: #e0e0e0; font-size: 0.82rem; line-height:1.4;">After paying, tap <strong>I have paid</strong> below to attach your screenshot on WhatsApp &amp; track your order.</p>
+                            </div>
+                            
+                            <button id="btn-i-have-paid" class="btn btn-whatsapp btn-block py-3" style="font-size:1.05rem;">
+                                <i class="fab fa-whatsapp"></i> I have paid — Send Screenshot
                             </button>
                             <button id="btn-back-step-2" class="btn btn-outline btn-block mt-3" style="border:none; text-decoration:underline;">Back</button>
                         </div>
@@ -4524,7 +4344,7 @@ document.addEventListener('DOMContentLoaded', () => {
             msg += `-----------------------\n\n`;
             msg += `💰 Bill Summary:\n`;
             msg += `• Subtotal: ₹${subtotalAmount}\n`;
-            if (appliedCoupon && discountAmount > 0) {
+            if (appliedCoupon && (discountAmount > 0 || appliedCoupon.type === 'PEPSI')) {
                 msg += `• Discount (${appliedCoupon.code}): -₹${discountAmount}\n`;
             }
             msg += `• Delivery: ${deliveryText}\n`;
@@ -4582,7 +4402,7 @@ document.addEventListener('DOMContentLoaded', () => {
         async function saveOrderToDatabase(orderData) {
             try {
                 const controller = new AbortController();
-                const timeoutId = setTimeout(() => controller.abort(), 10000);
+                const timeoutId = setTimeout(() => controller.abort(), 20000);
                 const res = await fetch(`${ADMIN_API_BASE_URL}/orders`, {
                     method: 'POST',
                     headers: {
@@ -4599,28 +4419,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 const savedDoc = await res.json();
                 return { success: true, data: savedDoc };
             } catch (err) {
-                console.error("Order save to MongoDB error:", err);
-                return { success: false, error: err.message || "Network request failed" };
+                console.error("Order save error:", err);
+                const msg = err && err.name === 'AbortError'
+                    ? 'Request timed out. Please check your internet connection and try again.'
+                    : (err?.message || 'Network request failed');
+                return { success: false, error: msg };
             }
         }
 
-        async function sendWhatsAppMessage() {
-            // Duplicate submission lock
-            if (window.isSubmittingOrder) return;
-            window.isSubmittingOrder = true;
+        let pendingUpiDraft = null;
 
-            const submitBtns = [
-                document.getElementById('btn-cod'),
-                document.getElementById('btn-i-have-paid'),
-                document.getElementById('checkout-place-order-btn')
-            ].filter(Boolean);
+        function getCartFingerprint() {
+            const itemsKey = (cart || []).map(i => `${i.id || i.name}:${i.quantity}:${i.price}`).sort().join('|');
+            const orderTypeEl = document.getElementById('checkout-type-delivery');
+            const modeKey = orderTypeEl ? (orderTypeEl.checked ? 'delivery' : 'takeaway') : 'delivery';
+            const couponKey = appliedCoupon ? (appliedCoupon.code || appliedCoupon) : '';
+            return `${itemsKey}__${modeKey}__${couponKey}`;
+        }
 
-            const origBtnTexts = submitBtns.map(b => b.innerHTML);
-            submitBtns.forEach(b => {
-                b.disabled = true;
-                b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Order...';
-            });
-
+        function collectCheckoutOrderContext(overrideOrderId = null) {
             const getVal = (id1, id2) => {
                 const el1 = document.getElementById(id1);
                 const el2 = document.getElementById(id2);
@@ -4628,13 +4445,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (el2 && el2.value.trim()) return el2.value.trim();
                 return '';
             };
-            
+
             const name = getVal('checkout-name', 'cust-name');
             const phone = getVal('checkout-phone', 'cust-phone');
             const isSameWhatsApp = document.getElementById('same-whatsapp-chk') ? document.getElementById('same-whatsapp-chk').checked : true;
             const customWhatsApp = document.getElementById('checkout-whatsapp') ? document.getElementById('checkout-whatsapp').value.trim() : '';
             const whatsappPhone = isSameWhatsApp ? phone : (customWhatsApp || phone);
-            
+
             const orderTypeDel1 = document.getElementById('checkout-type-delivery');
             const orderTypeDel2 = document.getElementById('order-type-delivery');
             let isDelivery = true;
@@ -4647,38 +4464,32 @@ document.addEventListener('DOMContentLoaded', () => {
             const address = isDelivery ? getVal('checkout-address', 'cust-address') : 'Self Pickup (Takeaway)';
             const landmark = isDelivery ? (document.getElementById('checkout-landmark')?.value || '').trim() : '';
 
-            if (isDelivery && !address) {
-                window.showAlert('Please provide your delivery address before placing the order.', { title: 'Address Required', icon: '📍', type: 'warning' });
-                window.isSubmittingOrder = false;
-                submitBtns.forEach((b, i) => {
-                    b.disabled = false;
-                    b.innerHTML = origBtnTexts[i];
-                });
-                return;
-            }
-            
             let subtotalAmount = 0;
             cart.forEach(item => {
-                const priceNum = Number(item.price) || 0;
-                const qtyNum = Number(item.quantity) || 0;
-                subtotalAmount += (priceNum * qtyNum);
+                subtotalAmount += (Number(item.price) || 0) * (Number(item.quantity) || 0);
             });
 
             const currentDelCharge = (isDelivery && deliveryStatus === 'AVAILABLE') ? (deliveryCharge || 0) : 0;
             const currentDiscount = (appliedCoupon && typeof discountAmount !== 'undefined') ? discountAmount : 0;
             const computedFinalTotal = Math.max(0, subtotalAmount + currentDelCharge - currentDiscount);
 
-            const storedProfile = JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}');
+            const storedProfile = (() => {
+                try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; }
+            })();
             const custEmail = (document.getElementById('checkout-email')?.value || document.getElementById('cust-email')?.value || storedProfile.email || '').trim();
+            const cleanCustPhone = String(phone || '').replace(/\D/g, '').slice(-10);
+            const trackingId = overrideOrderId || ('LW-' + Math.floor(100000 + Math.random() * 900000));
 
-            // Construct Order Payload for PostgreSQL/Supabase
             const orderPayload = {
+                orderId: trackingId,
+                _id: trackingId,
                 customerName: name,
                 customerPhone: phone,
                 customerEmail: custEmail,
                 whatsappPhone: whatsappPhone,
                 deliveryAddress: address,
                 landmark: landmark,
+                gpsLink: window.gpsLink || '',
                 store: sessionStorage.getItem('littiWaleLocation') || 'cloud',
                 deliveryLocation: sessionStorage.getItem('littiWaleLocation') || 'cloud',
                 orderType: isDelivery ? 'delivery' : 'takeaway',
@@ -4703,13 +4514,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 createdAt: new Date().toISOString()
             };
 
-            const trackingId = 'LW-' + Math.floor(100000 + Math.random() * 900000);
-            orderPayload.orderId = trackingId;
-            orderPayload._id = trackingId;
-
-            const cleanCustPhone = String(phone || '').replace(/\D/g, '').slice(-10);
-
-            // Build WhatsApp Message (before order clear)
             const message = window.buildWhatsAppMessage({
                 isCOD,
                 cart,
@@ -4725,46 +4529,33 @@ document.addEventListener('DOMContentLoaded', () => {
                 address,
                 restaurantNote
             });
-            
+
             const phoneTarget = '916370680744';
-            const encodedMessage = encodeURIComponent(message);
-            const whatsappUrl = 'https://wa.me/' + phoneTarget + '?text=' + encodedMessage;
+            const whatsappUrl = 'https://wa.me/' + phoneTarget + '?text=' + encodeURIComponent(message);
 
-            // ⚡ Save order to database FIRST (also atomically creates/links customer account + PIN + JWT token)
-            let createdOrder = null;
-            try {
-                const saveResult = await saveOrderToDatabase(orderPayload);
-                if (saveResult && saveResult.success) {
-                    createdOrder = saveResult.data;
-                } else {
-                    throw new Error(saveResult?.error || 'Could not save order');
-                }
-            } catch (err) {
-                console.warn('Order save note:', err);
-                window.isSubmittingOrder = false;
-                submitBtns.forEach((b, i) => {
-                    b.disabled = false;
-                    b.innerHTML = origBtnTexts[i];
-                });
-                window.showAlert('Order could not be saved. Please verify the delivery address and try again.', { title: 'Order Not Placed', icon: '⚠️', type: 'error' });
-                return;
-            }
+            return {
+                name, phone, cleanCustPhone, whatsappPhone, custEmail,
+                isDelivery, address, landmark,
+                subtotalAmount, currentDelCharge, currentDiscount, computedFinalTotal,
+                trackingId, orderPayload, whatsappUrl
+            };
+        }
 
-            // Auto-create / update logged-in customer session seamlessly from checkout details
+        function persistCustomerAndActiveOrder(createdOrder, ctx) {
             const existingProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; } })();
             const serverCust = createdOrder && createdOrder.customer ? createdOrder.customer : {};
-            const finalPhone = serverCust.phone || cleanCustPhone || '';
-            const finalAddress = (isDelivery && address && !address.toLowerCase().includes('self pickup'))
-                ? address
+            const finalPhone = serverCust.phone || ctx.cleanCustPhone || '';
+            const finalAddress = (ctx.isDelivery && ctx.address && !ctx.address.toLowerCase().includes('self pickup'))
+                ? ctx.address
                 : ((existingProfile.address && !existingProfile.address.toLowerCase().includes('self pickup')) ? existingProfile.address : '');
             const mergedProfile = {
                 id: serverCust.id || existingProfile.id || undefined,
-                name: serverCust.name || name || existingProfile.name || 'Customer',
+                name: serverCust.name || ctx.name || existingProfile.name || 'Customer',
                 phone: finalPhone,
-                email: serverCust.email || custEmail || existingProfile.email || '',
-                whatsapp: whatsappPhone || finalPhone,
+                email: serverCust.email || ctx.custEmail || existingProfile.email || '',
+                whatsapp: ctx.whatsappPhone || finalPhone,
                 address: finalAddress,
-                landmark: (isDelivery ? landmark : existingProfile.landmark) || '',
+                landmark: (ctx.isDelivery ? ctx.landmark : existingProfile.landmark) || '',
                 addresses: Array.isArray(serverCust.addresses) ? serverCust.addresses : (Array.isArray(existingProfile.addresses) ? existingProfile.addresses : [])
             };
             if (finalPhone || mergedProfile.email) {
@@ -4778,43 +4569,43 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (typeof updateNavAuthButton === 'function') updateNavAuthButton();
             }
 
-            const confirmedOrderId = (createdOrder && (createdOrder.orderId || createdOrder._id || createdOrder.id)) || trackingId;
-
-            // Save active order to localStorage ONLY after DB save succeeded
+            const confirmedOrderId = (createdOrder && (createdOrder.orderId || createdOrder._id || createdOrder.id)) || ctx.trackingId;
             localStorage.setItem('littiWaleActiveOrder', JSON.stringify({
                 _id: confirmedOrderId,
                 id: confirmedOrderId,
                 orderId: confirmedOrderId,
                 shortId: String(confirmedOrderId).slice(-6).toUpperCase(),
                 status: 'pending',
-                customerName: name,
-                customerPhone: cleanCustPhone,
-                customerEmail: custEmail || '',
-                deliveryAddress: address,
+                customerName: ctx.name,
+                customerPhone: ctx.cleanCustPhone,
+                customerEmail: ctx.custEmail || '',
+                deliveryAddress: ctx.address,
                 items: cart.map(i => ({ name: i.name, quantity: i.quantity, price: i.price, subtotal: i.price * i.quantity })),
-                subtotal: subtotalAmount,
-                discount: currentDiscount,
-                deliveryCharge: currentDelCharge,
-                finalTotal: computedFinalTotal,
-                paymentMethod: isCOD ? 'COD' : 'UPI',
-                orderType: isDelivery ? 'delivery' : 'takeaway',
+                subtotal: ctx.subtotalAmount,
+                discount: ctx.currentDiscount,
+                deliveryCharge: ctx.currentDelCharge,
+                finalTotal: ctx.computedFinalTotal,
+                paymentMethod: ctx.orderPayload.paymentMethod,
+                orderType: ctx.isDelivery ? 'delivery' : 'takeaway',
                 createdAt: new Date().toISOString()
             }));
+            try {
+                localStorage.setItem('lw_last_whatsapp_url', ctx.whatsappUrl);
+                localStorage.setItem('lw_last_whatsapp_order_id', confirmedOrderId);
+            } catch(e) {}
             if (typeof window.initOrderTracker === 'function') {
                 window.initOrderTracker();
             }
+            return confirmedOrderId;
+        }
 
-            // Restore button state
-            window.isSubmittingOrder = false;
-            submitBtns.forEach((b, i) => {
-                b.disabled = false;
-                b.innerHTML = origBtnTexts[i];
-            });
+        function finalizeAndRedirectOrder(confirmedOrderId, whatsappUrl, launchWhatsApp = true) {
+            try {
+                localStorage.removeItem('paymentInitiated');
+                localStorage.removeItem('lw_pending_upi_order');
+            } catch(e) {}
+            pendingUpiDraft = null;
 
-            // Never leak paymentInitiated onto track.html
-            try { localStorage.removeItem('paymentInitiated'); } catch(e) {}
-            
-            // Clear cart immediately
             cart = [];
             restaurantNote = '';
             if (typeof updateNoteUI === 'function') updateNoteUI();
@@ -4825,18 +4616,228 @@ document.addEventListener('DOMContentLoaded', () => {
             cartDrawer.classList.remove('open');
             document.body.style.overflow = '';
 
-            // Store whatsapp url for fallback/resend on track page
-            try {
-                localStorage.setItem('lw_last_whatsapp_url', whatsappUrl);
-                localStorage.setItem('lw_last_whatsapp_order_id', confirmedOrderId);
-            } catch(e) {}
-
-            // Robust WhatsApp Launch for Mobile & Desktop + redirect to live tracking
             const trackUrl = confirmedOrderId ? `track.html?id=${encodeURIComponent(confirmedOrderId)}` : 'track.html';
-            window.open(whatsappUrl, '_blank');
+            if (launchWhatsApp && whatsappUrl) {
+                window.open(whatsappUrl, '_blank');
+            }
             setTimeout(() => {
                 window.location.href = trackUrl;
-            }, 600);
+            }, launchWhatsApp ? 500 : 100);
+        }
+
+        function updateUpiStep3Badge(state, orderId = '', errMsg = '') {
+            const badge = document.getElementById('upi-order-status-badge');
+            if (!badge) return;
+            if (state === 'saving') {
+                badge.style.background = 'rgba(245,158,11,0.15)';
+                badge.style.color = '#fbbf24';
+                badge.style.borderColor = 'rgba(245,158,11,0.35)';
+                badge.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Registering your order...';
+            } else if (state === 'saved') {
+                const shortId = String(orderId).slice(-6).toUpperCase();
+                badge.style.background = 'rgba(34,197,94,0.15)';
+                badge.style.color = '#4ade80';
+                badge.style.borderColor = 'rgba(34,197,94,0.35)';
+                badge.innerHTML = `✅ Order #${shortId} Saved • Complete UPI Payment`;
+            } else {
+                badge.style.background = 'rgba(239,68,68,0.15)';
+                badge.style.color = '#f87171';
+                badge.style.borderColor = 'rgba(239,68,68,0.35)';
+                badge.innerHTML = `⚠️ ${errMsg || 'Could not pre-save order — tap I have paid to retry'}`;
+            }
+        }
+
+        function updateUpiDeepLink(amountToPay, orderId) {
+            const upiBtn = document.getElementById('btn-open-upi-app');
+            if (!upiBtn) return;
+            const amt = Math.max(0, Number(amountToPay) || 0).toFixed(2);
+            const note = encodeURIComponent(`Littiwale Order ${orderId || ''}`.trim());
+            upiBtn.href = `upi://pay?pa=manjukarmakar3-2@okaxis&pn=${encodeURIComponent('Littiwale')}&am=${amt}&cu=INR&tn=${note}`;
+        }
+
+        async function ensurePendingUpiOrderSaved(amountToPay) {
+            isCOD = false;
+            const existingSavedId = pendingUpiDraft?.orderId || (() => {
+                try {
+                    const raw = localStorage.getItem('lw_pending_upi_order');
+                    if (!raw) return null;
+                    const parsed = JSON.parse(raw);
+                    return (parsed && parsed.cartFingerprint === getCartFingerprint()) ? parsed.orderId : null;
+                } catch(e) { return null; }
+            })();
+
+            const ctx = collectCheckoutOrderContext(existingSavedId);
+            if (ctx.isDelivery && !ctx.address) {
+                updateUpiStep3Badge('error', '', 'Delivery address is required');
+                return { success: false, error: 'Delivery address is required' };
+            }
+
+            if (existingSavedId) {
+                ctx.orderPayload.updatePendingOrder = true;
+            }
+
+            updateUpiStep3Badge('saving');
+            updateUpiDeepLink(amountToPay, ctx.trackingId);
+
+            const draftEntry = {
+                orderId: ctx.trackingId,
+                ctx,
+                amountToPay,
+                isSaved: false,
+                createdOrder: null,
+                savePromise: null
+            };
+            pendingUpiDraft = draftEntry;
+
+            const savePromise = (async () => {
+                const saveResult = await saveOrderToDatabase(ctx.orderPayload);
+                if (saveResult && saveResult.success) {
+                    const createdOrder = saveResult.data;
+                    const confirmedOrderId = persistCustomerAndActiveOrder(createdOrder, ctx);
+                    draftEntry.orderId = confirmedOrderId;
+                    draftEntry.createdOrder = createdOrder;
+                    draftEntry.isSaved = true;
+                    try {
+                        localStorage.setItem('lw_pending_upi_order', JSON.stringify({
+                            orderId: confirmedOrderId,
+                            amountToPay,
+                            paymentMode: selectedPaymentMode,
+                            whatsappUrl: ctx.whatsappUrl,
+                            cartFingerprint: getCartFingerprint(),
+                            createdAt: new Date().toISOString()
+                        }));
+                    } catch(e) {}
+                    updateUpiStep3Badge('saved', confirmedOrderId);
+                    updateUpiDeepLink(amountToPay, confirmedOrderId);
+                    window.renderPendingUpiResumeBanner = renderPendingUpiResumeBanner;
+        renderPendingUpiResumeBanner();
+                    return { success: true, orderId: confirmedOrderId, ctx };
+                } else {
+                    const errMsg = saveResult?.error || 'Could not save order';
+                    updateUpiStep3Badge('error', '', errMsg);
+                    return { success: false, error: errMsg };
+                }
+            })();
+
+            draftEntry.savePromise = savePromise;
+            return savePromise;
+        }
+
+        function enterUpiStep3(amountToPay) {
+            isCOD = false;
+            document.getElementById('final-pay-amount').textContent = amountToPay;
+            showStep(step3);
+            ensurePendingUpiOrderSaved(amountToPay);
+        }
+
+        function renderPendingUpiResumeBanner() {
+            const checkoutSection = document.getElementById('checkout-section');
+            if (!checkoutSection) return;
+            document.getElementById('lw-pending-upi-banner')?.remove();
+            if (!cart || cart.length === 0) return;
+
+            let savedPending = null;
+            try {
+                const raw = localStorage.getItem('lw_pending_upi_order');
+                if (raw) savedPending = JSON.parse(raw);
+            } catch(e) {}
+            if (!savedPending || !savedPending.orderId || savedPending.cartFingerprint !== getCartFingerprint()) return;
+
+            const shortId = String(savedPending.orderId).slice(-6).toUpperCase();
+            const bannerHtml = `
+                <div id="lw-pending-upi-banner" style="background:rgba(34,197,94,0.12); border:1.5px solid rgba(34,197,94,0.45); border-radius:14px; padding:14px 16px; margin-bottom:20px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px;">
+                    <div>
+                        <div style="font-weight:800; color:#4ade80; font-size:0.95rem;">✅ Order #${shortId} Already Created (₹${savedPending.amountToPay})</div>
+                        <div style="font-size:0.82rem; color:#cbd5e1; margin-top:2px;">Already paid via UPI? Send your payment screenshot on WhatsApp or view live order status.</div>
+                    </div>
+                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                        <button type="button" id="btn-resume-upi-whatsapp" class="btn btn-whatsapp" style="padding:8px 14px; font-size:0.85rem; border-radius:8px; font-weight:700;">
+                            <i class="fab fa-whatsapp"></i> Paid — Send Screenshot
+                        </button>
+                        <button type="button" id="btn-resume-upi-track" class="btn btn-primary" style="padding:8px 14px; font-size:0.85rem; border-radius:8px; font-weight:700; color:#000;">
+                            Track Order
+                        </button>
+                    </div>
+                </div>
+            `;
+            const grid = checkoutSection.querySelector('.checkout-grid');
+            if (grid) {
+                grid.insertAdjacentHTML('beforebegin', bannerHtml);
+            }
+
+            document.getElementById('btn-resume-upi-whatsapp')?.addEventListener('click', () => {
+                finalizeAndRedirectOrder(savedPending.orderId, savedPending.whatsappUrl, true);
+            });
+            document.getElementById('btn-resume-upi-track')?.addEventListener('click', () => {
+                finalizeAndRedirectOrder(savedPending.orderId, null, false);
+            });
+        }
+        window.renderPendingUpiResumeBanner = renderPendingUpiResumeBanner;
+        renderPendingUpiResumeBanner();
+
+        async function sendWhatsAppMessage() {
+            // Duplicate submission lock
+            if (window.isSubmittingOrder) return;
+            window.isSubmittingOrder = true;
+
+            const submitBtns = [
+                document.getElementById('btn-cod'),
+                document.getElementById('btn-i-have-paid'),
+                document.getElementById('checkout-place-order-btn')
+            ].filter(Boolean);
+
+            const origBtnTexts = submitBtns.map(b => b.innerHTML);
+            submitBtns.forEach(b => {
+                b.disabled = true;
+                b.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving Order...';
+            });
+
+            const existingId = isCOD && pendingUpiDraft?.orderId ? pendingUpiDraft.orderId : null;
+            const ctx = collectCheckoutOrderContext(existingId);
+            if (existingId) {
+                ctx.orderPayload.updatePendingOrder = true;
+            }
+
+            if (ctx.isDelivery && !ctx.address) {
+                window.showAlert('Please provide your delivery address before placing the order.', { title: 'Address Required', icon: '📍', type: 'warning' });
+                window.isSubmittingOrder = false;
+                submitBtns.forEach((b, i) => {
+                    b.disabled = false;
+                    b.innerHTML = origBtnTexts[i];
+                });
+                return;
+            }
+
+            // ⚡ Save order to database FIRST (also atomically creates/links customer account + PIN + JWT token)
+            let createdOrder = null;
+            try {
+                const saveResult = await saveOrderToDatabase(ctx.orderPayload);
+                if (saveResult && saveResult.success) {
+                    createdOrder = saveResult.data;
+                } else {
+                    throw new Error(saveResult?.error || 'Could not save order');
+                }
+            } catch (err) {
+                console.warn('Order save note:', err);
+                window.isSubmittingOrder = false;
+                submitBtns.forEach((b, i) => {
+                    b.disabled = false;
+                    b.innerHTML = origBtnTexts[i];
+                });
+                window.showAlert(err?.message || 'Order could not be saved. Please try again.', { title: 'Order Not Placed', icon: '⚠️', type: 'error' });
+                return;
+            }
+
+            const confirmedOrderId = persistCustomerAndActiveOrder(createdOrder, ctx);
+
+            // Restore button state
+            window.isSubmittingOrder = false;
+            submitBtns.forEach((b, i) => {
+                b.disabled = false;
+                b.innerHTML = origBtnTexts[i];
+            });
+
+            finalizeAndRedirectOrder(confirmedOrderId, ctx.whatsappUrl, true);
         }
 
         function executeCheckout(nameId, phoneId, addressId, orderTypeDeliveryId) {
@@ -5104,8 +5105,8 @@ document.addEventListener('DOMContentLoaded', () => {
                                 }
                                 window.showAlert(alertMsg, { title: 'Location Notice', icon: '📍', type: 'info' });
                                 btnGps.innerHTML = '<i class="fas fa-map-marker-alt"></i> Use Current Location (Optional)';
-                                deliveryStatus = 'AVAILABLE';
-                                deliveryCharge = Number(window.adminDeliveryRate || 30);
+                                deliveryStatus = 'UNKNOWN';
+                                deliveryCharge = 0;
                                 updateCartUI();
                             },
                             { enableHighAccuracy: false, timeout: 15000, maximumAge: 300000 }
@@ -5281,6 +5282,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.getElementById('btn-pay-now')?.addEventListener('click', () => {
             isCOD = false;
+            const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
+            const drawerDeliveryEl = document.getElementById('order-type-delivery');
+            const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
+
+            if (!isDelivery) {
+                selectedPaymentMode = 'full';
+                enterUpiStep3(currentOrderTotal);
+                return;
+            }
+
             let itemsToPay = currentOrderSubtotal;
             if (appliedCoupon) {
                 itemsToPay = Math.max(0, currentOrderSubtotal - discountAmount);
@@ -5303,7 +5314,12 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         document.getElementById('btn-back-step-1')?.addEventListener('click', () => { showStep(step1); });
-        document.getElementById('btn-back-step-2')?.addEventListener('click', () => { showStep(step2); });
+        document.getElementById('btn-back-step-2')?.addEventListener('click', () => {
+            const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
+            const drawerDeliveryEl = document.getElementById('order-type-delivery');
+            const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
+            showStep(isDelivery ? step2 : step1);
+        });
 
         document.getElementById('btn-pay-items')?.addEventListener('click', () => {
             const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
@@ -5319,15 +5335,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (appliedCoupon) {
                     itemsToPay = Math.max(0, currentOrderSubtotal - discountAmount);
                 }
-                document.getElementById('final-pay-amount').textContent = itemsToPay;
-                showStep(step3);
+                enterUpiStep3(itemsToPay);
             }
         });
 
         document.getElementById('btn-pay-full')?.addEventListener('click', () => {
             selectedPaymentMode = 'full';
-            document.getElementById('final-pay-amount').textContent = currentOrderTotal;
-            showStep(step3);
+            enterUpiStep3(currentOrderTotal);
         });
 
         document.getElementById('btn-copy-upi')?.addEventListener('click', () => {
@@ -5338,8 +5352,38 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         });
 
-        document.getElementById('btn-i-have-paid')?.addEventListener('click', () => {
-            sendWhatsAppMessage();
+        document.getElementById('btn-i-have-paid')?.addEventListener('click', async () => {
+            if (pendingUpiDraft && pendingUpiDraft.isSaved && pendingUpiDraft.orderId && pendingUpiDraft.ctx) {
+                // Synchronous launch inside user click avoids mobile/Safari popup blocking
+                finalizeAndRedirectOrder(pendingUpiDraft.orderId, pendingUpiDraft.ctx.whatsappUrl, true);
+                return;
+            }
+            const paidBtn = document.getElementById('btn-i-have-paid');
+            const origHtml = paidBtn ? paidBtn.innerHTML : '';
+            if (paidBtn) {
+                paidBtn.disabled = true;
+                paidBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Confirming Order...';
+            }
+            try {
+                let res = null;
+                if (pendingUpiDraft && pendingUpiDraft.savePromise) {
+                    res = await pendingUpiDraft.savePromise;
+                }
+                if (!res || !res.success) {
+                    const amt = Number(document.getElementById('final-pay-amount')?.textContent || currentOrderTotal || 0);
+                    res = await ensurePendingUpiOrderSaved(amt);
+                }
+                if (res && res.success && res.orderId && res.ctx) {
+                    finalizeAndRedirectOrder(res.orderId, res.ctx.whatsappUrl, true);
+                    return;
+                }
+                window.showAlert(res?.error || 'Order could not be saved. Please try again.', { title: 'Order Not Placed', icon: '⚠️', type: 'error' });
+            } finally {
+                if (paidBtn) {
+                    paidBtn.disabled = false;
+                    paidBtn.innerHTML = origHtml;
+                }
+            }
         });
     }
 
