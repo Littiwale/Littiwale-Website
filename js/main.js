@@ -1,10 +1,10 @@
-window.ADMIN_SERVER_ORIGIN = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
-    ? 'http://localhost:5001' 
+window.ADMIN_SERVER_ORIGIN = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? 'http://localhost:5001'
     : 'https://admin.littiwale.co.in';
 
 window.ADMIN_API_BASE_URL = `${window.ADMIN_SERVER_ORIGIN}/api`;
 
-window.escapeOrderItemName = function(value) {
+window.escapeOrderItemName = function (value) {
     return String(value ?? '').replace(/[&<>"']/g, character => ({
         '&': '&amp;',
         '<': '&lt;',
@@ -100,7 +100,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * showAlert(msg, {title, icon, btnText, type})
      * type: 'warning' | 'error' | 'success' | 'info'
      */
-    window.showAlert = function(msg, opts = {}) {
+    window.showAlert = function (msg, opts = {}) {
         return new Promise(resolve => {
             const overlay = document.getElementById('lw-popup-overlay');
             const box = document.getElementById('lw-popup-box');
@@ -112,9 +112,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const typeMap = {
                 warning: { icon: '⚠️', title: 'Warning', cls: '' },
-                error:   { icon: '❌', title: 'Error', cls: 'danger' },
+                error: { icon: '❌', title: 'Error', cls: 'danger' },
                 success: { icon: '✅', title: 'Success', cls: 'success' },
-                info:    { icon: 'ℹ️', title: 'Notice', cls: '' },
+                info: { icon: 'ℹ️', title: 'Notice', cls: '' },
             };
             const t = typeMap[opts.type] || typeMap.warning;
 
@@ -129,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             overlay.classList.add('lw-show');
             const close = () => { overlay.classList.remove('lw-show'); resolve(true); };
             okBtn.onclick = close;
-            overlay.onclick = (e) => { if(e.target === overlay) close(); };
+            overlay.onclick = (e) => { if (e.target === overlay) close(); };
         });
     };
 
@@ -137,7 +137,7 @@ document.addEventListener('DOMContentLoaded', () => {
      * showConfirm(msg, {title, icon, okText, cancelText, type})
      * Returns Promise<boolean>
      */
-    window.showConfirm = function(msg, opts = {}) {
+    window.showConfirm = function (msg, opts = {}) {
         return new Promise(resolve => {
             const overlay = document.getElementById('lw-popup-overlay');
             const iconEl = document.getElementById('lw-popup-icon');
@@ -159,10 +159,10 @@ document.addEventListener('DOMContentLoaded', () => {
             const close = (val) => { overlay.classList.remove('lw-show'); resolve(val); };
             okBtn.onclick = () => close(true);
             cancelBtn.onclick = () => close(false);
-            overlay.onclick = (e) => { if(e.target === overlay) close(false); };
+            overlay.onclick = (e) => { if (e.target === overlay) close(false); };
         });
     };
-    
+
     // --- Mobile Navigation Toggle ---
     const mobileToggle = document.querySelector('.mobile-toggle');
     const navLinks = document.querySelector('.nav-links');
@@ -176,7 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Close mobile menu on link click
     document.querySelectorAll('.nav-links a').forEach(link => {
         link.addEventListener('click', () => {
-            if(window.innerWidth <= 768) {
+            if (window.innerWidth <= 768) {
                 navLinks.classList.remove('active');
             }
         });
@@ -324,9 +324,9 @@ document.addEventListener('DOMContentLoaded', () => {
         "rice": "images/menu/Full Menu/AI_Generated/plain_rice.webp"
     };
     menuImageMap = Object.assign({}, DEFAULT_IMAGE_MAP);
-    
-    const ADMIN_API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') 
-        ? 'http://localhost:5001/api' 
+
+    const ADMIN_API_BASE_URL = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+        ? 'http://localhost:5001/api'
         : 'https://admin.littiwale.co.in/api';
 
     const IS_LOCALHOST = (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
@@ -351,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return str;
     }
 
-    window.lwOnImgError = function(imgEl, fallbackImg = 'images/logo.png') {
+    window.lwOnImgError = function (imgEl, fallbackImg = 'images/logo.png') {
         if (!imgEl) return;
         const current = imgEl.getAttribute('src') || '';
         if (!imgEl.dataset.triedFallback && fallbackImg && fallbackImg !== 'images/logo.png' && current !== fallbackImg) {
@@ -388,11 +388,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 const parsedBs = JSON.parse(cachedBs);
                 if (Array.isArray(parsedBs) && parsedBs.length > 0) window.lwBestsellersList = parsedBs;
             }
-        } catch(e) {}
+        } catch (e) { }
 
         // Fast Instant Render from Local Cache (0ms)
         try {
-            const cachedMenuStr = localStorage.getItem('lw_cached_menu_v3');
+            const cachedMenuStr = localStorage.getItem('lw_cached_menu_v4');
             if (cachedMenuStr) {
                 const cachedArr = JSON.parse(cachedMenuStr);
                 if (Array.isArray(cachedArr) && cachedArr.length > 0 && (!menuData || menuData.length === 0)) {
@@ -406,36 +406,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     initMenuDisplay();
                 }
             }
-        } catch(e) {}
+        } catch (e) { }
 
         // Fetch real Admin bestsellers from Orders DB
         fetchWithTimeout(`${ADMIN_API_BASE_URL}/menu/bestsellers`, 15000).then(bsList => {
             if (Array.isArray(bsList) && bsList.length > 0) {
                 window.lwBestsellersList = bsList;
-                try { localStorage.setItem('lw_cached_bestsellers_v1', JSON.stringify(bsList)); } catch(e) {}
+                try { localStorage.setItem('lw_cached_bestsellers_v1', JSON.stringify(bsList)); } catch (e) { }
                 if (isMenuDataLoaded) initMenuDisplay();
             }
-        }).catch(() => {});
+        }).catch(() => { });
 
         // Parallel Independent Async Network Fetching (Direct from MongoDB API)
-        
+
         // 1. Announcements fetch
         fetchWithTimeout(`${ADMIN_API_BASE_URL}/announcements`, 5000).then(apiAnnouncements => {
             if (apiAnnouncements && Array.isArray(apiAnnouncements) && apiAnnouncements.length > 0) {
                 window.liveAnnouncements = apiAnnouncements;
                 initAnnouncements(apiAnnouncements);
             }
-        }).catch(() => {});
+        }).catch(() => { });
 
         // 2. Settings & Store Status fetch
         fetchWithTimeout(`${ADMIN_API_BASE_URL}/settings`, 5000).then(apiSettings => {
             if (apiSettings && Array.isArray(apiSettings)) {
                 processSettings(apiSettings);
             }
-        }).catch(() => {});
+        }).catch(() => { });
 
         // 3. Live Coupons Loader (Supports % Percentage & ₹ Flat discounts)
-        window.loadLiveCoupons = async function() {
+        window.loadLiveCoupons = async function () {
             try {
                 const apiCoupons = await fetchWithTimeout(`${ADMIN_API_BASE_URL}/coupons`, 5000);
                 if (apiCoupons && Array.isArray(apiCoupons)) {
@@ -444,8 +444,8 @@ document.addEventListener('DOMContentLoaded', () => {
                         const discVal = Number(c.discount || c.discountValue || 0);
                         const minOrd = Number(c.minOrder || c.minOrderValue || 0);
                         const maxCap = isPct ? Number(c.maxDiscount || c.maxDiscountAmount || 0) : 0;
-                        const desc = c.description || (isPct 
-                            ? `Get upto ${discVal}% OFF on orders above ₹${minOrd}` 
+                        const desc = c.description || (isPct
+                            ? `Get upto ${discVal}% OFF on orders above ₹${minOrd}`
                             : `Flat ₹${discVal} OFF on orders above ₹${minOrd}`);
 
                         return {
@@ -468,14 +468,14 @@ document.addEventListener('DOMContentLoaded', () => {
             return availableCoupons;
         };
 
-        window.loadLiveCoupons().catch(() => {});
+        window.loadLiveCoupons().catch(() => { });
 
         // 4. Categories fetch
         fetchWithTimeout(`${ADMIN_API_BASE_URL}/categories`, 5000).then(apiCategories => {
             if (apiCategories && Array.isArray(apiCategories)) {
                 applyLiveCategories(apiCategories);
             }
-        }).catch(() => {});
+        }).catch(() => { });
 
         // 5. Menu fetch from Supabase Admin API
         try {
@@ -485,7 +485,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             let finalMenu = [];
             let finalMap = {};
-            
+
             if (apiMenu && Array.isArray(apiMenu) && apiMenu.length > 0) {
                 console.log(`%c⚡ [LITTIWALE] LIVE MENU LOADED FROM SUPABASE in ${Date.now() - menuFetchStart}ms (${apiMenu.length} items)`, 'color:#22c55e; font-weight:bold; font-size:12px;');
                 apiMenu.forEach(item => {
@@ -510,7 +510,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
                     finalMenu.push({
                         id: id,
+                        numericId: Number(item.id || item._id) || 0,
                         _id: id,
+                        createdAt: item.createdAt || null,
                         name: item.name,
                         category: item.category,
                         subcategory: item.subcategory || '',
@@ -545,8 +547,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 menuImageMap = Object.assign({}, DEFAULT_IMAGE_MAP, finalMap);
                 isMenuDataLoaded = true;
                 try {
-                    localStorage.setItem('lw_cached_menu_v3', JSON.stringify(menuData));
-                } catch(e) {}
+                    localStorage.setItem('lw_cached_menu_v4', JSON.stringify(menuData));
+                } catch (e) { }
                 initMenuDisplay();
             } else if (!menuData || menuData.length === 0) {
                 // If API is empty/unreachable, load local data/menu.json fallback
@@ -565,7 +567,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         isMenuDataLoaded = true;
                         initMenuDisplay();
                     }
-                } catch(errLocal) {}
+                } catch (errLocal) { }
             }
         } catch (error) {
             console.error('Error processing menu from Admin API:', error);
@@ -777,7 +779,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const currentLoc = sessionStorage.getItem('littiWaleLocation') || 'cloud';
         let isOffline = false;
         let offlineReason = '';
-        
+
         const targetSetting = apiSettings.find(s => s.storeId === currentLoc) || apiSettings.find(s => s.storeId === 'cloud') || apiSettings[0];
         if (targetSetting && targetSetting.isOnline === false) {
             isOffline = true;
@@ -901,7 +903,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.body.appendChild(overlay);
     }
 
-    window.promptAdminBypassPin = function() {
+    window.promptAdminBypassPin = function () {
         const pin = prompt('Enter Admin Testing PIN to unlock live website preview:');
         if (pin === '1234' || pin === 'littiwale2026') {
             localStorage.setItem('littiwale_maintenance_bypass', 'true');
@@ -933,7 +935,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const res = await fetchWithTimeout(`${ADMIN_API_BASE_URL}/reels`, 4000);
                 if (res && Array.isArray(res) && res.length > 0) list = res;
-            } catch(e) {}
+            } catch (e) { }
         }
 
         if (!list || !Array.isArray(list) || list.length === 0) list = defaultReels;
@@ -1215,6 +1217,59 @@ document.addEventListener('DOMContentLoaded', () => {
         return picked;
     }
 
+    function getNewArrivalsGroups(poolGroups, maxCount = 6) {
+        const list = Array.isArray(poolGroups) ? [...poolGroups] : [];
+        const inStockList = list.filter(g => {
+            if (!g) return false;
+            const v = g.variants || {};
+            const cvs = Array.isArray(g.customVariants) ? g.customVariants : [];
+            if (cvs.length) return cvs.some(c => c.inStock !== false);
+            return [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean).some(x => x.inStock !== false);
+        });
+        const sorted = inStockList.sort((a, b) => {
+            const ta = a && a.createdAt ? Date.parse(a.createdAt) : 0;
+            const tb = b && b.createdAt ? Date.parse(b.createdAt) : 0;
+            const validA = Number.isFinite(ta) ? ta : 0;
+            const validB = Number.isFinite(tb) ? tb : 0;
+            if (validB !== validA) return validB - validA;
+            const na = Number(a && (a.numericId || a.id || a._id)) || 0;
+            const nb = Number(b && (b.numericId || b.id || b._id)) || 0;
+            return nb - na;
+        });
+        const picked = [];
+        const seenKeys = new Set();
+        for (const g of sorted) {
+            if (picked.length >= maxCount) break;
+            if (g.groupKey && !seenKeys.has(g.groupKey)) {
+                seenKeys.add(g.groupKey);
+                picked.push(g);
+            }
+        }
+        return picked;
+    }
+
+    function renderHomeQuickCategories(groups) {
+        const strip = document.getElementById('home-quick-cats-strip');
+        if (!strip) return;
+
+        const list = Array.isArray(groups) ? groups : [];
+        const catsPresent = new Set(list.map(g => g.category).filter(Boolean));
+        const orderedCats = [...new Set([...CATEGORY_ORDER, ...catsPresent])].filter(c => catsPresent.has(c));
+
+        const pills = [
+            `<a href="/menu" class="home-quick-cat-pill">🍽️ All Menu</a>`,
+            `<a href="/menu#cat-recommended-for-you" class="home-quick-cat-pill">🔥 Best Sellers</a>`,
+            `<a href="/menu#cat-new-arrivals" class="home-quick-cat-pill">✨ New Arrivals</a>`
+        ];
+
+        orderedCats.forEach(cat => {
+            const slug = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
+            pills.push(`<a href="/menu#${slug}" class="home-quick-cat-pill">${cat}</a>`);
+        });
+
+        strip.innerHTML = pills.join('');
+    }
+
     function initMenuDisplay() {
         const path = window.location.pathname;
         const isFullMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
@@ -1233,7 +1288,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             setupFilters(cloudOnlyMenu);
             renderMenu(cloudOnlyMenu);
-            
+
             // Hide the "View Full Menu" button on the dedicated menu page
             const toggleContainer = document.getElementById('menu-toggle-container');
             if (toggleContainer) toggleContainer.style.display = 'none';
@@ -1250,16 +1305,19 @@ document.addEventListener('DOMContentLoaded', () => {
                     return isInStock && isCloudAvailable && !isDealOrPromo;
                 });
 
-                // Group all available items into complete variant groups and pick Admin-ranked bestsellers
+                // Group all available items into complete variant groups and pick Admin-ranked bestsellers + New Arrivals
                 const allCloudGroups = Object.values(buildMenuGrouping(availableCloudItems));
+                renderHomeQuickCategories(allCloudGroups);
                 const bestSellerGroups = getRecommendedMenuGroups(allCloudGroups, 6);
                 renderBestSellers(bestSellerGroups);
+                const newArrivalGroups = getNewArrivalsGroups(allCloudGroups, 6);
+                renderNewArrivals(newArrivalGroups);
             }
-            
+
             generateSmartDeals();
         }
     }
-    
+
     // =========================================================================
     // SMART DEALS ENGINE
     // =========================================================================
@@ -1275,7 +1333,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const dealsSection = document.getElementById('craziest-deals-section');
         const dealsGrid = document.getElementById('deals-grid');
         if (!dealsSection || !dealsGrid) return;
-        
+
         // Priority 1: Check if admin configured custom Craziest Deals exist in DB
         const dbDeals = (menuData || []).filter(item => {
             const cat = (item.category || '').toLowerCase();
@@ -1299,7 +1357,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (raw) {
                 try {
                     smartDeals = JSON.parse(raw);
-                } catch(e) {}
+                } catch (e) { }
             }
         }
 
@@ -1312,18 +1370,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (catLower.includes('deal') || catLower.includes('craziest')) return false;
                 return true;
             });
-            
+
             if (pool.length < 4) return;
 
             const numDeals = Math.min(pool.length, Math.floor(Math.random() * 3) + 3); // 3 to 5
             smartDeals = [];
-            
+
             const shuffledNames = [...DEAL_NAMES].sort(() => 0.5 - Math.random());
-            
-            for (let i=0; i<numDeals; i++) {
+
+            for (let i = 0; i < numDeals; i++) {
                 const i1 = pool[Math.floor(Math.random() * pool.length)];
                 let i2 = pool[Math.floor(Math.random() * pool.length)];
-                
+
                 let retries = 0;
                 while (retries < 10 && (i1.id === i2.id || (i1.category === i2.category && i1.category !== 'Pizza' && i1.category !== 'Sandwiches'))) {
                     i2 = pool[Math.floor(Math.random() * pool.length)];
@@ -1333,17 +1391,17 @@ document.addEventListener('DOMContentLoaded', () => {
                 const price1 = i1.price || i1.full || i1.half || 100;
                 const price2 = i2.price || i2.full || i2.half || 100;
                 const origTotal = price1 + price2;
-                
+
                 const marginPercent = Math.floor(Math.random() * 11) + 5;
-                let finalPrice = Math.floor(origTotal * (1 + (marginPercent/100)));
+                let finalPrice = Math.floor(origTotal * (1 + (marginPercent / 100)));
                 finalPrice = Math.floor(finalPrice / 10) * 10 + 9;
-                
+
                 if (finalPrice <= origTotal) {
                     finalPrice = Math.floor(origTotal) + 9;
                 }
-                
+
                 const fakeMargin = Math.floor(Math.random() * 21) + 25;
-                const fakePrice = Math.floor(origTotal * (1 + (fakeMargin/100)));
+                const fakePrice = Math.floor(origTotal * (1 + (fakeMargin / 100)));
 
                 smartDeals.push({
                     id: 'deal_' + Date.now() + '_' + i,
@@ -1371,14 +1429,14 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'menu-card';
             card.style.background = 'linear-gradient(145deg, #1f1f1f, #141414)';
             card.style.border = '1px solid var(--primary-color)';
-            
+
             const origPrice = Number(deal.originalPrice || 0);
             const dealPrice = Number(deal.price || 0);
             const discountPct = (origPrice > dealPrice && origPrice > 0) ? Math.round(((origPrice - dealPrice) / origPrice) * 100) : 0;
             const savings = origPrice > dealPrice ? (origPrice - dealPrice) : 0;
             const dealNote = deal.note || deal.description || 'Special Chef Discount Combo';
-            const dealImage = (deal.image && deal.image !== 'images/logo.png' && !deal.image.endsWith('.webp')) 
-                ? deal.image 
+            const dealImage = (deal.image && deal.image !== 'images/logo.png' && !deal.image.endsWith('.webp'))
+                ? deal.image
                 : getDealImage(deal.name);
             const safeAddCall = `window.addDealToCart('${deal._id || deal.id}', '${(deal.name || '').replace(/'/g, "\\'")}', ${dealPrice}, ${origPrice || dealPrice}, '${dealNote.replace(/'/g, "\\'")}', '${dealImage}');`;
 
@@ -1424,7 +1482,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.className = 'menu-card';
             card.style.background = 'linear-gradient(145deg, #1f1f1f, #141414)';
             card.style.border = '1px solid var(--primary-color)';
-            
+
             const noteText = `Includes: ${deal.item1.name} + ${deal.item2.name}`.replace(/'/g, "\\'");
             const dealImage = getDealImage(deal.title);
             const safeAddCall = `window.addDealToCart('${deal.id}', '${deal.title.replace(/'/g, "\\'")}', ${deal.finalPrice}, ${deal.fakePrice}, '${noteText}', '${dealImage}');`;
@@ -1465,7 +1523,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function createMenuCard(group) {
         const card = document.createElement('div');
         card.className = 'menu-card';
-        
+
         let btnHtml = '';
         const itemImg = group.image;
         const customVariants = group.customVariants || [];
@@ -1488,35 +1546,35 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             // Variants for descriptions with robust fallback across variants
-            const sharedDesc = (group.description && group.description !== 'nan' && group.description !== 'undefined' && group.description.trim() !== '') 
-                ? group.description 
-                : ((v2 && v2.description && v2.description !== 'nan' && v2.description !== 'undefined' && v2.description.trim() !== '') 
-                    ? v2.description 
+            const sharedDesc = (group.description && group.description !== 'nan' && group.description !== 'undefined' && group.description.trim() !== '')
+                ? group.description
+                : ((v2 && v2.description && v2.description !== 'nan' && v2.description !== 'undefined' && v2.description.trim() !== '')
+                    ? v2.description
                     : ((v1 && v1.description && v1.description !== 'nan' && v1.description !== 'undefined' && v1.description.trim() !== '') ? v1.description : ""));
 
             const v1Desc = (v1 && v1.description && v1.description !== 'nan' && v1.description !== 'undefined' && v1.description.trim() !== '') ? v1.description : sharedDesc;
             const v2Desc = (v2 && v2.description && v2.description !== 'nan' && v2.description !== 'undefined' && v2.description.trim() !== '') ? v2.description : sharedDesc;
-            
+
             // Base ID for the description container
             const baseId = v1.id.replace(/-half|_half|-opt1/g, '');
 
-            const v1Controls = v1InStock === false 
-                ? (isOutletView 
+            const v1Controls = v1InStock === false
+                ? (isOutletView
                     ? `<span style="color:#ef4444; font-weight:bold; font-size:0.75rem; padding:4px 0; display:block; text-align:center;">Not at Outlet</span>`
                     : `<span style="color:#ef4444; font-weight:bold; font-size:0.85rem; padding:4px 0;">Out of stock</span>`)
                 : `<button class="hf-btn minus" onclick="event.stopPropagation(); updateQuantity('${v1.id}', -1)">-</button>
                    <span class="hf-value" id="hf-val-${v1.id}">0</span>
                    <button class="hf-btn plus" onclick="event.stopPropagation(); addToCart('${v1.id}', '${v1.name.replace(/'/g, "\\'")}', ${v1.price}, '${itemImg}'); if(document.getElementById('desc-${baseId}')) document.getElementById('desc-${baseId}').innerText = '${v1Desc.replace(/'/g, "\\'")}';">+</button>`;
 
-            const v2Controls = v2InStock === false 
-                ? (isOutletView 
+            const v2Controls = v2InStock === false
+                ? (isOutletView
                     ? `<span style="color:#ef4444; font-weight:bold; font-size:0.75rem; padding:4px 0; display:block; text-align:center;">Not at Outlet</span>`
                     : `<span style="color:#ef4444; font-weight:bold; font-size:0.85rem; padding:4px 0;">Out of stock</span>`)
                 : `<button class="hf-btn minus" onclick="event.stopPropagation(); updateQuantity('${v2.id}', -1)">-</button>
                    <span class="hf-value" id="hf-val-${v2.id}">0</span>
                    <button class="hf-btn plus" onclick="event.stopPropagation(); addToCart('${v2.id}', '${v2.name.replace(/'/g, "\\'")}', ${v2.price}, '${itemImg}'); if(document.getElementById('desc-${baseId}')) document.getElementById('desc-${baseId}').innerText = '${v2Desc.replace(/'/g, "\\'")}';">+</button>`;
 
-            let switchBtn = isOutletView 
+            let switchBtn = isOutletView
                 ? `<div style="margin-top: 12px; width: 100%;">
                      <button class="add-to-cart-btn" style="background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%); color: #fff; border: none; font-weight: 600; box-shadow: 0 4px 15px rgba(124,58,237,0.3); width: 100%; padding: 8px; border-radius: 8px;" onclick="document.querySelector('[data-loc=\\'cloud\\']').click();">
                          ☁️ Check Cloud Kitchen Menu
@@ -1582,7 +1640,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 card._mobVariantGroupKey = gKey;
                 card._mobVariantBaseId = effBaseId;
             }
-        } 
+        }
         // Case 2: Standard Single Item
         else {
             const item = group.variants.standard || group.variants.half || group.variants.full || group.variants.opt1;
@@ -1613,7 +1671,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 // Desktop button HTML (hidden on mobile via CSS .menu-card-actions {display:none})
                 btnHtml = `
                     <div id="menu-btn-container-${item.id}" style="width:100%;">
-                        <button id="menu-add-btn-${item.id}" class="add-to-cart-btn add-to-cart" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}',${ item.price}, '${itemImg}')">
+                        <button id="menu-add-btn-${item.id}" class="add-to-cart-btn add-to-cart" onclick="addToCart('${item.id}', '${item.name.replace(/'/g, "\\'")}',${item.price}, '${itemImg}')">
                             <span class="btn-desktop-text">Add to Cart — ₹${item.price}</span>
                             <span class="btn-mobile-text">ADD +</span>
                         </button>
@@ -1625,10 +1683,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     </div>
                 `;
                 // Store item id for mobile overlay injection after card is built
-                card._mobStdItemId   = item.id;
+                card._mobStdItemId = item.id;
                 card._mobStdItemName = item.name;
-                card._mobStdItemPrice= item.price;
-                card._mobStdItemImg  = itemImg;
+                card._mobStdItemPrice = item.price;
+                card._mobStdItemImg = itemImg;
             }
         }
 
@@ -1638,11 +1696,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const isEggless = combinedText.includes("eggless");
         const hasNonVegWords = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
         const isNonVeg = baseItem.veg === 'nonveg' || (!isEggless && hasNonVegWords);
-        
-        const fssaiIcon = isNonVeg 
-            ? '<span class="fssai-icon nonveg-icon" title="Non-Veg"><span class="fssai-dot"></span></span>' 
+
+        const fssaiIcon = isNonVeg
+            ? '<span class="fssai-icon nonveg-icon" title="Non-Veg"><span class="fssai-dot"></span></span>'
             : '<span class="fssai-icon veg-icon" title="Pure Veg"><span class="fssai-dot"></span></span>';
-        
+
         // Determine 3-Tier Spicy Chilli Icons (Clean Emoji Badge, No Text!)
         const spicyBadge = getSpicyChilliBadge(baseItem, combinedText);
 
@@ -1666,10 +1724,10 @@ document.addEventListener('DOMContentLoaded', () => {
         // Determine description and baseId for dynamic updates
         const v1Desc = (v1 && v1.description && v1.description !== 'nan' && v1.description !== 'undefined') ? v1.description : "";
         const v2Desc = (v2 && v2.description && v2.description !== 'nan' && v2.description !== 'undefined') ? v2.description : "";
-        
+
         let currentDesc = v1Desc || v2Desc || group.description || "";
         if (currentDesc === 'nan' || currentDesc === 'undefined') currentDesc = "";
-        
+
         const baseId = (group.variants.half || group.variants.full || group.variants.opt1 || group.variants.standard).id.replace(/-half|_half|-full|_full|-opt1/g, '');
         const isCustomisable = Boolean((v1 && v2) || customVariants.length > 0);
         const customisableTag = isCustomisable ? '<span class="lw-customisable-hint">customisable</span>' : '';
@@ -1787,10 +1845,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             } else if (card._mobStdItemId) {
                 // Standard item: ADD+ → qty ctrl inline
-                const id    = card._mobStdItemId;
-                const name  = card._mobStdItemName;
+                const id = card._mobStdItemId;
+                const name = card._mobStdItemName;
                 const price = card._mobStdItemPrice;
-                const img   = card._mobStdItemImg;
+                const img = card._mobStdItemImg;
                 const existingQty = getCartQty(id);
 
                 const mobAdd = document.createElement('button');
@@ -1802,9 +1860,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 mobQty.className = 'mob-qty-ctrl';
                 mobQty.id = `mob-qty-${id}`;
                 mobQty.innerHTML = `
-                    <button class="mq-minus sq-btn" onclick="event.stopPropagation(); mobUpdateQty('${id}','${name.replace(/'/g,"\\'")}',${price},'${img}',-1)">−</button>
+                    <button class="mq-minus sq-btn" onclick="event.stopPropagation(); mobUpdateQty('${id}','${name.replace(/'/g, "\\'")}',${price},'${img}',-1)">−</button>
                     <span class="mq-val" id="mob-qval-${id}">${existingQty > 0 ? existingQty : 1}</span>
-                    <button class="mq-plus sq-btn" onclick="event.stopPropagation(); mobUpdateQty('${id}','${name.replace(/'/g,"\\'")}',${price},'${img}',1)">+</button>
+                    <button class="mq-plus sq-btn" onclick="event.stopPropagation(); mobUpdateQty('${id}','${name.replace(/'/g, "\\'")}',${price},'${img}',1)">+</button>
                 `;
 
                 if (existingQty > 0) {
@@ -1831,13 +1889,13 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderOutletMenuPage(data) {
         const outletGrid = document.getElementById('outlet-menu-grid');
         if (!outletGrid) return;
-        
+
         // Strict Filter for 100% Pure Veg items available at Physical Outlet (Exclude cloud_only items)
         const outletItems = data.filter(item => {
             const isVeg = item.dietaryPreference !== 'non-veg' && item.veg !== 'nonveg';
             const combinedText = ((item.name || '') + ' ' + (item.category || '')).toLowerCase();
             const isNonVeg = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
-            
+
             const avail = (item.availability || item.locationAvailability || 'both').toLowerCase();
             const isOutletAllowed = avail === 'both' || avail.includes('outlet');
 
@@ -1851,13 +1909,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Group items by category
         const categoriesMap = {};
-        
+
         outletItems.forEach(item => {
             const cat = item.category || 'Specialties';
             if (!categoriesMap[cat]) {
                 categoriesMap[cat] = [];
             }
-            
+
             // Deduplicate variants into base items
             const baseName = getNormalizedName(item.name);
             if (!categoriesMap[cat].some(i => getNormalizedName(i.name) === baseName)) {
@@ -1964,6 +2022,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     subcategory: item.subcategory || '',
                     description: item.description,
                     image: getItemImage(rawName),
+                    createdAt: item.createdAt || null,
+                    numericId: Number(item.numericId || item.id || item._id) || 0,
                     variants: {
                         standard: { ...item, id: itemId }
                     },
@@ -1999,6 +2059,8 @@ document.addEventListener('DOMContentLoaded', () => {
                     subcategory: item.subcategory || '',
                     description: item.description,
                     image: getItemImage(item.name),
+                    createdAt: item.createdAt || null,
+                    numericId: Number(item.numericId || item.id || item._id) || 0,
                     variants: {
                         opt1: {
                             id: `${itemId}-opt1`,
@@ -2034,8 +2096,20 @@ document.addEventListener('DOMContentLoaded', () => {
                     subcategory: item.subcategory || '',
                     description: item.description,
                     image: getItemImage(item.name),
+                    createdAt: item.createdAt || null,
+                    numericId: Number(item.numericId || item.id || item._id) || 0,
                     variants: {}
                 };
+            } else {
+                const prevT = baseGroups[groupKey].createdAt ? Date.parse(baseGroups[groupKey].createdAt) : 0;
+                const currT = item.createdAt ? Date.parse(item.createdAt) : 0;
+                if (Number.isFinite(currT) && (!Number.isFinite(prevT) || currT > prevT)) {
+                    baseGroups[groupKey].createdAt = item.createdAt;
+                }
+                const currN = Number(item.numericId || item.id || item._id) || 0;
+                if (currN > (Number(baseGroups[groupKey].numericId) || 0)) {
+                    baseGroups[groupKey].numericId = currN;
+                }
             }
 
             if (item.description && item.description !== 'nan' && item.description !== 'undefined' && item.description.trim() !== '') {
@@ -2109,43 +2183,67 @@ document.addEventListener('DOMContentLoaded', () => {
         if (typeof syncMenuWithCart === 'function') syncMenuWithCart();
     }
 
+    function renderNewArrivals(itemsOrGroups) {
+        const newArrivalsSection = document.getElementById('new-arrivals');
+        const newArrivalsContainer = document.getElementById('new-arrival-items');
+        if (!newArrivalsContainer) return;
+
+        newArrivalsContainer.innerHTML = '';
+        const inputArr = Array.isArray(itemsOrGroups) ? itemsOrGroups : [];
+        const groups = inputArr.length > 0 && inputArr[0].variants
+            ? inputArr
+            : Object.values(buildMenuGrouping(inputArr));
+
+        if (groups.length === 0) {
+            if (newArrivalsSection) newArrivalsSection.style.display = 'none';
+            return;
+        }
+        if (newArrivalsSection) newArrivalsSection.style.display = '';
+
+        groups.slice(0, 6).forEach(group => {
+            newArrivalsContainer.appendChild(createMenuCard(group));
+        });
+
+        if (typeof syncMenuWithCart === 'function') syncMenuWithCart();
+    }
+
     function renderMenu(items) {
         if (!menuGrid) return;
         menuGrid.innerHTML = '';
-        
+
         let displayItems = items;
 
         // Location filter — reads currentLocationFilter set by location-picker.js
         const loc = (typeof currentLocationFilter !== 'undefined') ? currentLocationFilter : 'all';
         if (loc === 'cloud') {
-          displayItems = displayItems.filter(item =>
-            !item.availability || item.availability === 'cloud_only' || item.availability === 'both'
-          );
+            displayItems = displayItems.filter(item =>
+                !item.availability || item.availability === 'cloud_only' || item.availability === 'both'
+            );
         } else if (loc === 'outlet') {
-          displayItems = displayItems.filter(item =>
-            item.availability === 'outlet_only' || item.availability === 'both'
-          );
-          // Outlet is pure veg — always force veg filter
-          displayItems = displayItems.filter(item => {
-            const combinedText = (item.name + ' ' + (item.description || '')).toLowerCase();
-            const isEggless = combinedText.includes('eggless');
-            const hasNonVegWords = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
-            const isNonVeg = item.veg === 'nonveg' || (!isEggless && hasNonVegWords);
-            return !isNonVeg;
-          });
+            displayItems = displayItems.filter(item =>
+                item.availability === 'outlet_only' || item.availability === 'both'
+            );
+            // Outlet is pure veg — always force veg filter
+            displayItems = displayItems.filter(item => {
+                const combinedText = (item.name + ' ' + (item.description || '')).toLowerCase();
+                const isEggless = combinedText.includes('eggless');
+                const hasNonVegWords = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
+                const isNonVeg = item.veg === 'nonveg' || (!isEggless && hasNonVegWords);
+                return !isNonVeg;
+            });
         }
 
         // Dietary filter (only for cloud / all views)
         if (loc !== 'outlet' && currentDietaryFilter !== 'all') {
-          displayItems = displayItems.filter(item => {
-            const combinedText = (item.name + ' ' + (item.description || '')).toLowerCase();
-            const isEggless = combinedText.includes('eggless');
-            const hasNonVegWords = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
-            const isNonVeg = item.veg === 'nonveg' || (!isEggless && hasNonVegWords);
-            return currentDietaryFilter === 'veg' ? !isNonVeg : isNonVeg;
-          });
+            displayItems = displayItems.filter(item => {
+                const combinedText = (item.name + ' ' + (item.description || '')).toLowerCase();
+                const isEggless = combinedText.includes('eggless');
+                const hasNonVegWords = /chicken|egg|fish|mutton|murgh|seekh|kebab|kabab|keema/.test(combinedText);
+                const isNonVeg = item.veg === 'nonveg' || (!isEggless && hasNonVegWords);
+                return currentDietaryFilter === 'veg' ? !isNonVeg : isNonVeg;
+            });
         }
-        
+
         if (displayItems.length === 0) {
             if (!isMenuDataLoaded) {
                 menuGrid.innerHTML = `
@@ -2189,7 +2287,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const recommendedGroups = !activeSearchText ? getRecommendedMenuGroups(Object.values(baseGroups), 6) : [];
         if (recommendedGroups.length > 0) {
             const recSlug = 'cat-recommended-for-you';
-            categoryPopupEntries.push({ name: 'Recommended for you', slug: recSlug, count: recommendedGroups.length });
+            categoryPopupEntries.push({ name: 'Recommended for you', slug: recSlug, count: recommendedGroups.length, isVirtualSection: true });
 
             const recHeader = document.createElement('div');
             recHeader.id = recSlug;
@@ -2214,6 +2312,39 @@ document.addEventListener('DOMContentLoaded', () => {
             recommendedGroups.forEach(group => {
                 const card = createMenuCard(group);
                 card.setAttribute('data-cat-section', recSlug);
+                menuGrid.appendChild(card);
+            });
+        }
+
+        // Second virtual section: "New Arrivals" (latest 6 dishes added in Admin, shown when not actively searching)
+        const newArrivalGroups = !activeSearchText ? getNewArrivalsGroups(Object.values(baseGroups), 6) : [];
+        if (newArrivalGroups.length > 0) {
+            const newArrSlug = 'cat-new-arrivals';
+            categoryPopupEntries.push({ name: 'New Arrivals', slug: newArrSlug, count: newArrivalGroups.length, isVirtualSection: true });
+
+            const newArrHeader = document.createElement('div');
+            newArrHeader.id = newArrSlug;
+            newArrHeader.className = 'category-header lw-cat-accordion lw-new-arrivals-header';
+            newArrHeader.setAttribute('data-cat-name', 'New Arrivals');
+            newArrHeader.innerHTML = `
+                <h2>
+                    <span>New Arrivals</span>
+                    <span class="lw-new-arrivals-badge">✨ New</span>
+                    <span class="lw-cat-count-pill">${newArrivalGroups.length}</span>
+                </h2>
+                <i class="fas fa-chevron-up lw-cat-chevron" aria-hidden="true"></i>
+            `;
+            newArrHeader.addEventListener('click', () => {
+                const isCollapsed = newArrHeader.classList.toggle('collapsed');
+                menuGrid.querySelectorAll(`[data-cat-section="${newArrSlug}"]`).forEach(node => {
+                    node.classList.toggle('lw-cat-collapsed-item', isCollapsed);
+                });
+            });
+            menuGrid.appendChild(newArrHeader);
+
+            newArrivalGroups.forEach(group => {
+                const card = createMenuCard(group);
+                card.setAttribute('data-cat-section', newArrSlug);
                 menuGrid.appendChild(card);
             });
         }
@@ -2295,6 +2426,30 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (typeof syncMenuWithCart === 'function') syncMenuWithCart();
+
+        // Support Google SearchAction (?q=...) and homepage quick category hash (#cat-...)
+        if (!window._lwAppliedInitialQuery) {
+            window._lwAppliedInitialQuery = true;
+            try {
+                const urlQ = new URLSearchParams(window.location.search).get('q');
+                const searchInputEl = document.getElementById('menu-search-input');
+                if (urlQ && searchInputEl && !searchInputEl.value) {
+                    searchInputEl.value = urlQ.trim();
+                    searchInputEl.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            } catch (e) {}
+        }
+        if (window.location.hash && !window._lwScrolledInitialHash && isMenuDataLoaded) {
+            const targetId = window.location.hash.slice(1);
+            const targetEl = document.getElementById(targetId);
+            if (targetEl) {
+                window._lwScrolledInitialHash = true;
+                setTimeout(() => {
+                    const y = targetEl.getBoundingClientRect().top + window.scrollY - 95;
+                    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+                }, 120);
+            }
+        }
     }
 
     function openZomatoCategoryPopup() {
@@ -2317,7 +2472,9 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!listEl) return;
 
         const list = Array.isArray(entries) ? entries : [];
-        const totalDishes = list.reduce((sum, entry) => sum + (Number(entry.count) || 0), 0);
+        const realEntries = list.filter(entry => !entry.isVirtualSection);
+        const totalSource = realEntries.length > 0 ? realEntries : list;
+        const totalDishes = totalSource.reduce((sum, entry) => sum + (Number(entry.count) || 0), 0);
         if (totalEl) totalEl.textContent = `${totalDishes} dishes`;
 
         listEl.innerHTML = '';
@@ -2397,9 +2554,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setupFilters(items) {
         if (!categoryFilters) return;
-        
+
         categoryFilters.innerHTML = ''; // Clean single-row Zomato bar: Categories + All / Veg / Non-Veg
-        
+
         const loc = (typeof currentLocationFilter !== 'undefined') ? currentLocationFilter : 'all';
 
         const openPopupBtn = document.createElement('button');
@@ -2433,13 +2590,13 @@ document.addEventListener('DOMContentLoaded', () => {
             categoryFilters.appendChild(btn);
         });
 
-        window.setActiveCategory = function(filterStr) {
+        window.setActiveCategory = function (filterStr) {
             document.querySelectorAll('#lw-menu-cat-list .lw-menu-cat-row').forEach(row => {
                 row.classList.toggle('active', row.getAttribute('data-cat-target') === filterStr);
             });
         };
 
-        window.scrollToTargetId = function(targetId, catSlug, catName) {
+        window.scrollToTargetId = function (targetId, catSlug, catName) {
             if (catName) window.setActiveCategory(catName);
             setTimeout(() => {
                 if (catSlug) {
@@ -2462,7 +2619,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }, 60);
         };
 
-        window.scrollToCategory = function(filterStr) {
+        window.scrollToCategory = function (filterStr) {
             if (!filterStr) return;
             window.setActiveCategory(filterStr);
             if (!isMenuExpanded) {
@@ -2479,7 +2636,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!window.IntersectionObserver) return;
         const sections = document.querySelectorAll('.category-header');
         if (!sections.length) return;
-        
+
         const observer = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
                 if (entry.isIntersecting) {
@@ -2490,7 +2647,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }, { rootMargin: '-140px 0px -55% 0px', threshold: 0 });
-        
+
         sections.forEach(sec => observer.observe(sec));
     }
 
@@ -2499,7 +2656,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let availableCoupons = [];
     let appliedCoupon = null;
     let discountAmount = 0;
-    
+
     // Load initial state from localStorage
     try {
         const savedCoupon = localStorage.getItem('littiWaleAppliedCoupon');
@@ -2510,7 +2667,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { console.error("Error loading coupon state", e); }
 
     let restaurantNote = '';
-    
+
     // --- Delivery Logic ---
     let deliveryCharge = 0;
     let deliveryStatus = 'UNKNOWN'; // 'AVAILABLE', 'UNAVAILABLE', 'UNKNOWN'
@@ -2519,7 +2676,7 @@ document.addEventListener('DOMContentLoaded', () => {
     let RESTAURANT_LAT = activeLocForDelivery === 'outlet' ? 22.099435 : 22.1152751;
     let RESTAURANT_LNG = activeLocForDelivery === 'outlet' ? 85.386035 : 85.3871145;
 
-    document.addEventListener('littiWaleLocationSelected', function(e) {
+    document.addEventListener('littiWaleLocationSelected', function (e) {
         let loc = e.detail;
         RESTAURANT_LAT = loc === 'outlet' ? 22.099435 : 22.1152751;
         RESTAURANT_LNG = loc === 'outlet' ? 85.386035 : 85.3871145;
@@ -2537,10 +2694,10 @@ document.addEventListener('DOMContentLoaded', () => {
         const R = 6371; // Earth's radius in km
         const dLat = (lat2 - lat1) * Math.PI / 180;
         const dLon = (lon2 - lon1) * Math.PI / 180;
-        const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
-                  Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-                  Math.sin(dLon/2) * Math.sin(dLon/2);
-        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon / 2) * Math.sin(dLon / 2);
+        const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
         return R * c; // Distance in km
     }
 
@@ -2591,7 +2748,7 @@ document.addEventListener('DOMContentLoaded', () => {
         log(action, status, message = "") {
             const timestamp = new Date().toISOString();
             const logEntry = `[Toast] ${timestamp} | Action: ${action} | Status: ${status} ${message ? "| Msg: " + message : ""}`;
-            
+
             if (status === "failed") {
                 console.error(logEntry);
             } else {
@@ -2681,9 +2838,17 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     /** Update mobile overlay qty control and sync cart */
-    window.mobUpdateQty = function(id, name, price, img, delta) {
+    window.mobUpdateQty = function (id, name, price, img, delta) {
+        if (delta > 0 && window.isRestaurantCurrentlyOpen === false) {
+            if (typeof window.showRestaurantClosedModal === 'function') {
+                window.showRestaurantClosedModal();
+            } else {
+                document.getElementById('restaurant-closed-overlay')?.classList.add('show');
+            }
+            return false;
+        }
         const current = getCartQty(id);
-        const newQty  = current + delta;
+        const newQty = current + delta;
 
         if (newQty <= 0) {
             // Remove from cart and swap back to ADD+
@@ -2702,9 +2867,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     /** Close universal variant / portion bottom sheet */
     function closeHFSheet() {
-        const sheet   = document.getElementById('hf-variant-sheet');
+        const sheet = document.getElementById('hf-variant-sheet');
         const overlay = document.getElementById('hf-sheet-overlay');
-        if (sheet)   sheet.classList.remove('open');
+        if (sheet) sheet.classList.remove('open');
         if (overlay) overlay.classList.remove('open');
     }
     window.closeHFSheet = closeHFSheet;
@@ -2832,14 +2997,22 @@ document.addEventListener('DOMContentLoaded', () => {
     window.openUniversalVariantSheet = openUniversalVariantSheet;
 
     /** Universal group variant opener called from menu cards and add-to-cart */
-    window.openGroupVariantSheet = function(groupKey) {
+    window.openGroupVariantSheet = function (groupKey) {
+        if (window.isRestaurantCurrentlyOpen === false) {
+            if (typeof window.showRestaurantClosedModal === 'function') {
+                window.showRestaurantClosedModal();
+            } else {
+                document.getElementById('restaurant-closed-overlay')?.classList.add('show');
+            }
+            return false;
+        }
         let group = null;
         if (window.allGroupedMenu) {
             if (window.allGroupedMenu[groupKey]) {
                 group = window.allGroupedMenu[groupKey];
             } else {
-                group = Object.values(window.allGroupedMenu).find(g => 
-                    g.groupKey === groupKey || 
+                group = Object.values(window.allGroupedMenu).find(g =>
+                    g.groupKey === groupKey ||
                     g.name === groupKey ||
                     (g.displayName && g.displayName.toLowerCase() === String(groupKey).toLowerCase()) ||
                     (g.variants && Object.values(g.variants).some(v => v && (v.id === groupKey || String(v.id).replace(/-half|_half|-full|_full|-opt\d+/g, '') === String(groupKey))))
@@ -2949,7 +3122,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     /** Backward compatibility alias for any existing caller */
-    window.openHFVariantSheet = function(itemName, v1, v2, img, mobAddBtn, v1Label = 'Half', v2Label = 'Full') {
+    window.openHFVariantSheet = function (itemName, v1, v2, img, mobAddBtn, v1Label = 'Half', v2Label = 'Full') {
         if (v1 && v2) {
             const variantsList = [
                 { id: v1.id, name: v1.name || `${itemName} (${v1Label})`, label: v1Label, price: v1.price, inStock: v1.inStock !== false },
@@ -2967,7 +3140,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (storedCart) {
             cart = JSON.parse(storedCart);
         }
-        
+
         // Fetch live coupons from Admin API to validate stored coupon state
         loadLiveCoupons().then(coupons => {
             if (appliedCoupon) {
@@ -2984,20 +3157,29 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error("Error validating coupons:", err);
             updateCartUI();
         });
-            
+
         // Fetch location details exclusively for Delivery Calculation
         getUserLocation();
     }
 
     // Global add to cart function accessible from inline HTML onclick
-    window.addToCart = function(id, name, price, image, selectedOption = null) {
-        // Block adding to cart when restaurant is closed (manual or outside operating hours)
+    window.addToCart = function (id, name, price, image, selectedOption = null) {
+        // Block adding to cart when restaurant is closed (manual or outside operating hours) and show closed modal + timer
         if (window.isRestaurantCurrentlyOpen === false) {
-            const reason = window.restaurantClosedReason || 'Outside Operating Hours';
-            if (typeof window.showAlert === 'function') {
-                window.showAlert(`We are currently closed (${reason}). Online ordering is paused. You can view our menu items!`, { title: 'Ordering Paused (View Only)', icon: '🔒', type: 'warning' });
+            if (typeof window.showRestaurantClosedModal === 'function') {
+                window.showRestaurantClosedModal();
             } else {
-                alert(`We are currently closed (${reason}). Online ordering is paused.`);
+                const closedOverlay = document.getElementById('restaurant-closed-overlay');
+                if (closedOverlay) {
+                    closedOverlay.classList.add('show');
+                } else {
+                    const reason = window.restaurantClosedReason || 'Outside Operating Hours';
+                    if (typeof window.showAlert === 'function') {
+                        window.showAlert(`We are currently closed (${reason}). Online ordering is paused. You can view our menu items!`, { title: 'Ordering Paused (View Only)', icon: '🔒', type: 'warning' });
+                    } else {
+                        alert(`We are currently closed (${reason}). Online ordering is paused.`);
+                    }
+                }
             }
             return false;
         }
@@ -3008,8 +3190,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (window.allGroupedMenu[id]) {
                     groupToOpen = window.allGroupedMenu[id];
                 } else {
-                    groupToOpen = Object.values(window.allGroupedMenu).find(g => 
-                        g.groupKey === id || 
+                    groupToOpen = Object.values(window.allGroupedMenu).find(g =>
+                        g.groupKey === id ||
                         g.name === id ||
                         (g.displayName && g.displayName.toLowerCase() === String(name).toLowerCase()) ||
                         (g.variants && Object.values(g.variants).some(v => v && (v.id === id || String(v.id).replace(/-half|_half|-full|_full|-opt\d+/g, '') === String(id))))
@@ -3028,10 +3210,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const baseId = String(id).replace(/_half|-half|_full|-full|-opt\d+|-variant-\d+/g, '');
             const menuItem = (typeof menuData !== 'undefined' && Array.isArray(menuData)) ? menuData.find(i => String(i.id) === String(baseId) || String(i._id) === String(baseId) || i.name === name) : null;
-            
-            const isThali = (name && /thali/i.test(name)) || 
-                            (menuItem && menuItem.category && /thali/i.test(menuItem.category)) ||
-                            (menuItem && menuItem.name && /thali/i.test(menuItem.name));
+
+            const isThali = (name && /thali/i.test(name)) ||
+                (menuItem && menuItem.category && /thali/i.test(menuItem.category)) ||
+                (menuItem && menuItem.name && /thali/i.test(menuItem.name));
 
             const hasPricedVariants = menuItem && Array.isArray(menuItem.variants) && menuItem.variants.length > 0;
             const hasOptions = menuItem && Array.isArray(menuItem.options) && menuItem.options.length > 0;
@@ -3054,13 +3236,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const existingItem = cart.find(item => item.id === cartId);
-        
+
         if (existingItem) {
             existingItem.quantity += 1;
         } else {
             cart.push({ id: cartId, name: cartName, price: Number(price) || 0, image, quantity: 1, selectedOption });
         }
-        
+
         saveCart();
         updateCartUI();
 
@@ -3068,7 +3250,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (document.getElementById('hf-variant-sheet')?.classList.contains('open')) {
             renderSheetOptions();
         }
-        
+
         if (!toast.isActive(TOAST_ID)) {
             toast.success(`${cartName} added to cart!`, {
                 toastId: TOAST_ID,
@@ -3078,7 +3260,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 closeOnClick: true
             });
         }
-        
+
         // On menu page with sticky bottom cart bar, let customer keep browsing & adding items
         const hasStickyCartBar = Boolean(document.getElementById('lw-sticky-cart-bar'));
         if (!hasStickyCartBar) {
@@ -3087,11 +3269,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 cartDrawer.classList.add('open');
             }
         }
-        
+
         return true;
     };
 
-    window.addDealToCart = function(id, name, price, originalPrice, noteText, image) {
+    window.addDealToCart = function (id, name, price, originalPrice, noteText, image) {
         const existingItem = cart.find(item => item.id === id);
         if (existingItem) {
             existingItem.quantity += 1;
@@ -3130,18 +3312,26 @@ document.addEventListener('DOMContentLoaded', () => {
         return true;
     };
 
-    window.updateQuantity = function(id, change) {
+    window.updateQuantity = function (id, change) {
+        if (change > 0 && window.isRestaurantCurrentlyOpen === false) {
+            if (typeof window.showRestaurantClosedModal === 'function') {
+                window.showRestaurantClosedModal();
+            } else {
+                document.getElementById('restaurant-closed-overlay')?.classList.add('show');
+            }
+            return false;
+        }
         let itemIndex = cart.findIndex(item => item.id === id);
         if (itemIndex === -1) {
             itemIndex = cart.findIndex(item => item.id.startsWith(id + '_') || item.id.startsWith(id + '-'));
         }
         if (itemIndex > -1) {
             cart[itemIndex].quantity += change;
-            
+
             if (cart[itemIndex].quantity <= 0) {
                 cart.splice(itemIndex, 1);
             }
-            
+
             saveCart();
             updateCartUI();
 
@@ -3152,13 +3342,13 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
-    window.removeFromCart = function(id) {
+    window.removeFromCart = function (id) {
         cart = cart.filter(item => item.id !== id);
         saveCart();
         updateCartUI();
     };
 
-    window.reorderItemsIntoCart = function(items) {
+    window.reorderItemsIntoCart = function (items) {
         if (!items || !Array.isArray(items) || items.length === 0) return 0;
         let count = 0;
         items.forEach(it => {
@@ -3205,7 +3395,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
         const navBadge = document.getElementById('cart-count');
         const fabBadge = document.getElementById('fab-cart-badge');
-        
+
         if (navBadge) navBadge.textContent = totalItems;
         if (fabBadge) fabBadge.textContent = totalItems;
 
@@ -3264,7 +3454,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 stickyCheckoutBtn.disabled = true;
                 stickyCheckoutBtn.style.opacity = '0.6';
             }
-            
+
             // Sync checkout.html specific elements for empty state
             const chkContainer = document.getElementById('checkout-items-container');
             if (chkContainer) {
@@ -3333,7 +3523,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let deliveryText = '';
             let noteHtml = '';
             let finalTotal = subtotalAmount;
-            
+
             const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
             const orderTypeDelivery = document.getElementById('order-type-delivery');
             const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (orderTypeDelivery ? orderTypeDelivery.checked : true);
@@ -3362,9 +3552,9 @@ document.addEventListener('DOMContentLoaded', () => {
             const appliedDisplay = document.getElementById('applied-coupon-display');
             const discountRow = document.getElementById('discount-row');
             const msgEl = document.getElementById('coupon-message');
-            
+
             if (couponSection) couponSection.style.display = 'block';
-            
+
             let baseTotalAmount = finalTotal;
             let eligibilitySubtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
 
@@ -3405,32 +3595,32 @@ document.addEventListener('DOMContentLoaded', () => {
             if (appliedCoupon && (discountAmount > 0 || appliedCoupon.type === 'PEPSI')) {
                 finalTotal -= discountAmount;
                 if (finalTotal < 0) finalTotal = 0;
-                
+
                 if (couponContainer) couponContainer.style.display = 'none';
                 if (appliedDisplay) {
                     appliedDisplay.style.display = 'flex';
                     document.getElementById('applied-code-text').textContent = appliedCoupon.code;
                     const isFlat = (appliedCoupon.discountType || '').toLowerCase() === 'flat';
-                    let desc = isFlat 
-                        ? `Flat ₹${appliedCoupon.discount} OFF` 
+                    let desc = isFlat
+                        ? `Flat ₹${appliedCoupon.discount} OFF`
                         : (appliedCoupon.maxDiscount > 0 ? `${appliedCoupon.discount}% OFF (Upto ₹${appliedCoupon.maxDiscount})` : `${appliedCoupon.discount}% OFF`);
                     document.getElementById('applied-discount-text').textContent = desc;
                 }
-                
+
                 if (couponInfoContainer) {
                     couponInfoContainer.style.display = 'flex';
                     document.getElementById('cart-coupon-code-text').textContent = appliedCoupon.code;
                     document.getElementById('cart-discount-amount').textContent = `-₹${discountAmount}`;
                 }
-                
+
                 if (baseTotalRow) baseTotalRow.style.display = 'flex';
                 if (cartBaseTotalAmount) cartBaseTotalAmount.textContent = `₹${baseTotalAmount}`;
                 if (finalTotalLabel) finalTotalLabel.textContent = 'Final Total';
-                
+
             } else {
                 if (couponContainer) couponContainer.style.display = 'block';
                 if (appliedDisplay) appliedDisplay.style.display = 'none';
-                
+
                 if (couponInfoContainer) couponInfoContainer.style.display = 'none';
                 if (baseTotalRow) baseTotalRow.style.display = 'none';
                 if (finalTotalLabel) finalTotalLabel.textContent = 'Total';
@@ -3440,11 +3630,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 subtotalEl.textContent = `₹${subtotalAmount}`;
                 deliveryEl.innerHTML = `<span>${deliveryText}</span>${noteHtml}`;
             }
-            
+
             totalEl.textContent = `₹${finalTotal}`;
-            
+
             summary.style.display = 'block';
-            
+
             // Sync Sticky Bottom Action Bar Buttons
             if (footerCta) footerCta.style.display = 'flex';
             if (stickyCheckoutBtn) {
@@ -3452,7 +3642,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 stickyCheckoutBtn.style.opacity = '1';
             }
             if (checkoutBtnTotal) checkoutBtnTotal.textContent = `₹${finalTotal}`;
-            
+
             // Sync checkout.html specific elements
             const chkContainer = document.getElementById('checkout-items-container');
             if (chkContainer) {
@@ -3471,9 +3661,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     `;
                 });
-                
+
                 if (appliedCoupon && appliedCoupon.type === 'PEPSI') {
-                     chkContainer.innerHTML += `
+                    chkContainer.innerHTML += `
                         <div style="margin-bottom:10px;">
                             <div style="display:flex; justify-content:space-between;">
                                 <span style="color: #4ade80; font-weight: bold;">1x Pepsi — FREE 🎁</span>
@@ -3482,9 +3672,9 @@ document.addEventListener('DOMContentLoaded', () => {
                         </div>
                     `;
                 }
-                
+
                 document.getElementById('checkout-subtotal').textContent = `₹${subtotalAmount}`;
-                
+
                 const chkDiscountRow = document.getElementById('checkout-discount-row');
                 if (appliedCoupon && chkDiscountRow) {
                     chkDiscountRow.style.display = 'flex';
@@ -3499,10 +3689,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 } else if (chkDiscountRow) {
                     chkDiscountRow.style.display = 'none';
                 }
-                
+
                 const chkDeliveryEl = document.getElementById('checkout-delivery');
                 if (chkDeliveryEl) chkDeliveryEl.textContent = deliveryText;
-                
+
                 const chkTotalEl = document.getElementById('checkout-total');
                 if (chkTotalEl) chkTotalEl.textContent = `₹${finalTotal}`;
 
@@ -3517,7 +3707,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.add('has-checkout-mobile-bar');
             }
         }
-        
+
         syncMenuWithCart();
         if (typeof window.renderPendingUpiResumeBanner === 'function') {
             window.renderPendingUpiResumeBanner();
@@ -3571,7 +3761,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     }
                 }
-            } 
+            }
             // 2. Standard Single Item Card
             else {
                 const deskAdd = card.querySelector('[id^="menu-add-btn-"]');
@@ -3642,7 +3832,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function setupCartDrawer() {
         if (document.getElementById('cart-drawer')) return;
-        
+
         const drawerHTML = `
             <div id="cart-drawer" class="cart-drawer">
                 <div id="cart-overlay" class="cart-overlay"></div>
@@ -3778,9 +3968,9 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         `;
         document.body.insertAdjacentHTML('beforeend', drawerHTML);
-        
+
         const cartDrawer = document.getElementById('cart-drawer');
-        
+
         // Modal Handlers (Note & Options)
         const optionsModal = document.getElementById('options-modal');
         document.getElementById('close-options-modal')?.addEventListener('click', () => {
@@ -3797,7 +3987,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const addBtn = document.getElementById('add-note-btn');
             const previewContainer = document.getElementById('restaurant-note-preview');
             const previewText = document.getElementById('restaurant-note-text');
-            
+
             if (restaurantNote) {
                 if (btnText) btnText.textContent = 'Edit Restaurant Note';
                 if (addBtn) {
@@ -3818,7 +4008,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     previewContainer.style.display = 'none';
                 }
             }
-            
+
             const checkoutNotesInput = document.getElementById('checkout-notes');
             if (checkoutNotesInput) {
                 checkoutNotesInput.value = restaurantNote || '';
@@ -3862,22 +4052,22 @@ document.addEventListener('DOMContentLoaded', () => {
             const codeInput = document.getElementById('coupon-input');
             const code = (codeInput?.value || '').trim().toUpperCase();
             if (!code) return;
-            
+
             const msgEl = document.getElementById('coupon-message');
             if (msgEl) {
                 msgEl.textContent = 'Applying...';
                 msgEl.style.color = 'var(--text-secondary)';
             }
-            
+
             console.log("Applying coupon code:", code);
-            
+
             // Ensure live coupons are loaded from Admin API
             if (!availableCoupons || availableCoupons.length === 0) {
                 await window.loadLiveCoupons();
             }
 
             const coupon = (availableCoupons || []).find(c => c.code.toUpperCase() === code && c.active === true);
-            
+
             if (!coupon) {
                 if (msgEl) {
                     msgEl.textContent = 'Invalid or Inactive Coupon Code';
@@ -3885,7 +4075,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
                 return;
             }
-            
+
             // Check minOrder requirement against items subtotal
             const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
             if (coupon.minOrder && subtotal < coupon.minOrder) {
@@ -3899,10 +4089,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
             appliedCoupon = coupon;
             console.log("Coupon applied successfully from Live Admin API:", coupon);
-            
+
             // Persist coupon state
             localStorage.setItem('littiWaleAppliedCoupon', JSON.stringify(coupon));
-            
+
             if (codeInput) codeInput.value = '';
             updateCartUI();
             localStorage.setItem('littiWaleDiscountAmount', discountAmount);
@@ -3912,7 +4102,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 msgEl.style.color = '#4ade80';
             }
         });
-        
+
         document.getElementById('remove-coupon-btn')?.addEventListener('click', () => {
             appliedCoupon = null;
             discountAmount = 0;
@@ -3922,17 +4112,17 @@ document.addEventListener('DOMContentLoaded', () => {
             if (msgEl) msgEl.textContent = '';
             updateCartUI();
         });
-        
+
         // View All Coupons Modal Logic (100% Live Admin Source)
         const couponsModal = document.getElementById('coupons-modal');
         document.getElementById('view-all-coupons-btn')?.addEventListener('click', async () => {
             if (!couponsModal) return;
             const container = document.getElementById('all-coupons-container');
             if (container) container.innerHTML = '<p class="text-center" style="color: var(--text-secondary); padding: 15px;">Loading available coupons...</p>';
-            
+
             couponsModal.style.display = 'flex';
             couponsModal.classList.add('show');
-            
+
             console.log("Fetching all live coupons from Admin API for modal...");
             if (!availableCoupons || availableCoupons.length === 0) {
                 await window.loadLiveCoupons();
@@ -3942,7 +4132,7 @@ document.addEventListener('DOMContentLoaded', () => {
             container.innerHTML = '';
             const activeCoupons = (availableCoupons || []).filter(c => c.active === true);
             const subtotal = cart.reduce((sum, item) => sum + (Number(item.price) * Number(item.quantity)), 0);
-            
+
             if (activeCoupons.length === 0) {
                 container.innerHTML = '<p class="text-center" style="color: var(--text-secondary); padding:20px;">No promotional coupons available currently</p>';
             } else {
@@ -3955,7 +4145,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         ? `<span style="background:rgba(240,78,35,0.15); color:var(--brand-orange,#f97316); border:1px solid rgba(240,78,35,0.3); padding:2px 8px; border-radius:4px; font-weight:800; font-size:11px;">% ${coupon.discount}% OFF${coupon.maxDiscount > 0 ? ` (UPTO ₹${coupon.maxDiscount})` : ''}</span>`
                         : `<span style="background:rgba(34,197,94,0.15); color:#4ade80; border:1px solid rgba(34,197,94,0.3); padding:2px 8px; border-radius:4px; font-weight:800; font-size:11px;">₹ FLAT ₹${coupon.discount} OFF</span>`;
 
-                    const desc = coupon.description || (isPct 
+                    const desc = coupon.description || (isPct
                         ? `Get upto ${coupon.discount}% OFF on orders above ₹${coupon.minOrder || 0}`
                         : `Flat ₹${coupon.discount} OFF on orders above ₹${coupon.minOrder || 0}`);
 
@@ -3982,17 +4172,17 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                     container.insertAdjacentHTML('beforeend', html);
                 });
-                
+
                 document.querySelectorAll('.select-modal-coupon-btn').forEach(btn => {
                     btn.addEventListener('click', (e) => {
                         const code = e.currentTarget.getAttribute('data-code');
                         console.log("Coupon selected from modal:", code);
-                        
+
                         const codeInput = document.getElementById('coupon-input');
                         if (codeInput) {
                             codeInput.value = code;
                         }
-                        
+
                         if (couponsModal) {
                             couponsModal.style.display = 'none';
                             couponsModal.classList.remove('show');
@@ -4005,7 +4195,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
         });
-        
+
         const closeCouponsModal = () => {
             if (couponsModal) {
                 couponsModal.style.display = 'none';
@@ -4020,7 +4210,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const closeBtn = document.getElementById('close-cart-btn');
         const overlay = document.getElementById('cart-overlay');
-        
+
         document.getElementById('order-type-delivery')?.addEventListener('change', updateCartUI);
         document.getElementById('order-type-takeaway')?.addEventListener('change', updateCartUI);
 
@@ -4039,10 +4229,10 @@ document.addEventListener('DOMContentLoaded', () => {
             document.body.style.overflow = willOpen ? 'hidden' : '';
             syncStickyCartBarVisibility();
         }
-        
+
         if (closeBtn) closeBtn.addEventListener('click', toggleCart);
         if (overlay) overlay.addEventListener('click', toggleCart);
-        
+
         // Ensure buttons toggle the drawer
         document.querySelectorAll('.cart-link, .nav-cart-btn, .cart-fab').forEach(btn => {
             btn.addEventListener('click', (e) => {
@@ -4059,7 +4249,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const clearBtn = document.getElementById('clear-cart-btn');
         const clearBtnGlobal = document.getElementById('clear-cart-global');
-        
+
         const handleClearCart = async () => {
             const confirmed = await window.showConfirm('Are you sure you want to clear your cart?', {
                 title: 'Clear Cart',
@@ -4074,7 +4264,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     toast.dismiss(TOAST_ID);
                     toast.log("dismiss", "success", "Cleared on cart reset");
                 }
-                
+
                 cart = [];
                 restaurantNote = '';
                 try {
@@ -4082,11 +4272,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     localStorage.removeItem('paymentInitiated');
                     localStorage.removeItem('paymentSharedPending');
                     localStorage.removeItem('restaurantConfirmPending');
-                } catch(e) {}
+                } catch (e) { }
                 if (typeof updateNoteUI === 'function') updateNoteUI();
                 saveCart();
                 updateCartUI();
-                
+
                 if (window.location.pathname.includes('checkout.html')) {
                     location.reload();
                 }
@@ -4096,7 +4286,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (clearBtn) {
             clearBtn.addEventListener('click', handleClearCart);
         }
-        
+
         if (clearBtnGlobal) {
             clearBtnGlobal.addEventListener('click', handleClearCart);
         }
@@ -4108,7 +4298,7 @@ document.addEventListener('DOMContentLoaded', () => {
             localStorage.removeItem('paymentInitiated');
             localStorage.removeItem('paymentSharedPending');
             localStorage.removeItem('restaurantConfirmPending');
-        } catch(e) {}
+        } catch (e) { }
 
         // Delivery Info Modal HTML Injection
         if (!document.getElementById('delivery-info-modal')) {
@@ -4221,7 +4411,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const step1 = document.getElementById('payment-step-1');
         const step2 = document.getElementById('payment-step-2');
         const step3 = document.getElementById('payment-step-3');
-        
+
         let currentOrderSubtotal = 0;
         let currentOrderTotal = 0;
         let selectedPaymentMode = 'items'; // 'items' or 'full'
@@ -4234,28 +4424,28 @@ document.addEventListener('DOMContentLoaded', () => {
             stepNode.style.display = 'block';
         }
 
-        window.buildWhatsAppMessage = function(orderData) {
-            const { 
-                isCOD, 
-                cart, 
-                subtotalAmount, 
-                deliveryCharge, 
-                deliveryStatus, 
-                isDelivery, 
-                appliedCoupon, 
-                discountAmount, 
-                selectedPaymentMode, 
-                name, 
-                phone, 
+        window.buildWhatsAppMessage = function (orderData) {
+            const {
+                isCOD,
+                cart,
+                subtotalAmount,
+                deliveryCharge,
+                deliveryStatus,
+                isDelivery,
+                appliedCoupon,
+                discountAmount,
+                selectedPaymentMode,
+                name,
+                phone,
                 address,
                 restaurantNote
             } = orderData;
 
             const isTakeaway = (orderData.orderType === 'takeaway') || (isDelivery === false);
-            
+
             let itemsList = '';
             let finalCart = [...cart];
-            
+
             if (appliedCoupon && appliedCoupon.type === 'PEPSI') {
                 finalCart.push({
                     name: "Pepsi",
@@ -4330,14 +4520,14 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             let msg = '';
-            
+
             if (!isCOD) {
                 msg += `⚠️ IMPORTANT: Please attach your payment screenshot before sending this message.\n\n`;
             }
 
             const locLabel = isTakeaway
-              ? '🛍️ TAKEAWAY ORDER (Self Pickup)\n📍 Littiwale Cloud Kitchen, Ward No. 7, Punjabi Para, Barbil\n'
-              : '🛵 HOME DELIVERY ORDER\n';
+                ? '🛍️ TAKEAWAY ORDER (Self Pickup)\n📍 Littiwale Cloud Kitchen, Ward No. 7, Punjabi Para, Barbil\n'
+                : '🛵 HOME DELIVERY ORDER\n';
             msg += `👋 Hello Littiwale!\n${locLabel}\n`;
             msg += `🛒 Order Details:\n`;
             msg += `${itemsList}\n\n`;
@@ -4370,7 +4560,7 @@ document.addEventListener('DOMContentLoaded', () => {
             msg += `📍 Customer Details:\n`;
             msg += `• Name: ${name}\n`;
             msg += `• Phone: +91 ${phone}\n`;
-            
+
             if (!isDelivery) {
                 msg += `• Order Type: 🛍️ Takeaway (Self Pickup)\n`;
                 msg += `• Pickup Point: Littiwale Counter, Barbil\n\n`;
@@ -4474,7 +4664,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const computedFinalTotal = Math.max(0, subtotalAmount + currentDelCharge - currentDiscount);
 
             const storedProfile = (() => {
-                try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; }
+                try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch (e) { return {}; }
             })();
             const custEmail = (document.getElementById('checkout-email')?.value || document.getElementById('cust-email')?.value || storedProfile.email || '').trim();
             const cleanCustPhone = String(phone || '').replace(/\D/g, '').slice(-10);
@@ -4542,7 +4732,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         function persistCustomerAndActiveOrder(createdOrder, ctx) {
-            const existingProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; } })();
+            const existingProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch (e) { return {}; } })();
             const serverCust = createdOrder && createdOrder.customer ? createdOrder.customer : {};
             const finalPhone = serverCust.phone || ctx.cleanCustPhone || '';
             const finalAddress = (ctx.isDelivery && ctx.address && !ctx.address.toLowerCase().includes('self pickup'))
@@ -4592,7 +4782,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 localStorage.setItem('lw_last_whatsapp_url', ctx.whatsappUrl);
                 localStorage.setItem('lw_last_whatsapp_order_id', confirmedOrderId);
-            } catch(e) {}
+            } catch (e) { }
             if (typeof window.initOrderTracker === 'function') {
                 window.initOrderTracker();
             }
@@ -4603,7 +4793,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 localStorage.removeItem('paymentInitiated');
                 localStorage.removeItem('lw_pending_upi_order');
-            } catch(e) {}
+            } catch (e) { }
             pendingUpiDraft = null;
 
             cart = [];
@@ -4663,7 +4853,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (!raw) return null;
                     const parsed = JSON.parse(raw);
                     return (parsed && parsed.cartFingerprint === getCartFingerprint()) ? parsed.orderId : null;
-                } catch(e) { return null; }
+                } catch (e) { return null; }
             })();
 
             const ctx = collectCheckoutOrderContext(existingSavedId);
@@ -4706,11 +4896,11 @@ document.addEventListener('DOMContentLoaded', () => {
                             cartFingerprint: getCartFingerprint(),
                             createdAt: new Date().toISOString()
                         }));
-                    } catch(e) {}
+                    } catch (e) { }
                     updateUpiStep3Badge('saved', confirmedOrderId);
                     updateUpiDeepLink(amountToPay, confirmedOrderId);
                     window.renderPendingUpiResumeBanner = renderPendingUpiResumeBanner;
-        renderPendingUpiResumeBanner();
+                    renderPendingUpiResumeBanner();
                     return { success: true, orderId: confirmedOrderId, ctx };
                 } else {
                     const errMsg = saveResult?.error || 'Could not save order';
@@ -4740,7 +4930,7 @@ document.addEventListener('DOMContentLoaded', () => {
             try {
                 const raw = localStorage.getItem('lw_pending_upi_order');
                 if (raw) savedPending = JSON.parse(raw);
-            } catch(e) {}
+            } catch (e) { }
             if (!savedPending || !savedPending.orderId || savedPending.cartFingerprint !== getCartFingerprint()) return;
 
             const shortId = String(savedPending.orderId).slice(-6).toUpperCase();
@@ -4849,7 +5039,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             const orderTypeDelivery = document.getElementById(orderTypeDeliveryId);
             const isDelivery = orderTypeDelivery ? orderTypeDelivery.checked : true;
-            
+
             if (!name || !phone) {
                 window.showAlert('Please fill in your Name and Phone Number to continue.', { title: 'Missing Details', icon: '📝', type: 'warning' });
                 return;
@@ -4858,7 +5048,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.showAlert('Please provide your delivery address.', { title: 'Address Required', icon: '📍', type: 'warning' });
                 return;
             }
-            
+
             const phoneDigits = String(phone || '').replace(/\D/g, '');
             const isValidPhone = phoneDigits.length === 10 || (phoneDigits.length === 12 && phoneDigits.startsWith('91')) || (phoneDigits.length === 11 && phoneDigits.startsWith('0'));
             if (!isValidPhone) {
@@ -4894,22 +5084,22 @@ document.addEventListener('DOMContentLoaded', () => {
                 const qtyNum = Number(item.quantity) || 0;
                 currentOrderSubtotal += (priceNum * qtyNum);
             });
-            
+
             currentOrderTotal = currentOrderSubtotal;
             if (isDelivery && deliveryStatus === 'AVAILABLE') {
                 currentOrderTotal += deliveryCharge;
             }
-            
+
             if (appliedCoupon) {
                 currentOrderTotal -= discountAmount;
                 if (currentOrderTotal < 0) currentOrderTotal = 0;
             }
-            
+
             if (nameId === 'checkout-name') {
-               const notesInput = document.getElementById('checkout-notes');
-               if (notesInput && notesInput.value.trim() !== '') {
-                   restaurantNote = notesInput.value.trim();
-               }
+                const notesInput = document.getElementById('checkout-notes');
+                if (notesInput && notesInput.value.trim() !== '') {
+                    restaurantNote = notesInput.value.trim();
+                }
             }
 
             showUpsellModal();
@@ -4918,11 +5108,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const cartDrawerCheckoutBtn = document.getElementById('checkout-btn');
         if (cartDrawerCheckoutBtn) {
             cartDrawerCheckoutBtn.addEventListener('click', () => {
-                // Block checkout when admin has set restaurant offline
+                // Block checkout when restaurant is closed and show closed modal + countdown timer
                 if (window.isRestaurantCurrentlyOpen === false) {
-                    const reason = window.restaurantClosedReason || 'Kitchen is temporarily offline';
-                    const overlay = document.getElementById('restaurant-closed-overlay');
-                    if (overlay) overlay.classList.add('show');
+                    if (typeof window.showRestaurantClosedModal === 'function') {
+                        window.showRestaurantClosedModal();
+                    } else {
+                        document.getElementById('restaurant-closed-overlay')?.classList.add('show');
+                    }
                     return;
                 }
                 const deliveryRadio = document.getElementById('order-type-delivery');
@@ -4937,7 +5129,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Global Checkout Auth Choice Modal (1-Click Google, Login, Guest)
-        window.openCheckoutAuthModal = function() {
+        window.openCheckoutAuthModal = function () {
             let modal = document.getElementById('checkout-auth-modal');
             if (!modal) {
                 modal = document.createElement('div');
@@ -4989,7 +5181,7 @@ document.addEventListener('DOMContentLoaded', () => {
             modal.style.visibility = 'visible';
         };
 
-        window.closeCheckoutAuthModal = function() {
+        window.closeCheckoutAuthModal = function () {
             const modal = document.getElementById('checkout-auth-modal');
             if (modal) {
                 modal.style.opacity = '0';
@@ -4997,25 +5189,28 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         };
 
-        window.handleGoogleLoginFromModal = function() {
+        window.handleGoogleLoginFromModal = function () {
             const returnUrl = window.location.origin + '/login.html?redirect=' + encodeURIComponent('/checkout.html');
             window.location.href = `https://ragoftflejyetarhdogh.supabase.co/auth/v1/authorize?provider=google&redirect_to=${encodeURIComponent(returnUrl)}`;
         };
 
-        window.proceedAsGuestToCheckout = function() {
+        window.proceedAsGuestToCheckout = function () {
             localStorage.setItem('littiwale_is_guest', 'true');
             window.closeCheckoutAuthModal();
             window.location.href = 'checkout.html';
         };
-        
+
         const pageCheckoutBtn = document.getElementById('checkout-place-order-btn');
         if (pageCheckoutBtn) {
             pageCheckoutBtn.addEventListener('click', (e) => {
                 e.preventDefault();
 
                 if (window.isRestaurantCurrentlyOpen === false) {
-                    const overlay = document.getElementById('restaurant-closed-overlay');
-                    if (overlay) overlay.classList.add('show');
+                    if (typeof window.showRestaurantClosedModal === 'function') {
+                        window.showRestaurantClosedModal();
+                    } else {
+                        document.getElementById('restaurant-closed-overlay')?.classList.add('show');
+                    }
                     return;
                 }
 
@@ -5031,7 +5226,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const phone = phoneInputEl?.value.trim();
                 const address = addrInput?.value.trim();
                 const isDelivery = document.getElementById('checkout-type-delivery')?.checked;
-                
+
                 if (!name) {
                     window.showAlert('Please enter your Name to continue.', { title: 'Name Required', icon: '📝', type: 'warning' });
                     nameInput?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -5062,7 +5257,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 pageCheckoutBtn.click();
             });
         }
-        
+
         const btnGps = document.getElementById('btn-gps');
         if (btnGps) {
             btnGps.addEventListener('click', () => {
@@ -5142,17 +5337,17 @@ document.addEventListener('DOMContentLoaded', () => {
             const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
             const drawerDeliveryEl = document.getElementById('order-type-delivery');
             const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
-            
+
             currentOrderTotal = currentOrderSubtotal;
             if (isDelivery && deliveryStatus === 'AVAILABLE') {
                 currentOrderTotal += deliveryCharge;
             }
-            
+
             if (appliedCoupon) {
                 currentOrderTotal -= discountAmount;
                 if (currentOrderTotal < 0) currentOrderTotal = 0;
             }
-            
+
             showPaymentModalActual();
         }
         window.proceedToPaymentModal = proceedToPaymentModal;
@@ -5165,7 +5360,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const btnsContainer = document.getElementById('upsell-buttons-container');
             if (!container || !btnsContainer) return;
             container.innerHTML = '';
-            
+
             // Filter available items not currently in cart
             const currentCartIds = new Set(cart.map(c => String(c.id || c._id)));
             let suggestionsPool = (menuData || []).filter(item => {
@@ -5175,7 +5370,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (upsellShownItems.includes(itemId)) return false;
                 return true;
             });
-            
+
             // If pool exhausted after multiple refreshes, reset shown tracker
             if (suggestionsPool.length === 0) {
                 upsellShownItems = [];
@@ -5184,14 +5379,14 @@ document.addEventListener('DOMContentLoaded', () => {
                     return !currentCartIds.has(itemId) && item.isAvailable !== false && item.inStock !== false;
                 });
             }
-            
+
             // Prefer appetizing affordable add-ons (sides, drinks, combos, litti)
             let suggestions = suggestionsPool.filter(item => (Number(item.price) || 0) <= 180);
             if (suggestions.length < 3) suggestions = suggestionsPool;
-            
+
             // Pick up to 3 dishes
             suggestions = suggestions.sort(() => 0.5 - Math.random()).slice(0, 3);
-            
+
             if (suggestions.length === 0) {
                 document.getElementById('upsell-modal')?.classList.remove('show');
                 proceedToPaymentModal();
@@ -5205,7 +5400,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const nameToUse = (item.name || 'Delicious Dish').replace(/'/g, "\\'");
                 const isVeg = item.dietaryPreference !== 'non-veg' && item.veg !== 'nonveg';
                 const badgeHtml = `<div style="font-size:0.75rem; color:#f59e0b; font-weight:bold; margin-bottom:2px;">${isVeg ? '🟢 Veg Add-on' : '🔴 Special Add-on'}</div>`;
-                
+
                 const html = `
                     <div style="display:flex; justify-content:space-between; align-items:center; background:#1c1c1c; padding:12px 15px; border-radius:12px; border: 1px solid #333; margin-bottom:10px; gap:12px;">
                         <div style="flex:1;">
@@ -5238,7 +5433,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         function showUpsellModal() {
             let upsellModal = document.getElementById('upsell-modal');
-            
+
             if (!upsellModal) {
                 const upsellHTML = `
                     <div id="upsell-modal" class="payment-modal">
@@ -5255,7 +5450,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
                 document.body.insertAdjacentHTML('beforeend', upsellHTML);
                 upsellModal = document.getElementById('upsell-modal');
-                
+
                 document.getElementById('close-upsell-modal').addEventListener('click', () => {
                     upsellModal.classList.remove('show');
                 });
@@ -5263,7 +5458,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
             upsellRefreshCount = 0;
             upsellShownItems = [];
-            
+
             renderUpsellItems();
             upsellModal.classList.add('show');
         }
@@ -5298,10 +5493,10 @@ document.addEventListener('DOMContentLoaded', () => {
             }
             document.getElementById('pay-items-amount').textContent = itemsToPay;
             document.getElementById('pay-full-amount').textContent = currentOrderTotal;
-            
+
             const warningEl = document.getElementById('payment-delivery-warning');
             const btnPayFull = document.getElementById('btn-pay-full');
-            
+
             warningEl.style.display = 'none';
             btnPayFull.style.display = 'block';
 
@@ -5325,7 +5520,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const checkoutDeliveryEl = document.getElementById('checkout-type-delivery');
             const drawerDeliveryEl = document.getElementById('order-type-delivery');
             const isDelivery = checkoutDeliveryEl ? checkoutDeliveryEl.checked : (drawerDeliveryEl ? drawerDeliveryEl.checked : true);
-            
+
             if (isDelivery) {
                 paymentModal.classList.remove('show');
                 document.getElementById('delivery-info-modal').classList.add('show');
@@ -5392,7 +5587,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const announcementSection = document.getElementById('announcement');
         const carousel = document.getElementById('announcement-carousel');
         const dotsContainer = document.getElementById('announcement-dots');
-        
+
         if (!announcementSection || !carousel || !dotsContainer) return;
 
         fetch(`${ADMIN_API_BASE_URL}/announcements`)
@@ -5413,7 +5608,7 @@ document.addEventListener('DOMContentLoaded', () => {
             let maxChecks = 5;
             let validImages = [];
             let checksCompleted = 0;
-            
+
             const checkDone = () => {
                 checksCompleted++;
                 if (checksCompleted === maxChecks) {
@@ -5439,7 +5634,7 @@ document.addEventListener('DOMContentLoaded', () => {
             announcementSection.style.display = 'block';
             carousel.innerHTML = '';
             dotsContainer.innerHTML = '';
-            
+
             imageUrls.forEach((url, index) => {
                 const item = document.createElement('div');
                 item.className = 'announcement-slide';
@@ -5447,7 +5642,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 item.style.flex = '0 0 100%';
                 item.style.display = 'flex';
                 item.style.justifyContent = 'center';
-                
+
                 const img = document.createElement('img');
                 img.src = url;
                 img.className = 'announcement-img';
@@ -5458,7 +5653,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 img.style.transition = 'transform 0.3s ease';
                 img.onmouseover = () => img.style.transform = 'scale(1.02)';
                 img.onmouseout = () => img.style.transform = 'scale(1)';
-                
+
                 item.appendChild(img);
                 carousel.appendChild(item);
             });
@@ -5480,36 +5675,36 @@ document.addEventListener('DOMContentLoaded', () => {
                     dot.addEventListener('click', () => goToSlide(index));
                     dotsContainer.appendChild(dot);
                 });
-                
+
                 carousel.style.width = '100%';
 
                 const updateCarousel = () => {
                     carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
-                    
+
                     Array.from(dotsContainer.children).forEach((dot, idx) => {
                         dot.style.background = idx === currentIndex ? 'var(--primary-color)' : '#ccc';
                     });
                 };
-                
+
                 const nextSlide = () => {
                     currentIndex = (currentIndex + 1) % imageUrls.length;
                     updateCarousel();
                 };
-                
+
                 const prevSlide = () => {
                     currentIndex = (currentIndex - 1 + imageUrls.length) % imageUrls.length;
                     updateCarousel();
                 };
-                
+
                 const startInterval = () => autoSlideInterval = setInterval(nextSlide, 3500);
                 const resetInterval = () => { clearInterval(autoSlideInterval); startInterval(); };
-                
+
                 const goToSlide = (index) => {
                     currentIndex = index;
                     updateCarousel();
                     resetInterval();
                 };
-                
+
                 const announcementContainer = announcementSection.querySelector('.announcement-container');
                 if (announcementContainer && !document.getElementById('carousel-prev-btn')) {
                     const prevBtn = document.createElement('button');
@@ -5518,39 +5713,39 @@ document.addEventListener('DOMContentLoaded', () => {
                     prevBtn.style.cssText = 'position: absolute; top: 50%; left: 20px; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
                     prevBtn.onmouseover = () => prevBtn.style.background = 'rgba(0,0,0,0.8)';
                     prevBtn.onmouseout = () => prevBtn.style.background = 'rgba(0,0,0,0.5)';
-                    
+
                     const nextBtn = document.createElement('button');
                     nextBtn.id = 'carousel-next-btn';
                     nextBtn.innerHTML = '&#10095;';
                     nextBtn.style.cssText = 'position: absolute; top: 50%; right: 20px; transform: translateY(-50%); background: rgba(0,0,0,0.5); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
                     nextBtn.onmouseover = () => nextBtn.style.background = 'rgba(0,0,0,0.8)';
                     nextBtn.onmouseout = () => nextBtn.style.background = 'rgba(0,0,0,0.5)';
-                    
+
                     announcementContainer.appendChild(prevBtn);
                     announcementContainer.appendChild(nextBtn);
-                    
+
                     prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
                     nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
                 }
 
                 startInterval();
-                
+
                 let touchStartX = 0;
                 let touchEndX = 0;
                 let isDragging = false;
-                
+
                 carousel.addEventListener('touchstart', e => {
                     if (window.innerWidth > 768) return;
                     touchStartX = e.changedTouches[0].screenX;
                     isDragging = true;
                     clearInterval(autoSlideInterval);
-                }, {passive: true});
-                
+                }, { passive: true });
+
                 carousel.addEventListener('touchmove', e => {
                     if (window.innerWidth > 768 || !isDragging) return;
                     touchEndX = e.changedTouches[0].screenX;
-                }, {passive: true});
-                
+                }, { passive: true });
+
                 carousel.addEventListener('touchend', e => {
                     if (window.innerWidth > 768 || !isDragging) return;
                     isDragging = false;
@@ -5559,7 +5754,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     if (diff > 50) nextSlide();
                     else if (diff < -50) prevSlide();
                     startInterval();
-                }, {passive: true});
+                }, { passive: true });
             }
         }
     }
@@ -5571,7 +5766,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const reviewsSection = document.getElementById('reviews-section');
         const carousel = document.getElementById('reviews-carousel');
         const dotsContainer = document.getElementById('reviews-dots');
-        
+
         if (!reviewsSection || !carousel || !dotsContainer) return;
 
         const reviews = [
@@ -5641,7 +5836,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 dot.addEventListener('click', () => goToSlide(index));
                 dotsContainer.appendChild(dot);
             });
-            
+
             carousel.style.width = '100%';
 
             carousel.parentElement.style.position = 'relative';
@@ -5652,7 +5847,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     dot.style.background = idx === currentIndex ? 'var(--primary-color)' : '#ccc';
                 });
             };
-            
+
             if (!document.getElementById('reviews-prev-btn')) {
                 const prevBtn = document.createElement('button');
                 prevBtn.id = 'reviews-prev-btn';
@@ -5660,57 +5855,57 @@ document.addEventListener('DOMContentLoaded', () => {
                 prevBtn.style.cssText = 'position: absolute; top: 50%; left: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.3); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
                 prevBtn.onmouseover = () => prevBtn.style.background = 'rgba(0,0,0,0.8)';
                 prevBtn.onmouseout = () => prevBtn.style.background = 'rgba(0,0,0,0.3)';
-                
+
                 const nextBtn = document.createElement('button');
                 nextBtn.id = 'reviews-next-btn';
                 nextBtn.innerHTML = '&#10095;';
                 nextBtn.style.cssText = 'position: absolute; top: 50%; right: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.3); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
                 nextBtn.onmouseover = () => nextBtn.style.background = 'rgba(0,0,0,0.8)';
                 nextBtn.onmouseout = () => nextBtn.style.background = 'rgba(0,0,0,0.3)';
-                
+
                 carousel.parentElement.appendChild(prevBtn);
                 carousel.parentElement.appendChild(nextBtn);
-                
+
                 prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
                 nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
             }
-            
+
             const nextSlide = () => {
                 currentIndex = (currentIndex + 1) % reviews.length;
                 updateCarousel();
             };
-            
+
             const prevSlide = () => {
                 currentIndex = (currentIndex - 1 + reviews.length) % reviews.length;
                 updateCarousel();
             };
-            
+
             const startInterval = () => autoSlideInterval = setInterval(nextSlide, 4000);
             const resetInterval = () => { clearInterval(autoSlideInterval); startInterval(); };
-            
+
             const goToSlide = (index) => {
                 currentIndex = index;
                 updateCarousel();
                 resetInterval();
             };
-            
+
             startInterval();
-            
+
             let touchStartX = 0;
             let touchEndX = 0;
             let isDragging = false;
-            
+
             carousel.addEventListener('touchstart', e => {
                 touchStartX = e.changedTouches[0].screenX;
                 isDragging = true;
                 clearInterval(autoSlideInterval);
-            }, {passive: true});
-            
+            }, { passive: true });
+
             carousel.addEventListener('touchmove', e => {
                 if (!isDragging) return;
                 touchEndX = e.changedTouches[0].screenX;
-            }, {passive: true});
-            
+            }, { passive: true });
+
             carousel.addEventListener('touchend', e => {
                 if (!isDragging) return;
                 isDragging = false;
@@ -5719,32 +5914,32 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (diff > 50) nextSlide();
                 else if (diff < -50) prevSlide();
                 startInterval();
-            }, {passive: true});
+            }, { passive: true });
         }
     }
 
-    document.addEventListener('littiWaleLocationSelected', function(e) {
-      currentLocationFilter = e.detail; // 'cloud' or 'outlet'
-      const path = window.location.pathname;
-      const isMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
+    document.addEventListener('littiWaleLocationSelected', function (e) {
+        currentLocationFilter = e.detail; // 'cloud' or 'outlet'
+        const path = window.location.pathname;
+        const isMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
 
-      if (isMenuPage) {
-        const filteredPool = currentLocationFilter === 'cloud' ? getCloudMenuItems() : menuData;
-        currentFilteredData = filteredPool;
-        if (currentLocationFilter === 'outlet') {
-          currentDietaryFilter = 'veg';
+        if (isMenuPage) {
+            const filteredPool = currentLocationFilter === 'cloud' ? getCloudMenuItems() : menuData;
+            currentFilteredData = filteredPool;
+            if (currentLocationFilter === 'outlet') {
+                currentDietaryFilter = 'veg';
+            }
+            setupFilters(filteredPool);
+            renderMenu(filteredPool);
         }
-        setupFilters(filteredPool);
-        renderMenu(filteredPool);
-      }
     });
 
-    try { initMenu(); } catch(e) { console.error("Menu failed", e); }
+    try { initMenu(); } catch (e) { console.error("Menu failed", e); }
     // try { initAnnouncementCarousel(); } catch(e) { console.error("Slider failed", e); }
-    try { initReviewsCarousel(); } catch(e) { console.error("Reviews failed", e); }
-    try { initReels(); } catch(e) { console.error("Reels failed", e); }
-    try { setupCartDrawer(); initCart(); } catch(e) { console.error("Cart init failed", e); }
-    
+    try { initReviewsCarousel(); } catch (e) { console.error("Reviews failed", e); }
+    try { initReels(); } catch (e) { console.error("Reels failed", e); }
+    try { setupCartDrawer(); initCart(); } catch (e) { console.error("Cart init failed", e); }
+
     // Checkout specific initialization
     const checkoutTypeDel = document.getElementById('checkout-type-delivery');
     const checkoutTypeTake = document.getElementById('checkout-type-takeaway');
@@ -5763,7 +5958,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         });
     }
-    
+
     if (checkoutTypeDel && checkoutTypeTake) {
         const savedOrderType = localStorage.getItem('littiWaleOrderType') || 'delivery';
         let cachedUserDeliveryAddress = '';
@@ -5791,7 +5986,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (checkoutAddressBlock) checkoutAddressBlock.style.display = 'block';
                 if (takeawayInfoBlock) takeawayInfoBlock.style.display = 'none';
                 localStorage.setItem('littiWaleOrderType', 'delivery');
-                
+
                 // Restore delivery address & landmark seamlessly (cached -> selected saved pill -> profile -> addresses[0])
                 if (addrInput) {
                     const currentVal = addrInput.value.trim();
@@ -5808,7 +6003,7 @@ document.addEventListener('DOMContentLoaded', () => {
                             }
                         }
                         if (!restoredAddr) {
-                            const fallbackProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch(e) { return {}; } })();
+                            const fallbackProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch (e) { return {}; } })();
                             const realProfileAddr = (fallbackProfile.address && !fallbackProfile.address.toLowerCase().includes('self pickup')) ? fallbackProfile.address : '';
                             const arrayAddrObj = Array.isArray(fallbackProfile.addresses) ? (fallbackProfile.addresses.find(a => a.isDefault) || fallbackProfile.addresses[0]) : null;
                             restoredAddr = realProfileAddr || (arrayAddrObj && arrayAddrObj.address) || '';
@@ -5837,7 +6032,7 @@ document.addEventListener('DOMContentLoaded', () => {
         checkoutTypeDel.addEventListener('change', updateAddressVisibility);
         checkoutTypeTake.addEventListener('change', updateAddressVisibility);
     }
-    
+
     // UI Drawer Handlers (Get Deals & Menu)
     const getDealsDrawer = document.getElementById('get-deals-drawer');
     const menuNavDrawer = document.getElementById('menu-nav-drawer');
@@ -5846,7 +6041,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (drawer) {
             drawer.classList.add('open');
             document.body.style.overflow = 'hidden';
-            
+
             // Auto-close mobile menu if open
             const navLinks = document.querySelector('.nav-links');
             if (navLinks && navLinks.classList.contains('active')) {
@@ -5866,7 +6061,7 @@ document.addEventListener('DOMContentLoaded', () => {
             e.preventDefault();
             // Check if we are not on index.html
             if (window.location.pathname.indexOf('index.html') === -1 && window.location.pathname.length > 2) {
-                window.location.href='index.html#craziest-deals-section';
+                window.location.href = 'index.html#craziest-deals-section';
                 return;
             }
             openDrawer(getDealsDrawer);
@@ -5876,13 +6071,13 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nav-menu-drawer-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            
+
             // Check if we are not on index.html
             if (window.location.pathname.indexOf('index.html') === -1 && window.location.pathname.length > 2) {
-                window.location.href='index.html#menu-section';
+                window.location.href = 'index.html#menu-section';
                 return;
             }
-            
+
             openDrawer(menuNavDrawer);
         });
     });
@@ -5920,21 +6115,21 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!window.location.pathname.includes('menu.html') && !window.location.pathname.endsWith('/menu') && !document.body.classList.contains('menu-page')) return;
 
         // ── Cache DOM nodes once — avoids repeated querying on scroll ────────
-        var searchInput  = document.getElementById('menu-search-input');
-        var dropdown     = document.getElementById('menu-search-dropdown');
-        var clearBtn     = document.getElementById('menu-search-clear');
+        var searchInput = document.getElementById('menu-search-input');
+        var dropdown = document.getElementById('menu-search-dropdown');
+        var clearBtn = document.getElementById('menu-search-clear');
         var filterNotice = document.getElementById('lw-search-filter-notice');
-        var clearLink    = document.getElementById('lw-clear-search-link');
-        var stickyBar    = document.getElementById('lw-search-sticky-bar');
-        var spacer       = document.getElementById('lw-search-spacer');
-        var navbar       = document.querySelector('.navbar');
+        var clearLink = document.getElementById('lw-clear-search-link');
+        var stickyBar = document.getElementById('lw-search-sticky-bar');
+        var spacer = document.getElementById('lw-search-spacer');
+        var navbar = document.querySelector('.navbar');
 
         if (!searchInput || !dropdown || !clearBtn) return; // safety guard
 
         var lwHighlightTimer = null;
         var lwDropdownActive = false;
-        var lwActiveIndex    = -1;
-        var lwCurrentQuery   = '';
+        var lwActiveIndex = -1;
+        var lwCurrentQuery = '';
 
         // ── Helper: strip (Half)/(Full) suffix ────────────────────────────────
         function lwStripVariant(name) {
@@ -5955,7 +6150,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ── Helper: deduplicate by base name + category ───────────────────────
         function lwDeduplicateItems(items) {
             var seen = new Set();
-            return items.filter(function(item) {
+            return items.filter(function (item) {
                 var key = lwStripVariant(item.name).toLowerCase() + '||' + (item.category || '');
                 if (seen.has(key)) return false;
                 seen.add(key);
@@ -6041,7 +6236,7 @@ document.addEventListener('DOMContentLoaded', () => {
             var tokens = q.split(/\s+/).filter(Boolean);
             var allTokensMatched = true;
 
-            tokens.forEach(function(token) {
+            tokens.forEach(function (token) {
                 var tokenMatched = false;
                 if (name.includes(token)) { score += 30; tokenMatched = true; }
                 if (cat.includes(token)) { score += 18; tokenMatched = true; }
@@ -6070,7 +6265,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (!tokenMatched) {
                     var hayWords = (name + ' ' + cat + ' ' + desc + ' ' + kw).split(/[\s,()•+\\/-]+/).filter(Boolean);
                     var maxDist = token.length <= 4 ? 1 : 2;
-                    var fuzzy = hayWords.some(function(w) { return lwLevenshtein(token, w) <= maxDist; });
+                    var fuzzy = hayWords.some(function (w) { return lwLevenshtein(token, w) <= maxDist; });
                     if (fuzzy) { score += 12; tokenMatched = true; }
                 }
 
@@ -6084,10 +6279,10 @@ document.addEventListener('DOMContentLoaded', () => {
             if (!query || !query.trim()) return items || [];
             var q = query.trim();
             var scored = (items || [])
-                .map(function(d) { return { dish: d, score: lwScoreDish(d, q) }; })
-                .filter(function(s) { return s.score > 0; })
-                .sort(function(a, b) { return b.score - a.score; })
-                .map(function(s) { return s.dish; });
+                .map(function (d) { return { dish: d, score: lwScoreDish(d, q) }; })
+                .filter(function (s) { return s.score > 0; })
+                .sort(function (a, b) { return b.score - a.score; })
+                .map(function (s) { return s.dish; });
             return scored;
         }
 
@@ -6117,7 +6312,7 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             var frag = document.createDocumentFragment();
-            unique.slice(0, 10).forEach(function(item, idx) {
+            unique.slice(0, 10).forEach(function (item, idx) {
                 var displayName = lwStripVariant(item.name);
                 var imgSrc = getItemImage(item.name);
 
@@ -6130,13 +6325,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 el.innerHTML =
                     '<img src="' + imgSrc + '" class="lw-suggestion-icon" loading="lazy" onerror="this.src=\'images/logo.png\'" alt="">' +
                     '<div class="lw-suggestion-text">' +
-                        '<span class="lw-suggestion-name">' + lwHighlightMatch(displayName, query.trim()) + '</span>' +
-                        '<span class="lw-suggestion-cat">' + lwEscapeHTML(item.category || '') + '</span>' +
+                    '<span class="lw-suggestion-name">' + lwHighlightMatch(displayName, query.trim()) + '</span>' +
+                    '<span class="lw-suggestion-cat">' + lwEscapeHTML(item.category || '') + '</span>' +
                     '</div>' +
                     '<i class="fas fa-chevron-right" style="font-size:0.7rem;color:#555;flex-shrink:0;"></i>';
 
                 // mousedown fires before blur, so selection registers before input loses focus
-                el.addEventListener('mousedown', function(e) {
+                el.addEventListener('mousedown', function (e) {
                     e.preventDefault();
                     lwSelectSuggestion(displayName);
                 });
@@ -6150,7 +6345,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // ── XSS-safe HTML escape ──────────────────────────────────────────────
         function lwEscapeHTML(str) {
-            return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
         }
 
         // ── Keyboard: move focus within dropdown ──────────────────────────────
@@ -6178,8 +6373,8 @@ document.addEventListener('DOMContentLoaded', () => {
             lwSyncClearBtn(true);
             lwCloseDropdown();
             lwApplySearchFilter(displayName);
-            requestAnimationFrame(function() {
-                setTimeout(function() { lwScrollToAndHighlight(displayName); }, 120);
+            requestAnimationFrame(function () {
+                setTimeout(function () { lwScrollToAndHighlight(displayName); }, 120);
             });
         }
 
@@ -6233,17 +6428,17 @@ document.addEventListener('DOMContentLoaded', () => {
             }
 
             if (targetCard) {
-                var navH    = navbar ? navbar.offsetHeight : 70;
+                var navH = navbar ? navbar.offsetHeight : 70;
                 var stickyH = stickyBar ? stickyBar.offsetHeight : 0;
-                var offset  = navH + stickyH + 12;
-                var topPos  = targetCard.getBoundingClientRect().top + window.scrollY - offset;
+                var offset = navH + stickyH + 12;
+                var topPos = targetCard.getBoundingClientRect().top + window.scrollY - offset;
                 window.scrollTo({ top: topPos, behavior: 'smooth' });
 
                 clearTimeout(lwHighlightTimer);
                 targetCard.classList.remove('lw-search-highlight');
                 void targetCard.offsetWidth; // force reflow to restart CSS animation
                 targetCard.classList.add('lw-search-highlight');
-                lwHighlightTimer = setTimeout(function() {
+                lwHighlightTimer = setTimeout(function () {
                     targetCard.classList.remove('lw-search-highlight');
                 }, 1600);
             }
@@ -6271,7 +6466,7 @@ document.addEventListener('DOMContentLoaded', () => {
             lwSyncDimensions();
             window.addEventListener('resize', lwSyncDimensions, { passive: true });
 
-            window.addEventListener('scroll', function() {
+            window.addEventListener('scroll', function () {
                 var headerBottom = document.querySelector('.lw-menu-brand-header')?.getBoundingClientRect().bottom ?? 999;
                 if (headerBottom <= (navbar ? navbar.offsetHeight : 64)) {
                     stickyBar.classList.add('lw-scrolled');
@@ -6286,7 +6481,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // ================================================================
 
         // Typing
-        searchInput.addEventListener('input', function() {
+        searchInput.addEventListener('input', function () {
             var val = searchInput.value;
             lwSyncClearBtn(val.length > 0);
             lwRenderDropdown(val);
@@ -6298,7 +6493,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
 
         // Keyboard navigation
-        searchInput.addEventListener('keydown', function(e) {
+        searchInput.addEventListener('keydown', function (e) {
             switch (e.key) {
                 case 'ArrowDown':
                     e.preventDefault();
@@ -6334,7 +6529,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Inline "clear search" link in filter notice banner
         if (clearLink) {
-            clearLink.addEventListener('click', function(e) {
+            clearLink.addEventListener('click', function (e) {
                 e.preventDefault();
                 lwResetSearch();
                 searchInput.focus();
@@ -6342,14 +6537,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         // Close dropdown on outside click
-        document.addEventListener('click', function(e) {
+        document.addEventListener('click', function (e) {
             if (!e.target.closest('#menu-search-wrapper')) {
                 lwCloseDropdown();
             }
         }, { passive: true });
 
         // Reopen dropdown on re-focus if already has a query
-        searchInput.addEventListener('focus', function() {
+        searchInput.addEventListener('focus', function () {
             if (searchInput.value.trim().length >= 1) {
                 lwRenderDropdown(searchInput.value);
             }
@@ -6361,7 +6556,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // --- Multi-Partner Modal Logic ---
-window.openPartnerModal = function() {
+window.openPartnerModal = function () {
     const modal = document.getElementById('partner-popup');
     if (modal) {
         modal.style.display = 'flex';
@@ -6370,7 +6565,7 @@ window.openPartnerModal = function() {
     }
 };
 
-window.closePartnerModal = function() {
+window.closePartnerModal = function () {
     const modal = document.getElementById('partner-popup');
     if (modal) {
         modal.classList.remove('show');
@@ -6382,11 +6577,11 @@ window.closePartnerModal = function() {
 document.addEventListener('DOMContentLoaded', () => {
     const partnerModal = document.getElementById('partner-popup');
     const closeBtn = document.getElementById('close-partner-popup');
-    
+
     if (closeBtn) {
         closeBtn.addEventListener('click', window.closePartnerModal);
     }
-    
+
     if (partnerModal) {
         partnerModal.addEventListener('click', (e) => {
             // Close if clicking outside the modal content
@@ -6394,11 +6589,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.closePartnerModal();
             }
         });
-    }
-
-    const path = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
-    if (path === '/' || path === '/index' || path === '/index.html') {
-        window.openPartnerModal();
     }
 
     document.addEventListener('keydown', (e) => {
@@ -6415,7 +6605,7 @@ async function initLiveSiteSettings() {
         const settingsList = await res.json();
         if (settingsList && settingsList.length > 0) {
             const s = settingsList[0];
-            
+
             // Hero Section Updates
             if (s.heroTagline) {
                 const tagEl = document.querySelector('.hero-subtitle') || document.querySelector('.badge-text');
@@ -6452,7 +6642,7 @@ async function initLiveSiteSettings() {
                 if (aboutImgEl) aboutImgEl.src = s.aboutImage;
             }
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Could not sync live site settings:', e);
     }
 }
@@ -6497,7 +6687,7 @@ function ensureCustomerDrawerInDOM() {
     document.body.insertAdjacentHTML('beforeend', drawerHtml);
 }
 
-window.openCustomerOrdersDrawer = function() {
+window.openCustomerOrdersDrawer = function () {
     // If not on orders.html, navigate directly to dedicated orders page
     if (!window.location.pathname.includes('orders.html')) {
         window.location.href = 'orders.html';
@@ -6506,7 +6696,7 @@ window.openCustomerOrdersDrawer = function() {
     window.renderCustomerOrdersUI();
 };
 
-window.closeCustomerOrdersDrawer = function() {
+window.closeCustomerOrdersDrawer = function () {
     const drawer = document.getElementById('customer-orders-drawer');
     if (drawer) {
         drawer.classList.remove('open');
@@ -6514,7 +6704,7 @@ window.closeCustomerOrdersDrawer = function() {
     }
 };
 
-window.renderCustomerOrdersUI = function() {
+window.renderCustomerOrdersUI = function () {
     const profile = JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}');
     const savedPhone = localStorage.getItem('littiwale_customer_phone') || profile.phone;
     const identifier = savedPhone || profile.email;
@@ -6534,7 +6724,7 @@ function getCustomerOrdersTargetContainer() {
     return document.getElementById('customer-orders-container') || document.getElementById('customer-drawer-content');
 }
 
-window.renderCustomerPhoneLookupView = function(activeTab = 'signin') {
+window.renderCustomerPhoneLookupView = function (activeTab = 'signin') {
     const container = getCustomerOrdersTargetContainer();
     if (!container) return;
 
@@ -6627,7 +6817,7 @@ window.renderCustomerPhoneLookupView = function(activeTab = 'signin') {
     `;
 };
 
-window.handleCustomerLoginSubmit = async function(e) {
+window.handleCustomerLoginSubmit = async function (e) {
     if (e) e.preventDefault();
     const idEl = document.getElementById('cust-login-identifier');
     const passEl = document.getElementById('cust-login-password');
@@ -6661,13 +6851,13 @@ window.handleCustomerLoginSubmit = async function(e) {
             }
             if (btn) { btn.disabled = false; btn.textContent = 'Sign In & View Orders'; }
         }
-    } catch(err) {
+    } catch (err) {
         if (typeof window.showToast === 'function') window.showToast('Login failed. Please check connection.', 'error');
         if (btn) { btn.disabled = false; btn.textContent = 'Sign In & View Orders'; }
     }
 };
 
-window.handleCustomerRegisterSubmit = async function(e) {
+window.handleCustomerRegisterSubmit = async function (e) {
     if (e) e.preventDefault();
     const nameEl = document.getElementById('cust-reg-name');
     const phoneEl = document.getElementById('cust-reg-phone');
@@ -6707,13 +6897,13 @@ window.handleCustomerRegisterSubmit = async function(e) {
             }
             if (btn) { btn.disabled = false; btn.textContent = 'Create Account & Get Temp Password'; }
         }
-    } catch(err) {
+    } catch (err) {
         if (typeof window.showToast === 'function') window.showToast('Registration error', 'error');
         if (btn) { btn.disabled = false; btn.textContent = 'Create Account & Get Temp Password'; }
     }
 };
 
-window.handleCustomerForgotSubmit = async function(e) {
+window.handleCustomerForgotSubmit = async function (e) {
     if (e) e.preventDefault();
     const idEl = document.getElementById('cust-forgot-identifier');
     const btn = document.getElementById('cust-forgot-submit-btn');
@@ -6745,13 +6935,13 @@ window.handleCustomerForgotSubmit = async function(e) {
             }
             if (btn) { btn.disabled = false; btn.textContent = 'Send New 4-Char Password'; }
         }
-    } catch(err) {
+    } catch (err) {
         if (typeof window.showToast === 'function') window.showToast('Reset failed', 'error');
         if (btn) { btn.disabled = false; btn.textContent = 'Send New 4-Char Password'; }
     }
 };
 
-window.logoutCustomer = function() {
+window.logoutCustomer = function () {
     localStorage.removeItem('littiwale_customer_phone');
     localStorage.removeItem('littiwale_customer_profile');
     localStorage.removeItem('littiwale_customer_user');
@@ -6761,7 +6951,7 @@ window.logoutCustomer = function() {
 };
 window.switchCustomerAccount = window.logoutCustomer;
 
-window.openChangePasswordPrompt = function(phone, email) {
+window.openChangePasswordPrompt = function (phone, email) {
     const existing = document.getElementById('custom-pin-modal');
     if (existing) existing.remove();
 
@@ -6826,14 +7016,14 @@ window.openChangePasswordPrompt = function(phone, email) {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '💾 Save PIN'; }
                 if (errEl) errEl.textContent = data.error || 'Could not update PIN';
             }
-        } catch(e) {
+        } catch (e) {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '💾 Save PIN'; }
             if (errEl) errEl.textContent = 'Connection error. Please try again.';
         }
     });
 };
 
-window.openAddPhonePrompt = function(email) {
+window.openAddPhonePrompt = function (email) {
     const existing = document.getElementById('custom-phone-modal');
     if (existing) existing.remove();
 
@@ -6903,14 +7093,14 @@ window.openAddPhonePrompt = function(email) {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '🔗 Link Mobile Number'; }
                 if (errEl) errEl.textContent = data.error || 'Could not link mobile number';
             }
-        } catch(e) {
+        } catch (e) {
             if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = '🔗 Link Mobile Number'; }
             if (errEl) errEl.textContent = 'Connection error. Please try again.';
         }
     });
 };
 
-window.handleCustomerPhoneSubmit = function(e) {
+window.handleCustomerPhoneSubmit = function (e) {
     if (e) e.preventDefault();
     const input = document.getElementById('cust-lookup-phone-input');
     if (!input) return;
@@ -6927,7 +7117,7 @@ window.handleCustomerPhoneSubmit = function(e) {
     window.fetchCustomerOrders(phone);
 };
 
-window.switchProfileTab = function(tabName) {
+window.switchProfileTab = function (tabName) {
     const ordersSec = document.getElementById('cust-sec-orders');
     const addressSec = document.getElementById('cust-sec-address');
     const securitySec = document.getElementById('cust-sec-security');
@@ -6950,7 +7140,7 @@ window.switchProfileTab = function(tabName) {
     if (tabSecurity) tabSecurity.style.color = tabName === 'security' ? '#000' : '#cbd5e1';
 };
 
-window.fetchCustomerOrders = async function(identifier) {
+window.fetchCustomerOrders = async function (identifier) {
     const container = getCustomerOrdersTargetContainer();
     if (!container) return;
 
@@ -7163,11 +7353,11 @@ window.fetchCustomerOrders = async function(identifier) {
                     ${addressesList.length > 0 ? `
                         <div style="display:flex; flex-direction:column; gap:12px; margin-bottom:18px;">
                             ${addressesList.map(addrItem => {
-                                const lbl = addrItem.label || 'Saved';
-                                const lblIcon = lbl.toLowerCase().includes('home') ? '🏠' : (lbl.toLowerCase().includes('office') || lbl.toLowerCase().includes('work') ? '🏢' : '📍');
-                                const isDef = Boolean(addrItem.isDefault);
-                                const safeAddrId = String(addrItem.id || '').replace(/'/g, "\\'");
-                                return `
+            const lbl = addrItem.label || 'Saved';
+            const lblIcon = lbl.toLowerCase().includes('home') ? '🏠' : (lbl.toLowerCase().includes('office') || lbl.toLowerCase().includes('work') ? '🏢' : '📍');
+            const isDef = Boolean(addrItem.isDefault);
+            const safeAddrId = String(addrItem.id || '').replace(/'/g, "\\'");
+            return `
                                     <div style="background:rgba(255,255,255,0.03); border:1px solid ${isDef ? 'rgba(245,158,11,0.45)' : 'rgba(255,255,255,0.1)'}; border-radius:14px; padding:16px;">
                                         <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
                                             <div style="display:flex; align-items:center; gap:8px;">
@@ -7191,7 +7381,7 @@ window.fetchCustomerOrders = async function(identifier) {
                                         ` : ''}
                                     </div>
                                 `;
-                            }).join('')}
+        }).join('')}
                         </div>
                     ` : ''}
 
@@ -7275,7 +7465,7 @@ window.fetchCustomerOrders = async function(identifier) {
             </div>
         `;
 
-    } catch(err) {
+    } catch (err) {
         console.error(err);
         container.innerHTML = `
             <div class="cust-lookup-box" style="text-align:center; padding:30px 20px; font-family:'Poppins',sans-serif;">
@@ -7291,7 +7481,7 @@ window.fetchCustomerOrders = async function(identifier) {
     }
 };
 
-window.toggleAddressEditForm = function(forceShow) {
+window.toggleAddressEditForm = function (forceShow) {
     const box = document.getElementById('cust-address-form-box');
     if (box) {
         if (typeof forceShow === 'boolean') {
@@ -7302,7 +7492,7 @@ window.toggleAddressEditForm = function(forceShow) {
     }
 };
 
-window.openNewCustomerAddressForm = function() {
+window.openNewCustomerAddressForm = function () {
     const profile = window.cachedCustomerProfileData || {};
     const editIdEl = document.getElementById('cust-addr-editing-id');
     const headingEl = document.getElementById('cust-addr-form-heading');
@@ -7336,7 +7526,7 @@ window.openNewCustomerAddressForm = function() {
     textEl?.focus();
 };
 
-window.editCustomerAddress = function(addrId) {
+window.editCustomerAddress = function (addrId) {
     const list = window.cachedCustomerAddresses || [];
     const target = list.find(a => a.id === addrId);
     if (!target) return;
@@ -7376,8 +7566,8 @@ window.editCustomerAddress = function(addrId) {
     document.getElementById('cust-address-form-box')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
 };
 
-window.setCustomerDefaultAddress = async function(addrId) {
-    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch(e) { return {}; } })();
+window.setCustomerDefaultAddress = async function (addrId) {
+    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch (e) { return {}; } })();
     const cleanPhone = String(storedProfile.phone || localStorage.getItem('littiwale_customer_phone') || '').replace(/\D/g, '').slice(-10);
     const email = storedProfile.email || '';
     const list = (window.cachedCustomerAddresses || []).map(a => ({ ...a, isDefault: a.id === addrId }));
@@ -7414,13 +7604,13 @@ window.setCustomerDefaultAddress = async function(addrId) {
     }
 };
 
-window.deleteCustomerAddress = async function(addrId) {
+window.deleteCustomerAddress = async function (addrId) {
     const confirmed = typeof window.showConfirm === 'function'
         ? await window.showConfirm('Delete this saved delivery address?', { title: 'Remove Address', icon: '🗑️', okText: 'Delete', cancelText: 'Cancel', type: 'danger' })
         : confirm('Delete this saved delivery address?');
     if (!confirmed) return;
 
-    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch(e) { return {}; } })();
+    const storedProfile = (() => { try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user') || '{}'); } catch (e) { return {}; } })();
     const cleanPhone = String(storedProfile.phone || localStorage.getItem('littiwale_customer_phone') || '').replace(/\D/g, '').slice(-10);
     const email = storedProfile.email || '';
     let nextList = (window.cachedCustomerAddresses || []).filter(a => a.id !== addrId);
@@ -7460,7 +7650,7 @@ window.deleteCustomerAddress = async function(addrId) {
     }
 };
 
-window.fetchLiveGPSLocation = function() {
+window.fetchLiveGPSLocation = function () {
     const btn = document.getElementById('btn-fetch-gps');
     const msg = document.getElementById('gps-status-msg');
     const latInput = document.getElementById('cust-addr-lat');
@@ -7501,7 +7691,7 @@ window.fetchLiveGPSLocation = function() {
     );
 };
 
-window.handleSaveCustomerAddress = async function(e) {
+window.handleSaveCustomerAddress = async function (e) {
     if (e) e.preventDefault();
     const editingId = (document.getElementById('cust-addr-editing-id')?.value || '').trim();
     const labelChoice = document.querySelector('input[name="custAddrLabel"]:checked')?.value || 'Home';
@@ -7570,7 +7760,7 @@ window.handleSaveCustomerAddress = async function(e) {
             localStorage.setItem('littiwale_customer_profile', JSON.stringify(updated));
             localStorage.setItem('littiwale_customer_user', JSON.stringify(updated));
             localStorage.setItem('littiwale_customer_phone', phone.replace(/\D/g, '').slice(-10));
-            
+
             if (typeof window.showToast === 'function') window.showToast('✅ Address saved!', 'success');
 
             await window.fetchCustomerOrders(phone || email);
@@ -7579,22 +7769,22 @@ window.handleSaveCustomerAddress = async function(e) {
             alert(data.error || 'Could not save address');
             if (btn) { btn.disabled = false; btn.textContent = '💾 Save Address'; }
         }
-    } catch(err) {
+    } catch (err) {
         console.error(err);
         alert('Error saving address');
         if (btn) { btn.disabled = false; btn.textContent = '💾 Save Address'; }
     }
 };
 
-window.viewPastOrderDetails = function(orderId) {
+window.viewPastOrderDetails = function (orderId) {
     if (!orderId) return;
     try {
         localStorage.setItem('littiWaleActiveOrder', JSON.stringify({ id: orderId }));
-    } catch(e) {}
+    } catch (e) { }
     window.location.href = `track.html?id=${encodeURIComponent(orderId)}`;
 };
 
-window.switchCustomerAccount = function() {
+window.switchCustomerAccount = function () {
     localStorage.removeItem('littiwale_customer_phone');
     localStorage.removeItem('littiwale_customer_profile');
     window.renderCustomerPhoneLookupView();
@@ -7612,12 +7802,12 @@ function getTargetOrderId() {
             const parsed = JSON.parse(stored);
             if (parsed && parsed.id && parsed.id !== 'undefined' && parsed.id !== 'null') return parsed.id;
         }
-    } catch(e) {}
+    } catch (e) { }
 
     return null;
 }
 
-window.reorderPastOrder = function(orderId) {
+window.reorderPastOrder = function (orderId) {
     const ord = (window.cachedCustomerOrders || []).find(o => o._id === orderId);
     if (!ord || !ord.items || ord.items.length === 0) {
         if (typeof window.showAlert === 'function') {
@@ -7633,7 +7823,7 @@ window.reorderPastOrder = function(orderId) {
     try {
         const raw = localStorage.getItem('littiwale_customer_profile');
         if (raw) profile = JSON.parse(raw);
-    } catch(e) {}
+    } catch (e) { }
 
     if (!profile && (ord.customerName || ord.customerPhone || ord.deliveryAddress)) {
         profile = {
@@ -7662,7 +7852,7 @@ window.reorderPastOrder = function(orderId) {
             const stored = localStorage.getItem('littiWaleCart');
             if (stored) currentCart = JSON.parse(stored);
             if (!Array.isArray(currentCart)) currentCart = [];
-        } catch(e) {
+        } catch (e) {
             currentCart = [];
         }
 
@@ -7804,7 +7994,7 @@ function renderSavedAddressPills(addresses) {
         const addressInputs = [document.getElementById('checkout-address'), document.getElementById('cust-address'), document.getElementById('address')];
         const landmarkInputs = [document.getElementById('checkout-landmark'), document.getElementById('cust-landmark'), document.getElementById('landmark')];
 
-        addressInputs.forEach(i => { 
+        addressInputs.forEach(i => {
             if (i) {
                 i.value = '';
                 i.focus();
@@ -7817,7 +8007,7 @@ function renderSavedAddressPills(addresses) {
     pillsWrap.appendChild(newPill);
 }
 
-window.loadCustomerProfileAndAddresses = async function(phone) {
+window.loadCustomerProfileAndAddresses = async function (phone) {
     if (!phone) return;
     const cleanPhone = String(phone).replace(/\D/g, '').slice(-10);
     if (cleanPhone.length !== 10) return;
@@ -7853,7 +8043,7 @@ window.loadCustomerProfileAndAddresses = async function(phone) {
                 if (container) container.style.display = 'none';
             }
         }
-    } catch(e) {
+    } catch (e) {
         console.warn('Could not load customer saved addresses:', e.message);
     }
 };
@@ -7863,12 +8053,12 @@ function autoFillCheckoutFromSavedProfile(profile) {
         try {
             const raw = localStorage.getItem('littiwale_customer_profile') || localStorage.getItem('littiwale_customer_user');
             if (raw) profile = JSON.parse(raw);
-        } catch(e) {}
+        } catch (e) { }
     }
 
     const userBadgeEl = document.getElementById('checkout-user-badge');
     const authBannerEl = document.getElementById('checkout-auth-banner');
-    
+
     if (profile && (profile.name || profile.email || profile.phone)) {
         if (userBadgeEl) {
             userBadgeEl.innerHTML = `
@@ -7885,7 +8075,7 @@ function autoFillCheckoutFromSavedProfile(profile) {
         if (userBadgeEl) userBadgeEl.innerHTML = '';
         if (authBannerEl) authBannerEl.style.display = 'flex';
     }
-    
+
     const savedPhone = localStorage.getItem('littiwale_customer_phone') || (profile ? profile.phone : null);
     if (savedPhone) {
         window.loadCustomerProfileAndAddresses(savedPhone);
@@ -7924,7 +8114,7 @@ function autoFillCheckoutFromSavedProfile(profile) {
     });
 }
 
-window.logoutCustomer = function() {
+window.logoutCustomer = function () {
     localStorage.removeItem('littiwale_customer_profile');
     localStorage.removeItem('littiwale_customer_user');
     localStorage.removeItem('littiwale_customer_token');
@@ -8035,7 +8225,7 @@ function updateNavAuthButton() {
                 authBtn.title = 'Sign In / Register';
             }
         }
-    } catch(e) {}
+    } catch (e) { }
 }
 
 window.addEventListener('DOMContentLoaded', updateNavAuthButton);

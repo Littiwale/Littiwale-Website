@@ -347,7 +347,8 @@ img {
     background-size: cover;
     background-position: center;
     position: relative;
-    min-height: 85vh;
+    min-height: auto;
+    padding: 18px 0 28px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2902,10 +2903,10 @@ img {
 /* Hero Luxury Grid */
 .hero-luxury-wrapper {
     display: grid;
-    grid-template-columns: 1.15fr 0.85fr;
-    gap: 40px;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap: 32px;
     align-items: center;
-    padding: 50px 0 30px;
+    padding: 28px 0 18px;
     position: relative;
     z-index: 2;
 }
@@ -2914,6 +2915,8 @@ img {
     .hero-luxury-wrapper {
         grid-template-columns: 1fr;
         text-align: center;
+        gap: 20px;
+        padding: 16px 0 12px;
     }
 }
 
@@ -2926,8 +2929,8 @@ img {
 
 .hero-food-plate {
     width: 100%;
-    max-width: 400px;
-    height: 400px;
+    max-width: 340px;
+    height: 340px;
     object-fit: contain;
     border-radius: 50%;
     border: 3px solid rgba(244, 180, 0, 0.6);
@@ -4254,6 +4257,20 @@ body.has-sticky-cart .fab-container {
     border-radius: 20px;
 }
 
+/* New Arrivals Section Highlight */
+.category-header.lw-cat-accordion.lw-new-arrivals-header h2 {
+    color: #4ade80;
+}
+
+.lw-new-arrivals-badge {
+    font-size: 0.72rem;
+    font-weight: 800;
+    color: #052e16;
+    background: linear-gradient(135deg, #4ade80, #22c55e);
+    padding: 2px 8px;
+    border-radius: 20px;
+}
+
 /* Zomato Category Drawer / Popup */
 .lw-menu-cat-overlay {
     display: none;
@@ -4505,6 +4522,222 @@ body.has-sticky-cart #cart-toast {
 
     .lw-brand-name {
         font-size: 1.2rem;
+    }
+}
+
+/* =========================================================
+   HOMEPAGE POLISH, LIVE STATUS & RESPONSIVE FIXES
+   ========================================================= */
+.hero-live-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    color: #86efac;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    margin-bottom: 12px;
+}
+
+.hero-live-status .status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22c55e;
+    box-shadow: 0 0 8px rgba(34, 197, 94, 0.9);
+    flex-shrink: 0;
+}
+
+.hero-live-status.closed {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.45);
+    color: #fca5a5;
+}
+
+.hero-live-status.closed .status-dot {
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.85);
+}
+
+.home-quick-cats-section {
+    padding: 18px 0 8px;
+    background: rgba(13, 13, 15, 0.98);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.home-quick-cats-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.home-quick-cats-title {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #9ca3af;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.home-section-see-all {
+    color: var(--primary-color);
+    font-size: 0.84rem;
+    font-weight: 700;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+}
+
+.home-quick-cats-strip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+}
+
+.home-quick-cats-strip::-webkit-scrollbar {
+    display: none;
+}
+
+.home-quick-cat-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(244, 180, 0, 0.25);
+    color: #f3f4f6;
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.2s ease;
+}
+
+.home-quick-cat-pill:hover {
+    background: rgba(244, 180, 0, 0.16);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    #announcement {
+        padding: 18px 0 8px !important;
+    }
+
+    #announcement .luxury-heading {
+        font-size: 1.7rem !important;
+    }
+
+    .hero {
+        padding: 10px 0 22px !important;
+    }
+
+    .hero-title {
+        font-size: 2rem !important;
+        line-height: 1.15 !important;
+        margin-bottom: 10px !important;
+    }
+
+    .hero-subtitle {
+        font-size: 0.94rem !important;
+        margin-bottom: 16px !important;
+        line-height: 1.45 !important;
+    }
+
+    .hero-buttons {
+        justify-content: center !important;
+        gap: 8px !important;
+    }
+
+    .hero-buttons .btn {
+        padding: 10px 16px !important;
+        font-size: 0.86rem !important;
+    }
+
+    .hero-food-plate {
+        max-width: 170px !important;
+        height: 170px !important;
+        padding: 6px !important;
+    }
+
+    .floating-food-badge {
+        width: 68px !important;
+        height: 68px !important;
+        font-size: 0.58rem !important;
+        top: 2px !important;
+        right: calc(50% - 102px) !important;
+    }
+
+    .floating-food-badge i {
+        font-size: 1rem !important;
+    }
+
+    .trust-badges-bar {
+        margin-top: 14px !important;
+        gap: 8px !important;
+    }
+
+    .trust-badge-item {
+        padding: 7px 12px !important;
+    }
+
+    .trust-badge-item span {
+        font-size: 0.78rem !important;
+    }
+
+    #best-seller,
+    #membership-section,
+    #how-it-works,
+    #about,
+    #why-us,
+    #faq,
+    #reach {
+        padding: 40px 0 !important;
+    }
+
+    #new-arrivals {
+        margin-top: 34px !important;
+    }
+
+    .luxury-heading,
+    #best-seller .luxury-heading,
+    #new-arrivals .luxury-heading {
+        font-size: 1.9rem !important;
+    }
+
+    .section-title,
+    #why-us h2,
+    #faq .section-title,
+    #how-it-works .section-title {
+        font-size: 1.95rem !important;
+        line-height: 1.15 !important;
+    }
+
+    #membership-section .plan-card,
+    #reach [style*="min-width:320px"],
+    #why-us [style*="min-width:300px"],
+    footer [style*="min-width:300px"] {
+        min-width: 100% !important;
+    }
+
+    #why-us [style*="grid-template-columns:1fr 1fr"] {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
     }
 }
 

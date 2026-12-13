@@ -166,20 +166,14 @@ document.addEventListener('DOMContentLoaded', () => {
             display: none; align-items: center; justify-content: center; gap: 8px;
             box-shadow: 0 2px 10px rgba(0,0,0,0.5);
         }
-        /* View Only locked menu when restaurant is closed */
+        /* Browse freely when closed; clicking Add opens closed modal with timer */
         body.restaurant-closed-mode .add-to-cart,
         body.restaurant-closed-mode .add-to-cart-btn,
         body.restaurant-closed-mode .btn-add-cart,
-        body.restaurant-closed-mode .hf-btn {
-            opacity: 0.65 !important;
-            cursor: not-allowed !important;
-        }
-        body.restaurant-closed-mode .add-to-cart-btn,
-        body.restaurant-closed-mode .btn-add-cart {
-            background: rgba(255,255,255,0.06) !important;
-            color: #94a3b8 !important;
-            border-color: rgba(255,255,255,0.12) !important;
-            box-shadow: none !important;
+        body.restaurant-closed-mode .hf-btn,
+        body.restaurant-closed-mode .mob-add-btn {
+            opacity: 0.9 !important;
+            cursor: pointer !important;
         }
     `;
 
@@ -380,7 +374,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // --- Schedule-based check ---
         const defaultOpen  = loc === 'outlet' ? '07:00' : '11:00';
-        const defaultClose = '22:00';
+        const defaultClose = '22:30';
         let openTimeStr    = defaultOpen;
         let closeTimeStr   = defaultClose;
         let scheduleIsOpen = loc === 'outlet' ? istNow.getDay() !== 0 : true;
@@ -396,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         const op = parseTimeStr(openTimeStr,  loc === 'outlet' ? 7 : 11, 0);
-        const cl = parseTimeStr(closeTimeStr, 22, 0);
+        const cl = parseTimeStr(closeTimeStr, 22, 30);
         const openMins  = op.hour * 60 + op.min;
         const closeMins = cl.hour * 60 + cl.min;
 
@@ -407,12 +401,41 @@ document.addEventListener('DOMContentLoaded', () => {
             return `${h % 12 || 12}:${String(m).padStart(2,'0')} ${p}`;
         };
 
+        let nextOpenDate = null;
+        let reopenLabel = `Opens at ${fmt(op.hour, op.min)}`;
+        if (!isOpenNow) {
+            const istSecs = istNow.getSeconds();
+            if (scheduleIsOpen && nowMins < openMins) {
+                const diffSecs = Math.max(1, (openMins - nowMins) * 60 - istSecs);
+                nextOpenDate = new Date(Date.now() + diffSecs * 1000);
+                reopenLabel = `Opens today at ${fmt(op.hour, op.min)}`;
+            } else {
+                const todayIdx = istNow.getDay();
+                for (let offset = 1; offset <= 7; offset++) {
+                    const nextIdx = (todayIdx + offset) % 7;
+                    const nextKey = getDayKey(nextIdx);
+                    const nextDoc = storeDoc?.schedule?.[nextKey];
+                    const nextIsOpen = nextDoc ? nextDoc.isOpen !== false : (loc === 'outlet' ? nextIdx !== 0 : true);
+                    if (nextIsOpen) {
+                        const nextOp = parseTimeStr(nextDoc?.openTime || defaultOpen, loc === 'outlet' ? 7 : 11, 0);
+                        const nextOpenMins = nextOp.hour * 60 + nextOp.min;
+                        const diffSecs = Math.max(1, ((offset * 1440 - nowMins + nextOpenMins) * 60) - istSecs);
+                        nextOpenDate = new Date(Date.now() + diffSecs * 1000);
+                        reopenLabel = offset === 1
+                            ? `Opens tomorrow at ${fmt(nextOp.hour, nextOp.min)}`
+                            : `Opens ${nextKey.charAt(0).toUpperCase() + nextKey.slice(1)} at ${fmt(nextOp.hour, nextOp.min)}`;
+                        break;
+                    }
+                }
+            }
+        }
+
         return {
             isOpen: isOpenNow,
             reason: !scheduleIsOpen ? reason : 'Outside Operating Hours',
-            reopen: `Opens at ${fmt(op.hour, op.min)}`,
+            reopen: reopenLabel,
             isManual: false,
-            untilDate: null
+            untilDate: nextOpenDate
         };
     }
 
@@ -436,6 +459,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
         window.isRestaurantCurrentlyOpen = status.isOpen;
         window.restaurantClosedReason    = status.reason;
+
+        // Sync Hero live status pill when present
+        const heroStatusEl = document.getElementById('hero-live-status');
+        const heroStatusTxt = document.getElementById('hero-live-status-text');
+        if (heroStatusEl && heroStatusTxt) {
+            if (status.isOpen) {
+                heroStatusEl.classList.remove('closed');
+                heroStatusTxt.textContent = 'Open Now • 11:00 AM – 10:30 PM • Fast Barbil Delivery';
+            } else {
+                heroStatusEl.classList.add('closed');
+                heroStatusTxt.textContent = status.isManual
+                    ? `Currently Closed • ${status.reason}`
+                    : `Currently Closed • ${status.reopen}`;
+            }
+        }
 
         if (status.isOpen) {
             document.body.classList.remove('restaurant-closed-mode');
@@ -478,9 +516,15 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             }
         }
-
-        if (overlay) overlay.classList.add('show');
+        // Note: Do NOT auto-show overlay on page load — show it when customer clicks Add to Cart / Checkout.
     }
+
+    window.showRestaurantClosedModal = function() {
+        checkRestaurantStatus();
+        if (overlay && window.isRestaurantCurrentlyOpen === false) {
+            overlay.classList.add('show');
+        }
+    };
 
     // Browse menu while closed
     if (btnBrowse) {
