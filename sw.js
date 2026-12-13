@@ -1,4 +1,4 @@
-const CACHE_NAME = 'littiwale-client-pwa-v1.16-seo-home';
+const CACHE_NAME = 'littiwale-client-pwa-v1.17-sync-v3';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -12,7 +12,7 @@ const STATIC_ASSETS = [
   '/js/main.js',
   '/js/restaurant-timing.js',
   '/css/style.css?v=20261213-ux-v2',
-  '/js/main.js?v=20261213-ux-v2',
+  '/js/main.js?v=20261213-sync-v3',
   '/js/restaurant-timing.js?v=20261213-ux-v2',
   '/js/location-picker.js?v=20261203-zomato-v7',
   '/js/receipt-printer.js',

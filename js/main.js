@@ -363,11 +363,11 @@ document.addEventListener('DOMContentLoaded', () => {
         imgEl.src = 'images/logo.png';
     };
 
-    async function fetchWithTimeout(url, timeoutMs = 8000) {
+    async function fetchWithTimeout(url, timeoutMs = 8000, fetchOpts = {}) {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
         try {
-            const response = await fetch(url, { signal: controller.signal });
+            const response = await fetch(url, Object.assign({ signal: controller.signal }, fetchOpts));
             if (!response.ok) {
                 clearTimeout(timeoutId);
                 return null;
@@ -419,10 +419,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
         // Parallel Independent Async Network Fetching (Direct from MongoDB API)
 
-        // 1. Announcements fetch
-        fetchWithTimeout(`${ADMIN_API_BASE_URL}/announcements`, 5000).then(apiAnnouncements => {
-            if (apiAnnouncements && Array.isArray(apiAnnouncements) && apiAnnouncements.length > 0) {
+        // 1. Announcements fetch (no-store + cache-buster so Admin changes reflect immediately)
+        try {
+            const cachedAnn = localStorage.getItem('lw_cached_announcements_v1');
+            if (cachedAnn) {
+                const parsedAnn = JSON.parse(cachedAnn);
+                if (Array.isArray(parsedAnn) && parsedAnn.length > 0) {
+                    window.liveAnnouncements = parsedAnn;
+                    initAnnouncements(parsedAnn);
+                }
+            }
+        } catch (e) { }
+
+        fetchWithTimeout(`${ADMIN_API_BASE_URL}/announcements?t=${Date.now()}`, 8000, { cache: 'no-store' }).then(apiAnnouncements => {
+            if (Array.isArray(apiAnnouncements)) {
                 window.liveAnnouncements = apiAnnouncements;
+                try { localStorage.setItem('lw_cached_announcements_v1', JSON.stringify(apiAnnouncements)); } catch (e) { }
                 initAnnouncements(apiAnnouncements);
             }
         }).catch(() => { });
@@ -1038,7 +1050,16 @@ document.addEventListener('DOMContentLoaded', () => {
             return;
         }
 
-        const active = announcements.filter(a => (a.isAvailable !== false && a.isActive !== false) && a.image && a.image.trim() !== '' && !a.image.includes('logo.png'));
+        const nowMs = Date.now();
+        const active = announcements.filter(a => {
+            if (!a || a.isAvailable === false || a.isActive === false) return false;
+            if (!a.image || a.image.trim() === '' || a.image.includes('logo.png')) return false;
+            if (a.expiry) {
+                const expMs = Date.parse(a.expiry);
+                if (!Number.isNaN(expMs) && expMs <= nowMs) return false;
+            }
+            return true;
+        });
         if (active.length === 0) {
             section.style.display = 'none';
             return;
@@ -1163,7 +1184,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const avail = (item.availability || item.locationAvailability || 'both').toLowerCase();
             const isCloudAvailable = avail === 'both' || avail.includes('cloud');
             const catLower = (item.category || '').toLowerCase();
-            const isDealOrPromo = catLower.includes('deal') || catLower.includes('craziest') || item.isCraziestDeal === true;
+            const isDealOrPromo = catLower.includes('craziest deal') || catLower === 'craziest deals of the hour' || item.isCraziestDeal === true;
             return isCloudAvailable && !isDealOrPromo;
         });
     }
@@ -1313,8 +1334,6 @@ document.addEventListener('DOMContentLoaded', () => {
                 const newArrivalGroups = getNewArrivalsGroups(allCloudGroups, 6);
                 renderNewArrivals(newArrivalGroups);
             }
-
-            generateSmartDeals();
         }
     }
 
@@ -1331,6 +1350,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function generateSmartDeals() {
         const dealsSection = document.getElementById('craziest-deals-section');
+        if (dealsSection) dealsSection.style.display = 'none';
+        return;
         const dealsGrid = document.getElementById('deals-grid');
         if (!dealsSection || !dealsGrid) return;
 
@@ -2211,7 +2232,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!menuGrid) return;
         menuGrid.innerHTML = '';
 
-        let displayItems = items;
+        let displayItems = (Array.isArray(items) ? items : []).filter(item => {
+            const catLower = (item.category || '').toLowerCase();
+            return item.isCraziestDeal !== true && !catLower.includes('craziest deal');
+        });
 
         // Location filter — reads currentLocationFilter set by location-picker.js
         const loc = (typeof currentLocationFilter !== 'undefined') ? currentLocationFilter : 'all';
@@ -2437,7 +2461,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     searchInputEl.value = urlQ.trim();
                     searchInputEl.dispatchEvent(new Event('input', { bubbles: true }));
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
         if (window.location.hash && !window._lwScrolledInitialHash && isMenuDataLoaded) {
             const targetId = window.location.hash.slice(1);
@@ -6059,12 +6083,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.nav-get-deals-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.preventDefault();
-            // Check if we are not on index.html
-            if (window.location.pathname.indexOf('index.html') === -1 && window.location.pathname.length > 2) {
-                window.location.href = 'index.html#craziest-deals-section';
-                return;
-            }
-            openDrawer(getDealsDrawer);
+            window.location.href = '/menu';
         });
     });
 

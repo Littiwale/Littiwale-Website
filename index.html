@@ -258,7 +258,6 @@
                 <li><a href="/#about">About</a></li>
                 <li><a href="/#reach">Reach Us</a></li>
                 <li><a href="/#connect">Social</a></li>
-                <li><a href="javascript:void(0)" class="nav-get-deals-btn">🔥 Get Deals</a></li>
             </ul>
 
             <div style="display:flex; align-items:center; gap:8px;">
@@ -505,21 +504,6 @@
             </div>
         </div>
     </section>
-
-    <!-- CRAZIEST DEALS OF THE HOUR -->
-    <section id="craziest-deals-section" class="menu-section" style="display:none; padding:40px 0;">
-        <div class="container">
-            <h2 class="section-title text-center" style="color:var(--primary-color);">🔥 Craziest Deals of the Hour</h2>
-            <div class="divider"></div>
-            <div class="menu-grid" id="deals-grid">
-                <!-- Smart deals injected here via JS -->
-            </div>
-        </div>
-    </section>
-
-
-
-
 
     <!-- ABOUT WAS HERE (MOVED ABOVE) -->
 
@@ -1574,79 +1558,6 @@
     </div>
 
 
-    <!-- 🔥 GET DEALS DRAWER SYSTEM -->
-    <div id="get-deals-drawer" class="nav-bottom-sheet">
-        <div class="nav-bottom-sheet-overlay deals-drawer-overlay"></div>
-        <div class="nav-bottom-sheet-content">
-            <div class="sheet-header">
-                <h2>🔥 Get Deals</h2>
-                <button class="close-sheet-btn deals-close-btn">&times;</button>
-            </div>
-            <div class="sheet-body">
-                <div
-                    style="font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 1px; margin-top: 10px; margin-bottom: 5px; text-transform: uppercase;">
-                    Section 1: Offers</div>
-                <button class="sheet-card-btn" onclick="scrollToSection('craziest-deals-section')"
-                    style="padding: 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.5rem; margin-right: 15px;">🔥</span>
-                    <div class="sheet-card-info">
-                        <h3>Craziest Deals</h3>
-                        <p>Deals renewing every hour</p>
-                    </div>
-                    <i class="fas fa-arrow-right"></i>
-                </button>
-                <button class="sheet-card-btn" onclick="scrollToSection('offers-section')" style="padding: 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.5rem; margin-right: 15px;">🎁</span>
-                    <div class="sheet-card-info">
-                        <h3>Exclusive Offers</h3>
-                        <p>Special discounts & freebies</p>
-                    </div>
-                    <i class="fas fa-arrow-right"></i>
-                </button>
-
-                <!-- SECTION 3 -->
-                <div
-                    style="font-size: 0.8rem; font-weight: 800; color: var(--text-secondary); letter-spacing: 1px; margin-top: 20px; margin-bottom: 5px; text-transform: uppercase;">
-                    Section 2: 🍽️ Catering Services</div>
-
-                <button class="sheet-card-btn" onclick="openServicePopup('🎉 Party Orders')"
-                    style="padding: 12px 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.2rem; margin-right: 15px;">🎉</span>
-                    <div class="sheet-card-info">
-                        <h3 style="font-size: 1rem; margin-bottom:0;">Party Orders</h3>
-                    </div>
-                    <i class="fas fa-chevron-right" style="font-size:0.9rem;"></i>
-                </button>
-
-                <button class="sheet-card-btn" onclick="openServicePopup('🎂 Birthday Orders')"
-                    style="padding: 12px 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.2rem; margin-right: 15px;">🎂</span>
-                    <div class="sheet-card-info">
-                        <h3 style="font-size: 1rem; margin-bottom:0;">Birthday Orders</h3>
-                    </div>
-                    <i class="fas fa-chevron-right" style="font-size:0.9rem;"></i>
-                </button>
-
-                <button class="sheet-card-btn" onclick="openServicePopup('🏢 Office Meals')"
-                    style="padding: 12px 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.2rem; margin-right: 15px;">🏢</span>
-                    <div class="sheet-card-info">
-                        <h3 style="font-size: 1rem; margin-bottom:0;">Office Meals</h3>
-                    </div>
-                    <i class="fas fa-chevron-right" style="font-size:0.9rem;"></i>
-                </button>
-
-                <button class="sheet-card-btn" onclick="openServicePopup('✨ Custom Menu')" style="padding: 12px 15px;">
-                    <span class="sheet-card-icon" style="font-size: 1.2rem; margin-right: 15px;">✨</span>
-                    <div class="sheet-card-info">
-                        <h3 style="font-size: 1rem; margin-bottom:0;">Custom Menu</h3>
-                    </div>
-                    <i class="fas fa-chevron-right" style="font-size:0.9rem;"></i>
-                </button>
-            </div>
-        </div>
-    </div>
-
     <!-- 🍔 MENU DRAWER SYSTEM -->
     <div id="menu-nav-drawer" class="nav-bottom-sheet">
         <div class="nav-bottom-sheet-overlay menu-nav-drawer-overlay"></div>
@@ -1656,14 +1567,6 @@
                 <button class="close-sheet-btn menu-nav-close-btn">&times;</button>
             </div>
             <div class="sheet-body">
-                <button class="sheet-card-btn" onclick="scrollToSection('craziest-deals-section')">
-                    <span class="sheet-card-icon" style="color:var(--primary-color);">🔥</span>
-                    <div class="sheet-card-info">
-                        <h3>Craziest Deals of the Hour</h3>
-                        <p>Quick grabs!</p>
-                    </div>
-                    <i class="fas fa-arrow-right"></i>
-                </button>
                 <button class="sheet-card-btn" onclick="location.href='/menu'">
                     <span class="sheet-card-icon" style="color:#28a745;">🍔</span>
                     <div class="sheet-card-info">
@@ -1974,7 +1877,7 @@
         }
     </script>
 
-    <script src="js/main.js?v=20261213-ux-v2"></script>
+    <script src="js/main.js?v=20261213-sync-v3"></script>
     <script src="js/restaurant-timing.js?v=20261213-ux-v2"></script>
 
     <div id="cart-toast"></div>
