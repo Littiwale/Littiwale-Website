@@ -3455,8 +3455,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const stickyCartTotal = document.getElementById('lw-sticky-cart-total');
         if (stickyCartBar) {
             const itemsSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
-            const currNetForSticky = Math.max(0, itemsSubtotal - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
-            const stickyOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(currNetForSticky) : null;
+            const stickyOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(itemsSubtotal) : null;
             const drawerOpen = document.getElementById('cart-drawer')?.classList.contains('open');
             if (totalItems > 0 && !drawerOpen) {
                 if (stickyCartCount) stickyCartCount.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} added`;
@@ -3700,9 +3699,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (finalTotalLabel) finalTotalLabel.textContent = 'Total';
             }
 
-            // Auto Festive Treats Free-Gift Offer in Cart Drawer (with image + live progress)
-            const netFoodSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
-            const festiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(netFoodSubtotal) : null;
+            // Auto Festive Treats Free-Gift Offer in Cart Drawer (checked on raw food subtotal before discount)
+            const festiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(subtotalAmount) : null;
             if (festiveState && festiveState.isActive) {
                 const nudgeHtml = buildFestiveNudgeCardHtml(festiveState);
                 if (nudgeHtml) {
@@ -3780,8 +3778,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     `;
                 }
 
-                const chkNetSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
-                const chkFestiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(chkNetSubtotal) : null;
+                const chkFestiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(subtotalAmount) : null;
                 if (chkFestiveState && chkFestiveState.isActive) {
                     const chkNudge = buildFestiveNudgeCardHtml(chkFestiveState);
                     if (chkNudge) {
@@ -4586,8 +4583,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
-            const waNetSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
-            const waOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(waNetSubtotal) : null;
+            const waOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(subtotalAmount) : null;
             if (waOfferState && waOfferState.isActive && waOfferState.unlockedTier && !finalCart.some(i => i.isFreeGift)) {
                 finalCart.push({
                     name: `🎁 FREE ${waOfferState.unlockedTier.giftName} (${waOfferState.title} ≥₹${waOfferState.unlockedTier.minAmount})`,
@@ -4806,9 +4802,8 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentDiscount = (appliedCoupon && typeof discountAmount !== 'undefined') ? discountAmount : 0;
             const computedFinalTotal = Math.max(0, subtotalAmount + currentDelCharge - currentDiscount);
             const activeStoreLoc = sessionStorage.getItem('littiWaleLocation') || 'cloud';
-            const netFoodForGift = Math.max(0, subtotalAmount - Math.min(subtotalAmount, currentDiscount));
             const ctxOfferState = (activeStoreLoc !== 'outlet' && typeof window.getFestiveOfferState === 'function')
-                ? window.getFestiveOfferState(netFoodForGift)
+                ? window.getFestiveOfferState(subtotalAmount)
                 : null;
             const ctxOrderItems = cart.map(item => ({
                 id: item.id || item._id || '',
@@ -6164,9 +6159,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const host = document.querySelector('.lw-menu-content-container');
         if (!host) return;
         let strip = document.getElementById('lw-festive-offer-strip');
-        const netSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0)
-            - (appliedCoupon ? (Number(discountAmount) || 0) : 0);
-        const state = window.getFestiveOfferState(Math.max(0, netSubtotal));
+        const rawFoodSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+        const state = window.getFestiveOfferState(Math.max(0, rawFoodSubtotal));
 
         if (!state || !state.isActive || !state.tiers.length) {
             if (strip) strip.remove();
