@@ -39,7 +39,7 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <!-- Global Stylesheet -->
-    <link rel="stylesheet" href="css/style.css?v=20261213-ux-v2">
+    <link rel="stylesheet" href="css/style.css?v=20261215-festive-v1">
     <link rel="stylesheet" href="css/receipt-printer.css">
 
     <style>
@@ -1539,15 +1539,19 @@
             '"': '&quot;',
             "'": '&#39;'
         })[character]);
-        const itemsHtml = (order.items || []).map(it => `
-                <div class="slip-item-row">
-                    <div class="slip-item-left">
-                        <span class="slip-item-qty">${it.quantity}x</span>
-                        <span class="slip-item-name">${escapeItemName(it.name)}</span>
+        const itemsHtml = (order.items || []).map(it => {
+            const isGift = Boolean(it && (it.isFree || it.isFreeGift || Number(it.price) === 0));
+            return `
+                <div class="slip-item-row" style="${isGift ? 'background:rgba(34,197,94,0.1);border-radius:8px;padding:8px 10px;border:1px solid rgba(74,222,128,0.35);margin-top:6px;' : ''}">
+                    <div class="slip-item-left" style="display:flex;align-items:center;gap:8px;">
+                        ${isGift && it.image ? `<img src="${escapeItemName(it.image)}" alt="" style="width:32px;height:32px;border-radius:6px;object-fit:cover;border:1px solid rgba(74,222,128,0.45);">` : ''}
+                        <span class="slip-item-qty">${it.quantity || 1}x</span>
+                        <span class="slip-item-name" style="${isGift ? 'color:#4ade80;font-weight:700;' : ''}">${escapeItemName(it.name)}</span>
                     </div>
-                    <span class="slip-item-price">₹${it.subtotal || (it.price * it.quantity)}</span>
+                    <span class="slip-item-price" style="${isGift ? 'color:#4ade80;font-weight:800;' : ''}">${isGift ? 'FREE 🎁' : `₹${it.subtotal || (it.price * it.quantity)}`}</span>
                 </div>
-            `).join('') || '<div style="color:#64748b; font-size:12px; text-align:center;">Items list unavailable</div>';
+            `;
+        }).join('') || '<div style="color:#64748b; font-size:12px; text-align:center;">Items list unavailable</div>';
 
         // Stepper HTML
         let stepperHtml = '';
@@ -2109,9 +2113,9 @@
 </div>
 
 <div id="cart-toast"></div>
-<script src="js/main.js?v=20261213-sync-v3"></script>
+<script src="js/main.js?v=20261215-festive-v1"></script>
 <script src="js/restaurant-timing.js?v=20261213-ux-v2"></script>
-<script src="js/receipt-printer.js"></script>
+<script src="js/receipt-printer.js?v=20261215-festive-v1"></script>
 </body>
 
 </html>

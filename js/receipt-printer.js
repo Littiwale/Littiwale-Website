@@ -251,12 +251,15 @@
     const paymentMode = orderData.paymentMethod ? String(orderData.paymentMethod).toUpperCase() : (orderData.isCOD ? 'CASH ON DELIVERY (COD)' : 'PAID ONLINE (UPI)');
 
     const items = orderData.items || [];
-    const itemsRows = items.length > 0 ? items.map(item => `
+    const freeGifts = items.filter(it => it && (it.isFree || it.isFreeGift || Number(it.price) === 0));
+    const itemsRows = items.length > 0 ? items.map(item => {
+      const isGift = Boolean(item && (item.isFree || item.isFreeGift || Number(item.price) === 0));
+      return `
       <tr>
-        <td>${item.quantity || 1}x ${escapeHtml(item.name || 'Dish Item')}</td>
-        <td>₹${Number(item.price || 0) * (item.quantity || 1)}</td>
-      </tr>
-    `).join('') : `
+        <td>${item.quantity || 1}x ${escapeHtml(item.name || 'Dish Item')}${isGift ? ' [FREE GIFT]' : ''}</td>
+        <td>${isGift ? 'FREE' : `₹${Number(item.price || 0) * (item.quantity || 1)}`}</td>
+      </tr>`;
+    }).join('') : `
       <tr>
         <td>1x Authentic Bihari Meal</td>
         <td>₹${orderData.subtotal || orderData.finalTotal || 0}</td>
@@ -315,6 +318,10 @@
           ${itemsRows}
         </tbody>
       </table>
+      ${freeGifts.length > 0 ? `
+      <div style="border:1.5px dashed #000; padding:6px 8px; margin:6px 0; font-size:11px; font-weight:800; text-align:center; color:#000;">
+        *** PACK FREE GIFT: ${freeGifts.map(g => `${g.quantity || 1}x ${escapeHtml(g.name)}`).join(', ')} ***
+      </div>` : ''}
 
       <!-- Totals Summary -->
       <div class="receipt-totals-box">
@@ -418,15 +425,20 @@
     const discount = Number(orderData.discount || orderData.couponDiscount || 0);
     const grandTotal = Number(orderData.finalTotal || (subtotal + delivery - discount));
 
-    const rowsHtml = items.length > 0 ? items.map((it, idx) => `
-      <tr style="border-bottom: 1px solid #f1f5f9;">
+    const rowsHtml = items.length > 0 ? items.map((it, idx) => {
+      const isGift = Boolean(it && (it.isFree || it.isFreeGift || Number(it.price) === 0));
+      return `
+      <tr style="border-bottom: 1px solid #f1f5f9; ${isGift ? 'background:#f0fdf4;' : ''}">
         <td style="padding:12px; text-align:center; color:#64748b; font-size:12px;">${idx + 1}</td>
-        <td style="padding:12px; font-weight:700; color:#0f172a;">${escapeHtml(it.name || 'Dish Item')}</td>
+        <td style="padding:12px; font-weight:700; color:#0f172a;">
+          ${escapeHtml(it.name || 'Dish Item')}
+          ${isGift ? `<span style="margin-left:6px;background:#dcfce7;color:#15803d;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:4px;">FREE GIFT 🎁</span>` : ''}
+        </td>
         <td style="padding:12px; text-align:center; font-weight:600;">${it.quantity || 1}</td>
-        <td style="padding:12px; text-align:right; color:#475569;">₹${it.price || 0}</td>
-        <td style="padding:12px; text-align:right; font-weight:800; color:#0f172a;">₹${(Number(it.price || 0) * (it.quantity || 1))}</td>
-      </tr>
-    `).join('') : `
+        <td style="padding:12px; text-align:right; color:#475569;">${isGift ? '₹0' : `₹${it.price || 0}`}</td>
+        <td style="padding:12px; text-align:right; font-weight:800; color:${isGift ? '#15803d' : '#0f172a'};">${isGift ? 'FREE' : `₹${(Number(it.price || 0) * (it.quantity || 1))}`}</td>
+      </tr>`;
+    }).join('') : `
       <tr style="border-bottom: 1px solid #f1f5f9;">
         <td style="padding:12px; text-align:center; color:#64748b;">1</td>
         <td style="padding:12px; font-weight:700; color:#0f172a;">Authentic Bihari Meal Package</td>

@@ -439,8 +439,20 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }).catch(() => { });
 
-        // 2. Settings & Store Status fetch
-        fetchWithTimeout(`${ADMIN_API_BASE_URL}/settings`, 5000).then(apiSettings => {
+        // Fast Instant Render from Cached Festive Offer
+        try {
+            const cachedOfferStr = localStorage.getItem('lw_cached_festive_offer_v1');
+            if (cachedOfferStr) {
+                const parsedOffer = JSON.parse(cachedOfferStr);
+                if (parsedOffer && typeof parsedOffer === 'object') {
+                    window.lwFestiveOfferConfig = parsedOffer;
+                    if (typeof renderMenuFreeGiftBanner === 'function') renderMenuFreeGiftBanner();
+                }
+            }
+        } catch (e) { }
+
+        // 2. Settings & Store Status fetch (no-store so Admin offer toggle reflects immediately)
+        fetchWithTimeout(`${ADMIN_API_BASE_URL}/settings?t=${Date.now()}`, 8000, { cache: 'no-store' }).then(apiSettings => {
             if (apiSettings && Array.isArray(apiSettings)) {
                 processSettings(apiSettings);
             }
@@ -775,6 +787,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const parsedDeliveryRate = Number(cloudSetting.deliveryRateKm || cloudSetting.deliveryRate || cloudSetting.deliveryRatePerKm);
         if (!isNaN(parsedDeliveryRate) && parsedDeliveryRate > 0) {
             window.adminDeliveryRate = parsedDeliveryRate;
+        }
+
+        // Apply Festive Treats Auto Free-Gift Offer config
+        if (cloudSetting && cloudSetting.festiveOffer !== undefined) {
+            window.lwFestiveOfferConfig = cloudSetting.festiveOffer || null;
+            try {
+                if (cloudSetting.festiveOffer) {
+                    localStorage.setItem('lw_cached_festive_offer_v1', JSON.stringify(cloudSetting.festiveOffer));
+                } else {
+                    localStorage.removeItem('lw_cached_festive_offer_v1');
+                }
+            } catch (e) { }
+            if (typeof renderMenuFreeGiftBanner === 'function') renderMenuFreeGiftBanner();
+            if (typeof updateCartUI === 'function') updateCartUI();
         }
 
         // Apply Hero, About, Dabba & SEO CMS from live settings
@@ -3429,10 +3455,34 @@ document.addEventListener('DOMContentLoaded', () => {
         const stickyCartTotal = document.getElementById('lw-sticky-cart-total');
         if (stickyCartBar) {
             const itemsSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0);
+            const currNetForSticky = Math.max(0, itemsSubtotal - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
+            const stickyOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(currNetForSticky) : null;
             const drawerOpen = document.getElementById('cart-drawer')?.classList.contains('open');
             if (totalItems > 0 && !drawerOpen) {
                 if (stickyCartCount) stickyCartCount.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} added`;
                 if (stickyCartTotal) stickyCartTotal.textContent = `₹${itemsSubtotal}`;
+                let nudgeEl = document.getElementById('lw-sticky-cart-nudge');
+                if (!nudgeEl) {
+                    const infoBox = stickyCartBar.querySelector('.lw-sticky-cart-info');
+                    if (infoBox) {
+                        nudgeEl = document.createElement('div');
+                        nudgeEl.id = 'lw-sticky-cart-nudge';
+                        nudgeEl.className = 'lw-sticky-cart-nudge';
+                        infoBox.parentElement.insertBefore(nudgeEl, infoBox.nextSibling);
+                    }
+                }
+                if (nudgeEl) {
+                    if (stickyOfferState && stickyOfferState.isActive) {
+                        nudgeEl.style.display = 'block';
+                        nudgeEl.textContent = stickyOfferState.unlockedTier
+                            ? (stickyOfferState.nextTier
+                                ? `🎁 FREE ${stickyOfferState.unlockedTier.giftName} unlocked! +₹${stickyOfferState.amountNeeded} for ${stickyOfferState.nextTier.giftName}`
+                                : `🏆 FREE ${stickyOfferState.unlockedTier.giftName} unlocked!`)
+                            : `🎁 +₹${stickyOfferState.amountNeeded} more for FREE ${stickyOfferState.nextTier.giftName}`;
+                    } else {
+                        nudgeEl.style.display = 'none';
+                    }
+                }
                 stickyCartBar.style.display = 'flex';
                 document.body.classList.add('has-sticky-cart');
             } else {
@@ -3650,6 +3700,39 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (finalTotalLabel) finalTotalLabel.textContent = 'Total';
             }
 
+            // Auto Festive Treats Free-Gift Offer in Cart Drawer (with image + live progress)
+            const netFoodSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
+            const festiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(netFoodSubtotal) : null;
+            if (festiveState && festiveState.isActive) {
+                const nudgeHtml = buildFestiveNudgeCardHtml(festiveState);
+                if (nudgeHtml) {
+                    const nudgeWrap = document.createElement('div');
+                    nudgeWrap.id = 'cart-festive-nudge';
+                    nudgeWrap.innerHTML = nudgeHtml;
+                    container.prepend(nudgeWrap);
+                }
+                if (festiveState.unlockedTier) {
+                    const giftImg = resolveAssetUrl(festiveState.unlockedTier.image || '');
+                    const giftCard = document.createElement('div');
+                    giftCard.className = 'cart-item-card lw-cart-free-gift-card';
+                    giftCard.innerHTML = `
+                        ${giftImg
+                            ? `<img src="${giftImg}" alt="${festiveState.unlockedTier.giftName}" class="cart-item-img" onerror="this.src='images/logo.png'">`
+                            : `<div style="width: 56px; height: 56px; background: rgba(34, 197, 94, 0.12); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 24px; border: 1px dashed #4ade80;">🎁</div>`}
+                        <div class="cart-item-info">
+                            <div class="cart-item-title" style="color:#86efac;">🎁 FREE ${festiveState.unlockedTier.giftName}</div>
+                            <div style="font-size:0.75rem; color:#4ade80; font-weight:700; margin-top:2px;">${festiveState.title} • Unlocked on ₹${festiveState.unlockedTier.minAmount}+</div>
+                        </div>
+                        <div class="cart-item-right">
+                            <div class="cart-item-price" style="color:#4ade80;">FREE</div>
+                            <div style="font-size:0.72rem; color:#94a3b8; font-weight:700;">₹0</div>
+                        </div>
+                    `;
+                    container.appendChild(giftCard);
+                }
+            }
+            if (typeof renderMenuFreeGiftBanner === 'function') renderMenuFreeGiftBanner();
+
             if (subtotalEl && deliveryEl) {
                 subtotalEl.textContent = `₹${subtotalAmount}`;
                 deliveryEl.innerHTML = `<span>${deliveryText}</span>${noteHtml}`;
@@ -3695,6 +3778,30 @@ document.addEventListener('DOMContentLoaded', () => {
                             </div>
                         </div>
                     `;
+                }
+
+                const chkNetSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
+                const chkFestiveState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(chkNetSubtotal) : null;
+                if (chkFestiveState && chkFestiveState.isActive) {
+                    const chkNudge = buildFestiveNudgeCardHtml(chkFestiveState);
+                    if (chkNudge) {
+                        chkContainer.innerHTML = chkNudge + chkContainer.innerHTML;
+                    }
+                    if (chkFestiveState.unlockedTier) {
+                        const chkGiftImg = resolveAssetUrl(chkFestiveState.unlockedTier.image || '');
+                        chkContainer.innerHTML += `
+                            <div class="lw-checkout-free-gift-row">
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    ${chkGiftImg ? `<img src="${chkGiftImg}" alt="${chkFestiveState.unlockedTier.giftName}" style="width:42px;height:42px;border-radius:8px;object-fit:cover;border:1px solid #4ade80;">` : `<span style="font-size:22px;">🎁</span>`}
+                                    <div>
+                                        <div style="color:#4ade80; font-weight:800; font-size:0.9rem;">1x FREE ${chkFestiveState.unlockedTier.giftName}</div>
+                                        <div style="color:#94a3b8; font-size:0.75rem;">${chkFestiveState.title} • Unlocked on ₹${chkFestiveState.unlockedTier.minAmount}+</div>
+                                    </div>
+                                </div>
+                                <span style="color:#4ade80; font-weight:900;">FREE (₹0)</span>
+                            </div>
+                        `;
+                    }
                 }
 
                 document.getElementById('checkout-subtotal').textContent = `₹${subtotalAmount}`;
@@ -4479,6 +4586,18 @@ document.addEventListener('DOMContentLoaded', () => {
                 });
             }
 
+            const waNetSubtotal = Math.max(0, subtotalAmount - (appliedCoupon ? (Number(discountAmount) || 0) : 0));
+            const waOfferState = typeof window.getFestiveOfferState === 'function' ? window.getFestiveOfferState(waNetSubtotal) : null;
+            if (waOfferState && waOfferState.isActive && waOfferState.unlockedTier && !finalCart.some(i => i.isFreeGift)) {
+                finalCart.push({
+                    name: `🎁 FREE ${waOfferState.unlockedTier.giftName} (${waOfferState.title} ≥₹${waOfferState.unlockedTier.minAmount})`,
+                    quantity: 1,
+                    price: 0,
+                    isFree: true,
+                    isFreeGift: true
+                });
+            }
+
             finalCart.forEach(item => {
                 if (item.isFree) {
                     itemsList += `• ${item.name} ×${item.quantity} — FREE 🎁\n`;
@@ -4686,6 +4805,36 @@ document.addEventListener('DOMContentLoaded', () => {
             const currentDelCharge = (isDelivery && deliveryStatus === 'AVAILABLE') ? (deliveryCharge || 0) : 0;
             const currentDiscount = (appliedCoupon && typeof discountAmount !== 'undefined') ? discountAmount : 0;
             const computedFinalTotal = Math.max(0, subtotalAmount + currentDelCharge - currentDiscount);
+            const activeStoreLoc = sessionStorage.getItem('littiWaleLocation') || 'cloud';
+            const netFoodForGift = Math.max(0, subtotalAmount - Math.min(subtotalAmount, currentDiscount));
+            const ctxOfferState = (activeStoreLoc !== 'outlet' && typeof window.getFestiveOfferState === 'function')
+                ? window.getFestiveOfferState(netFoodForGift)
+                : null;
+            const ctxOrderItems = cart.map(item => ({
+                id: item.id || item._id || '',
+                name: item.name,
+                selectedOption: item.selectedOption || '',
+                price: Number(item.price) || 0,
+                quantity: Number(item.quantity) || 1,
+                subtotal: (Number(item.price) || 0) * (Number(item.quantity) || 1)
+            }));
+            if (ctxOfferState && ctxOfferState.isActive && ctxOfferState.unlockedTier) {
+                const ug = ctxOfferState.unlockedTier;
+                ctxOrderItems.push({
+                    id: `festive-gift-${ug.minAmount}`,
+                    name: `🎁 FREE ${ug.giftName} (${ctxOfferState.title})`,
+                    giftName: ug.giftName,
+                    selectedOption: `Unlocked on order ≥ ₹${ug.minAmount}`,
+                    price: 0,
+                    quantity: 1,
+                    subtotal: 0,
+                    image: resolveAssetUrl(ug.image || ''),
+                    isFree: true,
+                    isFreeGift: true,
+                    offerLabel: ctxOfferState.title,
+                    offerMinAmount: ug.minAmount
+                });
+            }
 
             const storedProfile = (() => {
                 try { return JSON.parse(localStorage.getItem('littiwale_customer_profile') || '{}'); } catch (e) { return {}; }
@@ -4704,17 +4853,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 deliveryAddress: address,
                 landmark: landmark,
                 gpsLink: window.gpsLink || '',
-                store: sessionStorage.getItem('littiWaleLocation') || 'cloud',
-                deliveryLocation: sessionStorage.getItem('littiWaleLocation') || 'cloud',
+                store: activeStoreLoc,
+                deliveryLocation: activeStoreLoc,
                 orderType: isDelivery ? 'delivery' : 'takeaway',
-                items: cart.map(item => ({
-                    id: item.id || item._id || '',
-                    name: item.name,
-                    selectedOption: item.selectedOption || '',
-                    price: Number(item.price) || 0,
-                    quantity: Number(item.quantity) || 1,
-                    subtotal: (Number(item.price) || 0) * (Number(item.quantity) || 1)
-                })),
+                items: ctxOrderItems,
                 subtotal: subtotalAmount,
                 discount: currentDiscount,
                 couponCode: appliedCoupon ? (appliedCoupon.code || appliedCoupon) : '',
@@ -5957,6 +6099,110 @@ document.addEventListener('DOMContentLoaded', () => {
             renderMenu(filteredPool);
         }
     });
+
+    // Auto Festive Treats Offer State & Visual Strip
+    window.getFestiveOfferState = function (netSubtotal) {
+        const cfg = window.lwFestiveOfferConfig;
+        if (!cfg || cfg.isActive === false || !Array.isArray(cfg.tiers) || cfg.tiers.length === 0) {
+            return { isActive: false, title: '', subtitle: '', tiers: [], unlockedTier: null, nextTier: null, amountNeeded: 0, progressPct: 0 };
+        }
+        const sortedTiers = [...cfg.tiers]
+            .filter(t => Number(t.minAmount) > 0 && String(t.giftName || '').trim())
+            .sort((a, b) => Number(a.minAmount) - Number(b.minAmount));
+        if (sortedTiers.length === 0) {
+            return { isActive: false, title: cfg.title || 'Festive Treats!', subtitle: cfg.subtitle || '', tiers: [], unlockedTier: null, nextTier: null, amountNeeded: 0, progressPct: 0 };
+        }
+        const amt = Math.max(0, Number(netSubtotal) || 0);
+        let unlockedTier = null;
+        let nextTier = null;
+        for (let i = 0; i < sortedTiers.length; i++) {
+            if (amt >= Number(sortedTiers[i].minAmount)) {
+                unlockedTier = sortedTiers[i];
+            } else {
+                nextTier = sortedTiers[i];
+                break;
+            }
+        }
+        const targetAmount = nextTier ? Number(nextTier.minAmount) : Number(unlockedTier.minAmount);
+        const amountNeeded = nextTier ? Math.max(0, Math.ceil(targetAmount - amt)) : 0;
+        const progressPct = targetAmount > 0 ? Math.min(100, Math.round((amt / targetAmount) * 100)) : 100;
+        return {
+            isActive: true,
+            title: cfg.title || 'Festive Treats!',
+            subtitle: cfg.subtitle || '',
+            tiers: sortedTiers,
+            unlockedTier,
+            nextTier,
+            amountNeeded,
+            progressPct
+        };
+    };
+
+    function buildFestiveNudgeCardHtml(state) {
+        if (!state || !state.isActive) return '';
+        const previewTier = state.nextTier || state.unlockedTier;
+        const previewImg = previewTier && previewTier.image ? resolveAssetUrl(previewTier.image) : '';
+        const headline = state.unlockedTier
+            ? (state.nextTier
+                ? `🎉 <strong>FREE ${state.unlockedTier.giftName}</strong> unlocked! Add <strong>₹${state.amountNeeded}</strong> more for <strong>FREE ${state.nextTier.giftName}</strong>`
+                : `🏆 <strong>FREE ${state.unlockedTier.giftName}</strong> added to your order!`)
+            : `🎁 Add <strong>₹${state.amountNeeded}</strong> more to unlock <strong>FREE ${state.nextTier.giftName}</strong>!`;
+        return `
+            <div class="lw-festive-nudge-box">
+                <div class="lw-festive-nudge-top">
+                    ${previewImg ? `<img src="${previewImg}" alt="" class="lw-festive-nudge-thumb" onerror="this.style.display='none'">` : `<span style="font-size:20px;">🎁</span>`}
+                    <div class="lw-festive-nudge-text">${headline}</div>
+                </div>
+                <div class="lw-festive-progress-track">
+                    <div class="lw-festive-progress-fill" style="width:${state.progressPct}%;"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    function renderMenuFreeGiftBanner() {
+        const host = document.querySelector('.lw-menu-content-container');
+        if (!host) return;
+        let strip = document.getElementById('lw-festive-offer-strip');
+        const netSubtotal = cart.reduce((sum, item) => sum + (Number(item.price) || 0) * (Number(item.quantity) || 0), 0)
+            - (appliedCoupon ? (Number(discountAmount) || 0) : 0);
+        const state = window.getFestiveOfferState(Math.max(0, netSubtotal));
+
+        if (!state || !state.isActive || !state.tiers.length) {
+            if (strip) strip.remove();
+            return;
+        }
+
+        if (!strip) {
+            strip = document.createElement('div');
+            strip.id = 'lw-festive-offer-strip';
+            strip.className = 'lw-festive-offer-strip';
+            host.prepend(strip);
+        }
+
+        strip.innerHTML = `
+            <div class="lw-festive-strip-head">
+                <span class="lw-festive-strip-title">🎁 ${state.title}</span>
+                <span class="lw-festive-strip-sub">${state.unlockedTier ? `Unlocked: FREE ${state.unlockedTier.giftName} ✓` : 'Auto-added in cart — no coupon needed'}</span>
+            </div>
+            <div class="lw-festive-strip-grid">
+                ${state.tiers.map(t => {
+                    const isUnlocked = state.unlockedTier && Number(state.unlockedTier.minAmount) === Number(t.minAmount);
+                    const img = resolveAssetUrl(t.image || '');
+                    return `
+                        <div class="lw-festive-tier-pill ${isUnlocked ? 'unlocked' : ''}">
+                            ${img ? `<img src="${img}" alt="${t.giftName}" class="lw-festive-tier-img" onerror="this.src='images/logo.png'">` : `<div class="lw-festive-tier-img lw-festive-tier-fallback">🎁</div>`}
+                            <div class="lw-festive-tier-meta">
+                                <span class="lw-festive-tier-min">Order ₹${t.minAmount}+</span>
+                                <span class="lw-festive-tier-gift">FREE ${t.giftName}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('')}
+            </div>
+        `;
+    }
+    window.renderMenuFreeGiftBanner = renderMenuFreeGiftBanner;
 
     try { initMenu(); } catch (e) { console.error("Menu failed", e); }
     // try { initAnnouncementCarousel(); } catch(e) { console.error("Slider failed", e); }
