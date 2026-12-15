@@ -4702,7 +4702,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (!isDelivery) {
                 msg += `• Order Type: 🛍️ Takeaway (Self Pickup)\n`;
-                msg += `• Pickup Point: Littiwale Counter, Barbil\n\n`;
+                msg += `• Pickup Point: Littiwale Cloud Kitchen, Ward No. 7, Punjabi Para, Barbil, Odisha 758035\n`;
+                msg += `• 🗺️ Google Maps Directions: https://maps.google.com/maps?q=22.1152751,85.3871145\n\n`;
             } else {
                 msg += `• Order Type: 🚚 Home Delivery\n`;
                 msg += `• Address: ${address}\n`;

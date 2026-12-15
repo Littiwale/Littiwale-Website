@@ -305,7 +305,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         }
                     );
                 } else {
-                    if (forgotError) forgotError.textContent = data.error || 'User not found. Check details or register.';
+                    if (forgotError) forgotError.textContent = data.error || data.message || 'User not found. Check details or register.';
                 }
             } catch (err) {
                 hideLoader();
