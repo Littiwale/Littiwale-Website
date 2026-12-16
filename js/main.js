@@ -1364,6 +1364,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return anyCloud;
     }
 
+    function getGroupMinPrice(g) {
+        if (!g) return 0;
+        if (Array.isArray(g.customVariants) && g.customVariants.length > 0) {
+            const prices = g.customVariants.map(v => Number(v.price) || 0).filter(p => p >= 0);
+            if (prices.length) return Math.min(...prices);
+        }
+        const v = g.variants || {};
+        const variantPrices = [v.standard, v.half, v.full, v.opt1, v.opt2]
+            .filter(Boolean)
+            .map(it => Number(it.price) || 0);
+        if (variantPrices.length) return Math.min(...variantPrices);
+        return Number(g.price) || 0;
+    }
+
     function fisherYatesShuffleClient(arr) {
         const copy = Array.isArray(arr) ? [...arr] : [];
         for (let i = copy.length - 1; i > 0; i--) {
@@ -1427,7 +1441,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 }
             });
         }
-        return picked;
+        return picked.sort((a, b) => getGroupMinPrice(a) - getGroupMinPrice(b));
     }
 
     function getNewArrivalsGroups(poolGroups, maxCount = 6) {
@@ -1471,7 +1485,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 picked.push(g);
             }
         }
-        return picked;
+        return picked.sort((a, b) => getGroupMinPrice(a) - getGroupMinPrice(b));
     }
 
     function renderHomeQuickCategories(groups) {
@@ -2598,15 +2612,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     subHeader.textContent = subcategory;
                     menuGrid.appendChild(subHeader);
                 }
-                groups.sort((a, b) => {
-                    const priceA = (a.customVariants || []).length
-                        ? Math.min(...a.customVariants.map(variant => Number(variant.price) || 0))
-                        : (a.variants && a.variants.length > 0 ? Math.min(...a.variants.map(v => v.price)) : (a.price || 0));
-                    const priceB = (b.customVariants || []).length
-                        ? Math.min(...b.customVariants.map(variant => Number(variant.price) || 0))
-                        : (b.variants && b.variants.length > 0 ? Math.min(...b.variants.map(v => v.price)) : (b.price || 0));
-                    return (Number(priceA) || 0) - (Number(priceB) || 0);
-                }).forEach(group => {
+                groups.sort((a, b) => getGroupMinPrice(a) - getGroupMinPrice(b)).forEach(group => {
                     const card = createMenuCard(group);
                     card.setAttribute('data-cat-section', catSlug);
                     menuGrid.appendChild(card);
