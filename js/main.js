@@ -14,6 +14,42 @@ window.escapeOrderItemName = function (value) {
     })[character]);
 };
 
+window.isMobileWhatsAppClient = function () {
+    const ua = navigator.userAgent || '';
+    const coarseTouch = typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua) || (coarseTouch && navigator.maxTouchPoints > 0 && window.innerWidth <= 900);
+};
+
+window.buildWhatsAppUrl = function (phone, message = '') {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (!digits) return '';
+    const targetPhone = digits.length === 10 ? `91${digits}` : digits;
+    const encoded = message ? encodeURIComponent(message) : '';
+    if (window.isMobileWhatsAppClient()) {
+        return encoded ? `https://wa.me/${targetPhone}?text=${encoded}` : `https://wa.me/${targetPhone}`;
+    }
+    return encoded
+        ? `https://web.whatsapp.com/send?phone=${targetPhone}&text=${encoded}`
+        : `https://web.whatsapp.com/send?phone=${targetPhone}`;
+};
+
+// Rewrite pre-filled wa.me links on desktop browsers right before navigation so UTF-8 emojis stay intact in WhatsApp Web.
+document.addEventListener('click', (event) => {
+    const link = event.target && event.target.closest ? event.target.closest('a[href*="wa.me/"]') : null;
+    if (!link || window.isMobileWhatsAppClient()) return;
+    try {
+        const parsed = new URL(link.href, window.location.href);
+        if (!/^(www\.)?wa\.me$/i.test(parsed.hostname)) return;
+        const phone = parsed.pathname.replace(/\D/g, '');
+        if (!phone) return;
+        const text = parsed.searchParams.get('text') || '';
+        const encoded = text ? encodeURIComponent(text) : '';
+        link.href = encoded
+            ? `https://web.whatsapp.com/send?phone=${phone}&text=${encoded}`
+            : `https://web.whatsapp.com/send?phone=${phone}`;
+    } catch (e) {}
+}, true);
+
 document.addEventListener('DOMContentLoaded', () => {
     window.addEventListener("error", (e) => console.error("Global Error:", e.message));
 
@@ -5112,7 +5148,7 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             const phoneTarget = '916370680744';
-            const whatsappUrl = 'https://wa.me/' + phoneTarget + '?text=' + encodeURIComponent(message);
+            const whatsappUrl = window.buildWhatsAppUrl(phoneTarget, message);
 
             return {
                 name, phone, cleanCustPhone, whatsappPhone, custEmail,
