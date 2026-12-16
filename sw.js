@@ -1,4 +1,4 @@
-const CACHE_NAME = 'littiwale-client-pwa-v1.23-ann-v1';
+const CACHE_NAME = 'littiwale-client-pwa-v1.24-track-fix';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
