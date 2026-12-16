@@ -11,7 +11,8 @@
     <meta name="apple-mobile-web-app-title" content="Littiwale">
     <title>My Orders | Littiwale Barbil</title>
     <meta name="robots" content="noindex, follow">
-    <meta name="description" content="View past orders, track live orders, and 1-tap reorder delicious authentic food from Littiwale Barbil.">
+    <meta name="description"
+        content="View past orders, track live orders, and 1-tap reorder delicious authentic food from Littiwale Barbil.">
     <link rel="canonical" href="https://littiwale.co.in/orders.html">
     <meta property="og:title" content="My Orders | Littiwale Barbil">
     <meta property="og:description" content="View past orders and track active deliveries from Littiwale Barbil.">
@@ -29,10 +30,12 @@
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+        rel="stylesheet">
     <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
+
     <!-- Base Stylesheets -->
     <link rel="stylesheet" href="css/style.css?v=20261215-festive-v1">
 
@@ -307,8 +310,15 @@
         }
 
         @keyframes pulseGlow {
-            0%, 100% { box-shadow: 0 0 15px rgba(34, 197, 94, 0.2); }
-            50% { box-shadow: 0 0 25px rgba(34, 197, 94, 0.4); }
+
+            0%,
+            100% {
+                box-shadow: 0 0 15px rgba(34, 197, 94, 0.2);
+            }
+
+            50% {
+                box-shadow: 0 0 25px rgba(34, 197, 94, 0.4);
+            }
         }
 
         .cust-live-order-left {
@@ -470,21 +480,26 @@
                 margin: 20px auto 40px;
                 padding: 0 14px;
             }
+
             .orders-page-title {
                 font-size: 1.5rem;
             }
+
             .cust-profile-header-card {
                 flex-direction: column;
                 align-items: flex-start;
                 gap: 10px;
             }
+
             .cust-switch-account-btn {
                 align-self: flex-start;
             }
+
             .cust-live-order-banner {
                 flex-direction: column;
                 align-items: flex-start;
             }
+
             .cust-live-order-btn {
                 width: 100%;
                 text-align: center;
@@ -516,13 +531,16 @@
     <main class="orders-main-wrapper">
         <div class="orders-page-header">
             <h1 class="orders-page-title">My Orders & Live Tracking</h1>
-            <p class="orders-page-subtitle">Track your active orders, view thermal bills & 1-tap reorder your favorites.</p>
+            <p class="orders-page-subtitle">Track your active orders, view thermal bills & 1-tap reorder your favorites.
+            </p>
         </div>
 
         <div id="customer-orders-container" class="orders-content-card">
             <!-- Dynamic Content Injected by JavaScript -->
             <div style="text-align:center; padding:50px 20px;">
-                <div class="spinner" style="width:36px; height:36px; border:3px solid rgba(255,255,255,0.1); border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 14px;"></div>
+                <div class="spinner"
+                    style="width:36px; height:36px; border:3px solid rgba(255,255,255,0.1); border-top-color:var(--primary); border-radius:50%; animation:spin 0.8s linear infinite; margin:0 auto 14px;">
+                </div>
                 <p style="color:var(--text-muted); font-size:13.5px;">Loading your orders...</p>
             </div>
         </div>
@@ -530,7 +548,8 @@
 
     <!-- Floating Action Buttons -->
     <div class="fab-container">
-        <button onclick="openPartnerModal()" class="fab-btn" style="background:#ffbc00; color:#000; border:none; outline:none;" title="Delivery Partner & Orders">
+        <button onclick="openPartnerModal()" class="fab-btn"
+            style="background:#ffbc00; color:#000; border:none; outline:none;" title="Delivery Partner & Orders">
             <i class="fas fa-motorcycle"></i>
         </button>
         <a href="menu/index.html" class="fab-btn cart-fab" style="background:#333;color:white;" title="Cart">
@@ -540,22 +559,30 @@
         <a href="tel:+916370680744" class="fab-btn" style="background:#007bff;color:white;" title="Call Us">
             <i class="fas fa-phone"></i>
         </a>
-        <a href="https://wa.me/916370680744" target="_blank" class="fab-btn" style="background:#25d366;color:white;" title="WhatsApp Us">
+        <a href="https://wa.me/916370680744" target="_blank" class="fab-btn" style="background:#25d366;color:white;"
+            title="WhatsApp Us">
             <i class="fab fa-whatsapp"></i>
         </a>
     </div>
 
     <!-- Partner Modal -->
-    <div id="partner-popup" class="payment-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
-        <div class="payment-modal-content" style="max-width:400px; width:90%; background:#18181b; border:1px solid rgba(255,255,255,0.15); border-radius:16px; padding:24px; text-align:center; position:relative; color:#fff;">
-            <button id="close-partner-popup" class="close-btn" style="position:absolute; right:16px; top:12px; font-size:24px; background:none; border:none; color:#fff; cursor:pointer;" onclick="closePartnerModal()">&times;</button>
+    <div id="partner-popup" class="payment-modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:9999; justify-content:center; align-items:center;">
+        <div class="payment-modal-content"
+            style="max-width:400px; width:90%; background:#18181b; border:1px solid rgba(255,255,255,0.15); border-radius:16px; padding:24px; text-align:center; position:relative; color:#fff;">
+            <button id="close-partner-popup" class="close-btn"
+                style="position:absolute; right:16px; top:12px; font-size:24px; background:none; border:none; color:#fff; cursor:pointer;"
+                onclick="closePartnerModal()">&times;</button>
             <div style="font-size:3rem; margin-bottom:10px; line-height:1;">🛵</div>
-            <h3 style="color:#f97316; margin-bottom:15px; font-size:1.2rem; font-weight:800;">Choose Your Preferred Ordering Option</h3>
+            <h3 style="color:#f97316; margin-bottom:15px; font-size:1.2rem; font-weight:800;">Choose Your Preferred
+                Ordering Option</h3>
             <div style="display:flex; flex-direction:column; gap:12px;">
-                <a href="menu/index.html" class="btn btn-primary" style="background:#f97316; color:#fff; font-size:1rem; padding:12px; font-weight:bold; border-radius:8px; text-decoration:none; display:block;">
+                <a href="menu/index.html" class="btn btn-primary"
+                    style="background:#f97316; color:#fff; font-size:1rem; padding:12px; font-weight:bold; border-radius:8px; text-decoration:none; display:block;">
                     Order Directly from Website
                 </a>
-                <a href="https://zomato.onelink.me/xqzv/pehoc5j0" target="_blank" class="btn" style="background:#e23744; color:#fff; font-size:1rem; padding:12px; border-radius:8px; font-weight:bold; text-decoration:none; display:block;">
+                <a href="https://zomato.onelink.me/xqzv/pehoc5j0" target="_blank" class="btn"
+                    style="background:#e23744; color:#fff; font-size:1rem; padding:12px; border-radius:8px; font-weight:bold; text-decoration:none; display:block;">
                     Zomato
                 </a>
             </div>
@@ -568,7 +595,7 @@
     </footer>
 
     <div id="cart-toast"></div>
-    <script src="js/main.js?v=20261215-pickup-v3"></script>
+    <script src="js/main.js?v=20261216-popular-v1"></script>
     <script src="js/restaurant-timing.js?v=20261213-ux-v2"></script>
     <script src="js/receipt-printer.js?v=20261215-festive-v1"></script>
 

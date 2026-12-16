@@ -203,12 +203,19 @@ document.addEventListener('DOMContentLoaded', () => {
         "kuch bhi khila de": "images/menu/Craziest Deal Menu/kuch-bhi-khila-de.webp",
         "bhook lagi hai boss": "images/menu/Craziest Deal Menu/bhook-lagi-hai-boss.webp",
         "mumbai street vada pav": "images/menu/Full Menu/Star Special/vadapav.webp",
+        "mumbai street style vada pav": "images/menu/Full Menu/Star Special/vadapav.webp",
         "authentic bihari litti chokha": "images/menu/Full Menu/Star Special/littichokha.webp",
         "desi delight chick-a-litti": "images/menu/Full Menu/Star Special/littichicken.webp",
+        "patna style chick-a-litti delight": "images/menu/Full Menu/Star Special/littichicken.webp",
         "a1 swag combo - veg": "images/menu/Full Menu/Star Special/swagveg.webp",
+        "desi veg swag meal": "images/menu/Full Menu/Star Special/swagveg.webp",
         "a1 swag combo - non veg": "images/menu/Full Menu/Star Special/swagnonveg.webp",
+        "videshi non-veg swag meal": "images/menu/Full Menu/Star Special/swagnonveg.webp",
         "a1 punjab da swag": "images/menu/Full Menu/Star Special/punjabswag.webp",
+        "punjab da swag meal - makke di roti te sarson da saag": "images/menu/Full Menu/Star Special/punjabswag.webp",
         "masterchef special thecha chowmein": "images/menu/Full Menu/Star Special/thechachowmein.webp",
+        "masterchef ka thecha tadka chowmein": "images/menu/Full Menu/Star Special/thechachowmein.webp",
+        "bambaiya butter blast pav bhaji": "images/menu/Full Menu/Star Special/pavbhaji.webp",
         "veg pizza": "images/menu/Full Menu/Pizza/vp.webp",
         "corn pizza": "images/menu/Full Menu/Pizza/cp.webp",
         "paneer pizza": "images/menu/Full Menu/Pizza/pp.webp",
@@ -381,12 +388,96 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     }
 
+    let popularAutoRefreshTimer = null;
+    let featuredOverrideExpiryTimer = null;
+
+    function isClientFeaturedOverrideActive(cfg, nowMs = Date.now()) {
+        if (!cfg || cfg.isActive !== true) return false;
+        if (!Array.isArray(cfg.priorityProductIds) || cfg.priorityProductIds.length === 0) return false;
+        if (cfg.expiresAt) {
+            const expMs = Date.parse(cfg.expiresAt);
+            if (Number.isFinite(expMs) && nowMs >= expMs) return false;
+        }
+        return true;
+    }
+
+    function scheduleFeaturedOverrideExpiryTimer() {
+        if (featuredOverrideExpiryTimer) {
+            clearTimeout(featuredOverrideExpiryTimer);
+            featuredOverrideExpiryTimer = null;
+        }
+        const cfg = window.lwFeaturedOverrideConfig;
+        if (!cfg || cfg.isActive !== true || !cfg.expiresAt) return;
+        const expMs = Date.parse(cfg.expiresAt);
+        if (!Number.isFinite(expMs)) return;
+        const remainingMs = expMs - Date.now();
+        if (remainingMs <= 0) return;
+
+        // Browser setTimeout max delay is ~24.8 days (2147483647 ms); chain safely until actual expiry
+        const waitMs = Math.min(remainingMs + 250, 2147483647);
+        featuredOverrideExpiryTimer = setTimeout(() => {
+            if (Date.now() >= expMs) {
+                try { localStorage.removeItem('lw_popular_random_v1'); } catch (e) { }
+                if (typeof window.fetchPopularSelection === 'function') {
+                    window.fetchPopularSelection(true);
+                }
+                if (isMenuDataLoaded) initMenuDisplay();
+            } else {
+                scheduleFeaturedOverrideExpiryTimer();
+            }
+        }, waitMs);
+    }
+
+    function schedulePopularRefreshTimer(nextRefreshAt) {
+        if (popularAutoRefreshTimer) {
+            clearTimeout(popularAutoRefreshTimer);
+            popularAutoRefreshTimer = null;
+        }
+        const targetMs = Number(nextRefreshAt) || (Date.now() + 3600000);
+        const delayMs = Math.max(5000, Math.min(targetMs - Date.now() + 500, 3600000 + 5000));
+        popularAutoRefreshTimer = setTimeout(() => {
+            if (typeof window.fetchPopularSelection === 'function') {
+                window.fetchPopularSelection(true);
+            }
+        }, delayMs);
+    }
+
+    window.fetchPopularSelection = async function (silentRefresh = false) {
+        try {
+            const popRes = await fetchWithTimeout(`${ADMIN_API_BASE_URL}/menu/popular?t=${Date.now()}`, 15000, { cache: 'no-store' });
+            if (popRes && Array.isArray(popRes.items) && popRes.items.length > 0) {
+                window.lwPopularSelection = popRes;
+                try { localStorage.setItem('lw_popular_random_v1', JSON.stringify(popRes)); } catch (e) { }
+                schedulePopularRefreshTimer(popRes.nextRefreshAt);
+                if (isMenuDataLoaded) initMenuDisplay();
+            } else if (!silentRefresh && Array.isArray(popRes)) {
+                window.lwPopularSelection = { items: popRes, nextRefreshAt: Date.now() + 3600000 };
+                if (isMenuDataLoaded) initMenuDisplay();
+            }
+        } catch (e) { }
+    };
+
     async function initMenu() {
         try {
-            const cachedBs = localStorage.getItem('lw_cached_bestsellers_v1');
-            if (cachedBs) {
-                const parsedBs = JSON.parse(cachedBs);
-                if (Array.isArray(parsedBs) && parsedBs.length > 0) window.lwBestsellersList = parsedBs;
+            const cachedOverrideStr = localStorage.getItem('lw_cached_featured_override_v1');
+            if (cachedOverrideStr) {
+                const parsedOverride = JSON.parse(cachedOverrideStr);
+                if (parsedOverride && typeof parsedOverride === 'object') {
+                    window.lwFeaturedOverrideConfig = parsedOverride;
+                    scheduleFeaturedOverrideExpiryTimer();
+                }
+            }
+        } catch (e) { }
+
+        try {
+            const cachedPopStr = localStorage.getItem('lw_popular_random_v1');
+            if (cachedPopStr) {
+                const parsedPop = JSON.parse(cachedPopStr);
+                const nextMs = Number(parsedPop?.nextRefreshAt) || 0;
+                if (parsedPop && Array.isArray(parsedPop.items) && parsedPop.items.length > 0 && nextMs > Date.now()) {
+                    window.lwPopularSelection = parsedPop;
+                    schedulePopularRefreshTimer(nextMs);
+                }
             }
         } catch (e) { }
 
@@ -408,14 +499,8 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         } catch (e) { }
 
-        // Fetch real Admin bestsellers from Orders DB
-        fetchWithTimeout(`${ADMIN_API_BASE_URL}/menu/bestsellers`, 15000).then(bsList => {
-            if (Array.isArray(bsList) && bsList.length > 0) {
-                window.lwBestsellersList = bsList;
-                try { localStorage.setItem('lw_cached_bestsellers_v1', JSON.stringify(bsList)); } catch (e) { }
-                if (isMenuDataLoaded) initMenuDisplay();
-            }
-        }).catch(() => { });
+        // Fetch 1-hour randomized Popular Dishes snapshot from server (Admin-controlled manual refresh only)
+        window.fetchPopularSelection(false).catch(() => { });
 
         // Parallel Independent Async Network Fetching (Direct from MongoDB API)
 
@@ -801,6 +886,20 @@ document.addEventListener('DOMContentLoaded', () => {
             } catch (e) { }
             if (typeof renderMenuFreeGiftBanner === 'function') renderMenuFreeGiftBanner();
             if (typeof updateCartUI === 'function') updateCartUI();
+        }
+
+        // Apply Temporary Featured Priority Override (New Arrivals + Popular spotlight pool with auto-expiry)
+        if (cloudSetting && cloudSetting.featuredOverride !== undefined) {
+            window.lwFeaturedOverrideConfig = cloudSetting.featuredOverride || null;
+            try {
+                if (cloudSetting.featuredOverride) {
+                    localStorage.setItem('lw_cached_featured_override_v1', JSON.stringify(cloudSetting.featuredOverride));
+                } else {
+                    localStorage.removeItem('lw_cached_featured_override_v1');
+                }
+            } catch (e) { }
+            scheduleFeaturedOverrideExpiryTimer();
+            if (isMenuDataLoaded) initMenuDisplay();
         }
 
         // Apply Hero, About, Dabba & SEO CMS from live settings
@@ -1215,51 +1314,118 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    function getRecommendedMenuGroups(poolGroups, maxCount = 6) {
+    const EXCLUDED_POPULAR_CATEGORIES = new Set([
+        'roti shoti', 'breads', 'bread', 'extras', 'add-ons', 'addons'
+    ]);
+    const EXCLUDED_POPULAR_DISH_NAMES = new Set([
+        'tawa roti', 'laccha paratha', 'lacha paratha', '1 makki di roti', 'makke di roti', 'makki di roti',
+        'butter naan', 'aloo paratha', 'gobi paratha', 'paneer paratha',
+        'garam gobi gully paratha', 'punjabi patiala aloo paratha', 'dil se paneer paratha',
+        'cheesy corn chulbuli paratha', 'littiwale loaded paratha',
+        'dahi', 'rice', 'plain rice', 'sabzi', 'buttermilk', 'raita', 'papad', 'chutney', 'green chutney', 'chakuli pitha'
+    ]);
+
+    function isGroupInStock(g) {
+        if (!g) return false;
+        const v = g.variants || {};
+        const cvs = Array.isArray(g.customVariants) ? g.customVariants : [];
+        if (cvs.length) return cvs.some(c => c.inStock !== false);
+        const list = [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean);
+        return list.length > 0 && list.some(x => x.inStock !== false);
+    }
+
+    function getGroupAllCandidateIds(g) {
+        if (!g) return [];
+        const v = g.variants || {};
+        const ids = [];
+        [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean).forEach(item => {
+            if (item._id) ids.push(String(item._id));
+            if (item.id) ids.push(String(item.id));
+        });
+        if (g.numericId) ids.push(String(g.numericId));
+        return ids;
+    }
+
+    function isGroupEligibleForPopularDishes(g) {
+        if (!g || !isGroupInStock(g)) return false;
+        const catLower = String(g.category || '').trim().toLowerCase();
+        if (catLower.includes('craziest deal') || catLower.includes('deal')) return false;
+        if (EXCLUDED_POPULAR_CATEGORIES.has(catLower)) return false;
+
+        const norm = (g.name || getNormalizedName(g.displayName || '')).replace(/\s+/g, ' ').trim().toLowerCase();
+        if (!norm || EXCLUDED_POPULAR_DISH_NAMES.has(norm)) return false;
+
+        const v = g.variants || {};
+        const list = [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean);
+        const anyCloud = list.some(it => {
+            const avail = String(it.availability || it.locationAvailability || 'both').toLowerCase();
+            return avail === 'both' || avail.includes('cloud');
+        });
+        return anyCloud;
+    }
+
+    function fisherYatesShuffleClient(arr) {
+        const copy = Array.isArray(arr) ? [...arr] : [];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
+    function getPopularRandomGroups(poolGroups, maxCount = 6) {
         const list = Array.isArray(poolGroups) ? poolGroups : [];
         if (list.length === 0) return [];
-        const bsList = Array.isArray(window.lwBestsellersList) ? window.lwBestsellersList : [];
+        const eligible = list.filter(isGroupEligibleForPopularDishes);
+        if (eligible.length === 0) return [];
+
+        const serverItems = Array.isArray(window.lwPopularSelection?.items) ? window.lwPopularSelection.items : [];
         const picked = [];
         const seenKeys = new Set();
 
-        const isMainDish = (g) => {
-            const cat = (g.category || '').toLowerCase();
-            return cat !== 'extras' && cat !== 'add-ons';
-        };
-
-        // 1. Prioritize top-selling items from Admin Orders DB (exact match first, then safe partial)
-        bsList.forEach(bs => {
+        // 1. Honor server's 1-hour randomized 2-spotlight + 4-old selection while validating local eligibility & stock
+        serverItems.forEach(entry => {
             if (picked.length >= maxCount) return;
-            const bsNorm = (bs.norm || getNormalizedName(bs.name || '')).trim();
-            if (!bsNorm) return;
-            let match = list.find(g => isMainDish(g) && (g.name || getNormalizedName(g.displayName || '')) === bsNorm);
-            if (!match && bsNorm.length >= 6) {
-                match = list.find(g => {
-                    if (!isMainDish(g)) return false;
-                    const gNorm = g.name || getNormalizedName(g.displayName || '');
-                    return gNorm.includes(bsNorm) || bsNorm.includes(gNorm);
-                });
-            }
+            const targetId = String(entry?._id || entry?.id || '');
+            const targetNorm = (entry?.norm || getNormalizedName(entry?.name || '')).replace(/\s+/g, ' ').trim();
+            const match = eligible.find(g => {
+                if (targetId && getGroupAllCandidateIds(g).includes(targetId)) return true;
+                const gNorm = (g.name || getNormalizedName(g.displayName || '')).replace(/\s+/g, ' ').trim();
+                return targetNorm && gNorm === targetNorm;
+            });
             if (match && !seenKeys.has(match.groupKey)) {
                 seenKeys.add(match.groupKey);
                 picked.push(match);
             }
         });
 
-        // 2. Fill remaining slots with available signature dishes (preferring inStock items)
-        const inStockList = list.filter(g => {
-            if (!isMainDish(g)) return false;
-            const v = g.variants || {};
-            const cvs = g.customVariants || [];
-            if (cvs.length) return cvs.some(c => c.inStock !== false);
-            return [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean).some(x => x.inStock !== false);
-        });
-        for (const g of inStockList) {
-            if (picked.length >= maxCount) break;
-            if (!seenKeys.has(g.groupKey)) {
-                seenKeys.add(g.groupKey);
-                picked.push(g);
+        // 2. If server response hasn't landed yet or fewer than maxCount matched cleanly, run safe disjoint 2+4 random fallback without duplicates
+        if (picked.length === 0) {
+            const overrideCfg = window.lwFeaturedOverrideConfig;
+            const overrideActive = isClientFeaturedOverrideActive(overrideCfg);
+            let spotlightPool = [];
+            if (overrideActive && overrideCfg.includeInPopularPool !== false) {
+                const priorityIdSet = new Set(overrideCfg.priorityProductIds.map(String));
+                spotlightPool = eligible.filter(g => getGroupAllCandidateIds(g).some(id => priorityIdSet.has(id)));
+            } else {
+                spotlightPool = [...eligible].sort((a, b) => {
+                    const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
+                    const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
+                    if (tb !== ta) return tb - ta;
+                    return (Number(b.numericId) || 0) - (Number(a.numericId) || 0);
+                }).slice(0, 6);
             }
+            const spotlightKeys = new Set(spotlightPool.map(g => g.groupKey));
+            const oldPool = eligible.filter(g => !spotlightKeys.has(g.groupKey));
+
+            const pickNew = fisherYatesShuffleClient(spotlightPool).slice(0, 2);
+            const pickOld = fisherYatesShuffleClient(oldPool).slice(0, 4);
+            [...pickNew, ...pickOld].forEach(g => {
+                if (picked.length < maxCount && g && !seenKeys.has(g.groupKey)) {
+                    seenKeys.add(g.groupKey);
+                    picked.push(g);
+                }
+            });
         }
         return picked;
     }
@@ -1267,13 +1433,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function getNewArrivalsGroups(poolGroups, maxCount = 6) {
         const list = Array.isArray(poolGroups) ? [...poolGroups] : [];
         const inStockList = list.filter(g => {
-            if (!g) return false;
-            const v = g.variants || {};
-            const cvs = Array.isArray(g.customVariants) ? g.customVariants : [];
-            if (cvs.length) return cvs.some(c => c.inStock !== false);
-            return [v.standard, v.half, v.full, v.opt1, v.opt2].filter(Boolean).some(x => x.inStock !== false);
+            if (!isGroupInStock(g)) return false;
+            const catLower = String(g.category || '').trim().toLowerCase();
+            return !catLower.includes('craziest deal');
         });
-        const sorted = inStockList.sort((a, b) => {
+        const sortedByDate = [...inStockList].sort((a, b) => {
             const ta = a && a.createdAt ? Date.parse(a.createdAt) : 0;
             const tb = b && b.createdAt ? Date.parse(b.createdAt) : 0;
             const validA = Number.isFinite(ta) ? ta : 0;
@@ -1283,9 +1447,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const nb = Number(b && (b.numericId || b.id || b._id)) || 0;
             return nb - na;
         });
+
         const picked = [];
         const seenKeys = new Set();
-        for (const g of sorted) {
+        const overrideCfg = window.lwFeaturedOverrideConfig;
+
+        if (isClientFeaturedOverrideActive(overrideCfg)) {
+            overrideCfg.priorityProductIds.forEach(pid => {
+                if (picked.length >= maxCount) return;
+                const cleanPid = String(pid || '').trim();
+                const match = inStockList.find(g => getGroupAllCandidateIds(g).includes(cleanPid));
+                if (match && !seenKeys.has(match.groupKey)) {
+                    seenKeys.add(match.groupKey);
+                    picked.push(match);
+                }
+            });
+        }
+
+        for (const g of sortedByDate) {
             if (picked.length >= maxCount) break;
             if (g.groupKey && !seenKeys.has(g.groupKey)) {
                 seenKeys.add(g.groupKey);
@@ -1305,7 +1484,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         const pills = [
             `<a href="/menu" class="home-quick-cat-pill">🍽️ All Menu</a>`,
-            `<a href="/menu#cat-recommended-for-you" class="home-quick-cat-pill">🔥 Best Sellers</a>`,
+            `<a href="/#best-seller" class="home-quick-cat-pill">🔥 Popular Dishes</a>`,
             `<a href="/menu#cat-new-arrivals" class="home-quick-cat-pill">✨ New Arrivals</a>`
         ];
 
@@ -1352,11 +1531,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     return isInStock && isCloudAvailable && !isDealOrPromo;
                 });
 
-                // Group all available items into complete variant groups and pick Admin-ranked bestsellers + New Arrivals
+                // Group all available items into complete variant groups and pick randomized Popular Dishes + New Arrivals
                 const allCloudGroups = Object.values(buildMenuGrouping(availableCloudItems));
                 renderHomeQuickCategories(allCloudGroups);
-                const bestSellerGroups = getRecommendedMenuGroups(allCloudGroups, 6);
-                renderBestSellers(bestSellerGroups);
+                const popularGroups = getPopularRandomGroups(allCloudGroups, 6);
+                renderBestSellers(popularGroups);
                 const newArrivalGroups = getNewArrivalsGroups(allCloudGroups, 6);
                 renderNewArrivals(newArrivalGroups);
             }
@@ -2332,41 +2511,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const orderedCategories = [...new Set([...CATEGORY_ORDER, ...Object.keys(groupedByCategory)])];
         const categoryPopupEntries = [];
 
-        // Top "Recommended for you" section (synced with Admin top-selling orders, shown when not actively searching)
+        // First section on Menu Page: "New Arrivals" (temporary priority override with auto-expiry, then latest by createdAt DESC, shown when not actively searching)
         const activeSearchText = document.getElementById('menu-search-input')?.value?.trim() || '';
-        const recommendedGroups = !activeSearchText ? getRecommendedMenuGroups(Object.values(baseGroups), 6) : [];
-        if (recommendedGroups.length > 0) {
-            const recSlug = 'cat-recommended-for-you';
-            categoryPopupEntries.push({ name: 'Recommended for you', slug: recSlug, count: recommendedGroups.length, isVirtualSection: true });
-
-            const recHeader = document.createElement('div');
-            recHeader.id = recSlug;
-            recHeader.className = 'category-header lw-cat-accordion lw-recommended-header';
-            recHeader.setAttribute('data-cat-name', 'Recommended for you');
-            recHeader.innerHTML = `
-                <h2>
-                    <span>Recommended for you</span>
-                    <span class="lw-recommended-badge">🔥 Best Sellers</span>
-                    <span class="lw-cat-count-pill">${recommendedGroups.length}</span>
-                </h2>
-                <i class="fas fa-chevron-up lw-cat-chevron" aria-hidden="true"></i>
-            `;
-            recHeader.addEventListener('click', () => {
-                const isCollapsed = recHeader.classList.toggle('collapsed');
-                menuGrid.querySelectorAll(`[data-cat-section="${recSlug}"]`).forEach(node => {
-                    node.classList.toggle('lw-cat-collapsed-item', isCollapsed);
-                });
-            });
-            menuGrid.appendChild(recHeader);
-
-            recommendedGroups.forEach(group => {
-                const card = createMenuCard(group);
-                card.setAttribute('data-cat-section', recSlug);
-                menuGrid.appendChild(card);
-            });
-        }
-
-        // Second virtual section: "New Arrivals" (latest 6 dishes added in Admin, shown when not actively searching)
         const newArrivalGroups = !activeSearchText ? getNewArrivalsGroups(Object.values(baseGroups), 6) : [];
         if (newArrivalGroups.length > 0) {
             const newArrSlug = 'cat-new-arrivals';

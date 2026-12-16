@@ -1,7 +1,7 @@
 [
     {
         "id": "mumbai-street-vada-pav",
-        "name": "Mumbai Street Vada Pav",
+        "name": "Mumbai Street Style Vada Pav",
         "category": "Star Special",
         "price": 50,
         "description": "Crispy spiced potato vada inside soft buttered pav with spicy garlic & green chutney (1 Pc)",
@@ -22,7 +22,7 @@
     },
     {
         "id": "desi-delight-chick-a-litti",
-        "name": "Desi Delight Chick-a-Litti",
+        "name": "Patna Style Chick-A-Litti Delight",
         "category": "Star Special",
         "price": 150,
         "description": "Crisp sattu stuffed littis paired with rich desi chicken curry (2 Pcs Litti + Chicken Curry (1-2 pc) \u2022 Serves 1)",
@@ -32,7 +32,7 @@
     },
     {
         "id": "a1-swag-combo---veg",
-        "name": "A1 Swag Combo - Veg",
+        "name": "Desi Veg Swag Meal",
         "category": "Star Special",
         "price": 200,
         "description": "Combo feast: 2 Pcs Litti Chokha + Grilled Veg Sandwich + 1 Vada Pav (Serves 1-2)",
@@ -46,10 +46,40 @@
     },
     {
         "id": "a1-swag-combo---non-veg",
-        "name": "A1 Swag Combo - Non Veg",
+        "name": "Videshi Non-Veg Swag Meal",
         "category": "Star Special",
         "price": 250,
         "description": "Non-veg combo: 2 Pcs Litti + Chicken Curry (1-2 pc) + Grilled Chicken Sandwich (Serves 1-2)",
+        "veg": "nonveg",
+        "inStock": true,
+        "availability": "cloud_only"
+    },
+    {
+        "id": "lucknowi-nawabi-chicken-seekh-roll",
+        "name": "Lucknowi Nawabi Chicken Seekh Roll",
+        "category": "Littiwale Ke Top Hits",
+        "price": 80,
+        "description": "Juicy chicken seekh kebab wrapped in a soft roll with delicious sauces and aromatic spices.",
+        "veg": "nonveg",
+        "inStock": true,
+        "availability": "cloud_only"
+    },
+    {
+        "id": "lucknowi-nawabi-galouti-kebab",
+        "name": "Lucknowi Nawabi Galouti Kebab",
+        "category": "Littiwale Ke Top Hits",
+        "price": 100,
+        "description": "Two soft, melt-in-the-mouth chicken galouti kebabs prepared with aromatic Awadhi spices.",
+        "veg": "nonveg",
+        "inStock": true,
+        "availability": "cloud_only"
+    },
+    {
+        "id": "dilli-6-chicken-seekh-kebab",
+        "name": "Dilli 6 Chicken Seekh Kebab",
+        "category": "Littiwale Ke Top Hits",
+        "price": 100,
+        "description": "Two juicy minced chicken seekh kebabs seasoned with aromatic spices and cooked to perfection.",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1118,7 +1148,7 @@
     },
     {
         "id": "masterchef-special-thecha-chowmein-half",
-        "name": "Masterchef Special Thecha Chowmein (Half)",
+        "name": "Masterchef Ka Thecha Tadka Chowmein (Half)",
         "category": "Star Special",
         "price": 80,
         "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Half \u2022 Serves 1)",
@@ -1128,7 +1158,7 @@
     },
     {
         "id": "masterchef-special-thecha-chowmein-full",
-        "name": "Masterchef Special Thecha Chowmein (Full)",
+        "name": "Masterchef Ka Thecha Tadka Chowmein (Full)",
         "category": "Star Special",
         "price": 150,
         "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Full \u2022 Serves 2)",
