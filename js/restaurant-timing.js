@@ -460,13 +460,22 @@ document.addEventListener('DOMContentLoaded', () => {
         window.isRestaurantCurrentlyOpen = status.isOpen;
         window.restaurantClosedReason    = status.reason;
 
-        // Sync Hero live status pill when present
+        const istNow = getISTTime();
+        const dayKey = getDayKey(istNow.getDay());
+        const storeDoc = (settings || []).find(s => s.storeId === loc) || settings[0] || null;
+        const todaySched = storeDoc?.schedule?.[dayKey];
+        const openParsed = parseTimeStr(todaySched?.openTime || (loc === 'outlet' ? '07:00' : '11:00'), loc === 'outlet' ? 7 : 11, 0);
+        const closeParsed = parseTimeStr(todaySched?.closeTime || '22:30', 22, 30);
+        const fmtTime = (p) => `${p.hour % 12 || 12}:${String(p.min).padStart(2, '0')} ${p.hour >= 12 ? 'PM' : 'AM'}`;
+        const dynamicHoursLabel = `${fmtTime(openParsed)} – ${fmtTime(closeParsed)}`;
+
+        // Sync Hero live status pill dynamically from live 7-day DB schedule
         const heroStatusEl = document.getElementById('hero-live-status');
         const heroStatusTxt = document.getElementById('hero-live-status-text');
         if (heroStatusEl && heroStatusTxt) {
             if (status.isOpen) {
                 heroStatusEl.classList.remove('closed');
-                heroStatusTxt.textContent = 'Open Now • 11:00 AM – 10:30 PM • Fast Barbil Delivery';
+                heroStatusTxt.textContent = `Open Now • ${dynamicHoursLabel} • Fast Barbil Delivery`;
             } else {
                 heroStatusEl.classList.add('closed');
                 heroStatusTxt.textContent = status.isManual

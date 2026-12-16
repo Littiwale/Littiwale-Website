@@ -4635,12 +4635,60 @@ body.has-sticky-cart #cart-toast {
     color: #0b0b0e;
 }
 
+.home-quick-cats-rail {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.home-quick-cats-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 4;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(244, 180, 0, 0.55);
+    background: rgba(15, 15, 20, 0.92);
+    color: #fbbf24;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.65);
+    backdrop-filter: blur(6px);
+    transition: opacity 0.18s ease, transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+
+.home-quick-cats-arrow.prev {
+    left: -6px;
+}
+
+.home-quick-cats-arrow.next {
+    right: -6px;
+}
+
+.home-quick-cats-arrow:hover:not(:disabled) {
+    background: var(--primary-color);
+    color: #0b0b0e;
+    transform: translateY(-50%) scale(1.06);
+}
+
+.home-quick-cats-arrow.is-disabled,
+.home-quick-cats-arrow:disabled {
+    opacity: 0;
+    pointer-events: none;
+}
+
 .home-quick-cats-strip {
     display: flex;
     align-items: flex-start;
     gap: 12px;
+    width: 100%;
     overflow-x: auto;
-    padding: 4px 2px 6px;
+    scroll-behavior: smooth;
+    padding: 4px 28px 6px;
     scrollbar-width: none;
     -ms-overflow-style: none;
     scroll-snap-type: x proximity;

@@ -227,7 +227,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link rel="stylesheet" href="css/style.css?v=20261216-menu-v3">
+    <link rel="stylesheet" href="css/style.css?v=20261216-menu-v4">
     <link rel="stylesheet" href="css/animations.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
@@ -309,23 +309,31 @@
                 </div>
                 <a href="/menu" class="home-section-see-all">Explore Full Menu <i class="fas fa-arrow-right"></i></a>
             </div>
-            <div id="home-quick-cats-strip" class="home-quick-cats-strip">
-                <a href="/menu" class="home-quick-cat-card">
-                    <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="All Menu" loading="lazy"></div>
-                    <span class="home-quick-cat-label">All Menu</span>
-                </a>
-                <a href="/menu#cat-new-arrivals" class="home-quick-cat-card">
-                    <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Star Special/Litti.webp" alt="New Arrivals" loading="lazy"></div>
-                    <span class="home-quick-cat-label">✨ New Arrivals</span>
-                </a>
-                <a href="/#best-seller" class="home-quick-cat-card">
-                    <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Thali/Chicken.webp" alt="Popular Dishes" loading="lazy"></div>
-                    <span class="home-quick-cat-label">🔥 Popular Dishes</span>
-                </a>
-                <a href="/menu#cat-kuch-meetha-ho-jaye-" class="home-quick-cat-card">
-                    <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="Desserts" loading="lazy"></div>
-                    <span class="home-quick-cat-label">🍨 Desserts</span>
-                </a>
+            <div class="home-quick-cats-rail">
+                <button type="button" id="quick-cats-prev" class="home-quick-cats-arrow prev" aria-label="Scroll categories left">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <div id="home-quick-cats-strip" class="home-quick-cats-strip">
+                    <a href="/menu" class="home-quick-cat-card">
+                        <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="All Menu" loading="lazy"></div>
+                        <span class="home-quick-cat-label">All Menu</span>
+                    </a>
+                    <a href="/menu#cat-new-arrivals" class="home-quick-cat-card">
+                        <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Star Special/Litti.webp" alt="New Arrivals" loading="lazy"></div>
+                        <span class="home-quick-cat-label">✨ New Arrivals</span>
+                    </a>
+                    <a href="/#best-seller" class="home-quick-cat-card">
+                        <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Thali/Chicken.webp" alt="Popular Dishes" loading="lazy"></div>
+                        <span class="home-quick-cat-label">🔥 Popular Dishes</span>
+                    </a>
+                    <a href="/menu#cat-kuch-meetha-ho-jaye-" class="home-quick-cat-card">
+                        <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="Desserts" loading="lazy"></div>
+                        <span class="home-quick-cat-label">🍨 Desserts</span>
+                    </a>
+                </div>
+                <button type="button" id="quick-cats-next" class="home-quick-cats-arrow next" aria-label="Scroll categories right">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
             </div>
         </div>
     </section>
@@ -1890,8 +1898,8 @@
         }
     </script>
 
-    <script src="js/main.js?v=20261216-menu-v3"></script>
-    <script src="js/restaurant-timing.js?v=20261213-ux-v2"></script>
+    <script src="js/main.js?v=20261216-menu-v4"></script>
+    <script src="js/restaurant-timing.js?v=20261216-menu-v4"></script>
 
     <div id="cart-toast"></div>
 </body>

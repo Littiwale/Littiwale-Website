@@ -35,13 +35,35 @@
         "name": "Desi Veg Swag Meal",
         "category": "Star Special",
         "price": 200,
-        "description": "Combo feast: 2 Pcs Litti Chokha + Grilled Veg Sandwich + 1 Vada Pav (Serves 1-2)",
+        "description": "Signature veg platter: 2 Pcs Charcoal-Baked Sattu Litti + 1 Vada Pav + Choice of 1 Grilled Veg Sandwich or 1 Veg Burger (Serves 1-2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
         "options": [
-            "sandwich",
-            "burger"
+            {
+                "label": "Grilled Veg Sandwich",
+                "desc": "Includes 2 Pcs Litti Chokha + 1 Vada Pav + 1 Grilled Veg Sandwich"
+            },
+            {
+                "label": "Veg Burger",
+                "desc": "Includes 2 Pcs Litti Chokha + 1 Vada Pav + 1 Crispy Veg Burger"
+            }
+        ],
+        "variants": [
+            {
+                "image": "",
+                "label": "Grilled Veg Sandwich",
+                "price": 200,
+                "description": "Includes 2 Pcs Litti Chokha + 1 Vada Pav + 1 Grilled Veg Sandwich",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Veg Burger",
+                "price": 200,
+                "description": "Includes 2 Pcs Litti Chokha + 1 Vada Pav + 1 Crispy Veg Burger",
+                "isAvailable": true
+            }
         ]
     },
     {

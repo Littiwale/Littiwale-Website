@@ -1613,6 +1613,46 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     let lastQuickCatsSig = '';
+    let quickCatsScrollerWired = false;
+
+    function updateQuickCatsScrollArrows() {
+        const strip = document.getElementById('home-quick-cats-strip');
+        const prevBtn = document.getElementById('quick-cats-prev');
+        const nextBtn = document.getElementById('quick-cats-next');
+        if (!strip || !prevBtn || !nextBtn) return;
+
+        const maxScroll = Math.max(0, strip.scrollWidth - strip.clientWidth);
+        const atStart = strip.scrollLeft <= 6;
+        const atEnd = maxScroll <= 6 || strip.scrollLeft >= maxScroll - 6;
+
+        prevBtn.disabled = atStart;
+        prevBtn.classList.toggle('is-disabled', atStart);
+        nextBtn.disabled = atEnd;
+        nextBtn.classList.toggle('is-disabled', atEnd);
+    }
+
+    function wireQuickCatsScroller() {
+        const strip = document.getElementById('home-quick-cats-strip');
+        const prevBtn = document.getElementById('quick-cats-prev');
+        const nextBtn = document.getElementById('quick-cats-next');
+        if (!strip || !prevBtn || !nextBtn) return;
+
+        if (!quickCatsScrollerWired) {
+            quickCatsScrollerWired = true;
+            prevBtn.addEventListener('click', () => {
+                const step = Math.max(220, Math.round(strip.clientWidth * 0.65));
+                strip.scrollBy({ left: -step, behavior: 'smooth' });
+            });
+            nextBtn.addEventListener('click', () => {
+                const step = Math.max(220, Math.round(strip.clientWidth * 0.65));
+                strip.scrollBy({ left: step, behavior: 'smooth' });
+            });
+            strip.addEventListener('scroll', updateQuickCatsScrollArrows, { passive: true });
+            window.addEventListener('resize', updateQuickCatsScrollArrows);
+        }
+        requestAnimationFrame(updateQuickCatsScrollArrows);
+    }
+
     function renderHomeQuickCategories(groups) {
         const strip = document.getElementById('home-quick-cats-strip');
         if (!strip) return;
@@ -1621,21 +1661,75 @@ document.addEventListener('DOMContentLoaded', () => {
         const catsPresent = new Set(list.map(g => g.category).filter(Boolean));
         const orderedCats = [...new Set([...CATEGORY_ORDER, ...catsPresent])].filter(c => catsPresent.has(c));
 
-        const pickCatThumb = (catName) => {
-            const match = list.find(g => g.category === catName && g.image && !String(g.image).includes('logo.png'))
-                || list.find(g => g.category === catName && g.image);
-            return match ? resolveAssetUrl(match.image, match.displayName) : 'images/logo.png';
+        const SIGNATURE_CATEGORY_DISH = {
+            'littiwale ke top hits': ['authentic bihari litti chokha', 'kashmiri style gully chicken laham', 'patna style chick-a-litti delight'],
+            'thali mein khushiyaan': ['chicken thali', 'paneer thali', 'veg thali'],
+            'combo wombo': ['littiwale mega feast', 'meals for one - chicken fried rice', 'bhook lagi hai boss'],
+            'chawal pe charcha': ['rajma chawal', 'chole chawal', 'kadhi chawal'],
+            'abhi toh party shuru hui hai': ['chilly chicken', 'chilly paneer', 'veg manchurian'],
+            'asli desi daawat': ['chicken champaran', 'paneer butter masala', 'dal makhani'],
+            'roti shoti': ['laccha paratha', 'littiwale loaded paratha', 'dil se paneer paratha'],
+            'fried rice aur noodles ka nasha': ['chicken fried rice', 'mix non veg noodles', 'veg noodles'],
+            'cheesy affairs': ['chicken pizza', 'veg pizza', 'white sauce pasta'],
+            'momos': ['kurkure veg momo', 'steam paneer momo', 'steam veg momo'],
+            'sandwich ka scene': ['chicken clubbed sandwich', 'corn cheese sandwich', 'cheese veg grilled sandwich'],
+            'sip karo, sukoon pao': ['veg manchow soup', 'chicken hot n sour soup'],
+            'aaj kuch thanda ho jaye': ['cold coffee', 'mango shake', 'oreo shake'],
+            'kuch meetha ho jaye!': ['special thandi shahi kheer', 'gajar ka halwa'],
+            'bas 2 minute wali maggi': ['cheese maggie', 'veg maggie'],
+            'tiffin specials': ['chole bhature', 'dahi bara aloo dum', 'idli'],
+            'parathas': ['paneer paratha', 'aloo paratha']
         };
 
-        const newArrivalsList = getNewArrivalsGroups(list, 1);
-        const newArrivalThumb = newArrivalsList.length && newArrivalsList[0].image
-            ? resolveAssetUrl(newArrivalsList[0].image, newArrivalsList[0].displayName)
-            : 'images/menu/Full Menu/Star Special/Litti.webp';
-        const popThumb = pickCatThumb(orderedCats[0] || 'Littiwale Ke Top Hits');
-        const allThumb = 'images/logo.png';
+        const usedImages = new Set();
+        const tryClaimImage = (imgUrl) => {
+            const url = String(imgUrl || '').trim();
+            if (!url || url.includes('logo.png')) return '';
+            const normKey = url.split('?')[0].toLowerCase();
+            if (usedImages.has(normKey)) return '';
+            usedImages.add(normKey);
+            return url;
+        };
+
+        const pickDistinctFromPool = (candidates) => {
+            for (const cand of candidates) {
+                const resolved = resolveAssetUrl(cand.image, cand.displayName);
+                const claimed = tryClaimImage(resolved);
+                if (claimed) return claimed;
+            }
+            for (const cand of candidates) {
+                const resolved = resolveAssetUrl(cand.image, cand.displayName);
+                if (resolved && !resolved.includes('logo.png')) return resolved;
+            }
+            return 'images/logo.png';
+        };
+
+        const pickCatThumb = (catName) => {
+            const catItems = list.filter(g => g.category === catName && g.image);
+            const sigPrefs = SIGNATURE_CATEGORY_DISH[String(catName || '').toLowerCase()] || [];
+            const prioritized = [];
+            sigPrefs.forEach(pref => {
+                const found = catItems.find(g => String(g.displayName || g.name || '').toLowerCase().includes(pref));
+                if (found && !prioritized.includes(found)) prioritized.push(found);
+            });
+            catItems.forEach(g => { if (!prioritized.includes(g)) prioritized.push(g); });
+            return pickDistinctFromPool(prioritized);
+        };
+
+        // Claim category signature thumbnails first so Popular/New Arrivals never steal Top Hits' Litti or Desserts' Halwa
+        const catThumbMap = {};
+        orderedCats.forEach(cat => {
+            catThumbMap[cat] = pickCatThumb(cat);
+        });
+
+        const newArrivalsList = getNewArrivalsGroups(list, 6);
+        const newArrivalThumb = pickDistinctFromPool(newArrivalsList.length ? newArrivalsList : list);
+
+        const popularGroupsList = getPopularRandomGroups(list, 6);
+        const popThumb = pickDistinctFromPool(popularGroupsList.length ? popularGroupsList : list);
 
         const cards = [
-            { href: '/menu', img: allThumb, label: 'All Menu' },
+            { href: '/menu', img: 'images/logo.png', label: 'All Menu' },
             { href: '/menu#cat-new-arrivals', img: newArrivalThumb, label: '✨ New Arrivals' },
             { href: '/#best-seller', img: popThumb, label: '🔥 Popular' }
         ];
@@ -1644,13 +1738,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const slug = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
             cards.push({
                 href: `/menu#${slug}`,
-                img: pickCatThumb(cat),
+                img: catThumbMap[cat] || 'images/logo.png',
                 label: cat
             });
         });
 
         const sig = cards.map(c => `${c.href}:${c.label}:${c.img}`).join('|');
-        if (sig === lastQuickCatsSig) return;
+        if (sig === lastQuickCatsSig) {
+            wireQuickCatsScroller();
+            return;
+        }
         lastQuickCatsSig = sig;
 
         strip.innerHTML = cards.map(c => {
@@ -1665,6 +1762,8 @@ document.addEventListener('DOMContentLoaded', () => {
                 </a>
             `;
         }).join('');
+
+        wireQuickCatsScroller();
     }
 
     let lastMenuRenderSignature = '';
