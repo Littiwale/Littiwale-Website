@@ -14,7 +14,7 @@
         "name": "Authentic Bihari Litti Chokha",
         "category": "Star Special",
         "price": 70,
-        "description": "Traditional charcoal-baked sattu littis served with spicy aloo-baingan chokha & green chutney (2 Pcs \u2022 Serves 1)",
+        "description": "Traditional charcoal-baked sattu littis served with spicy aloo-baingan chokha & green chutney (2 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both",
@@ -25,7 +25,7 @@
         "name": "Patna Style Chick-A-Litti Delight",
         "category": "Star Special",
         "price": 150,
-        "description": "Crisp sattu stuffed littis paired with rich desi chicken curry (2 Pcs Litti + Chicken Curry (1-2 pc) \u2022 Serves 1)",
+        "description": "2 Pcs Charcoal-Baked Sattu Littis paired with rich Desi Chicken Curry (1 Pc Leg/Wing or 2 Small Pcs, subject to availability) (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -49,7 +49,7 @@
         "name": "Videshi Non-Veg Swag Meal",
         "category": "Star Special",
         "price": 250,
-        "description": "Non-veg combo: 2 Pcs Litti + Chicken Curry (1-2 pc) + Grilled Chicken Sandwich (Serves 1-2)",
+        "description": "Signature non-veg platter: 2 Pcs Baked Sattu Litti + Desi Chicken Curry (1 Pc Leg/Wing or 2 Small Pcs, subject to availability) + 1 Grilled Chicken Sandwich (2 Slices • Serves 1-2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -150,7 +150,7 @@
         "name": "Littiwale Mega Feast - Chilly Chicken Egg Fried Rice Lacha Paratha",
         "category": "Littiwale Mega Feast",
         "price": 230,
-        "description": "Chilly Chicken (5 pcs) + Egg Fried Rice + 2 Lacha Paratha",
+        "description": "Chilly Chicken (5 Pcs) + Fragrant Egg Fried Rice + 2 Crispy Laccha Parathas (Serves 1-2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -161,7 +161,7 @@
         "name": "Littiwale Mega Feast - Chilly Chicken Chicken Fried Rice Lacha Paratha",
         "category": "Littiwale Mega Feast",
         "price": 240,
-        "description": "Chilly Chicken (5 pcs) + Chicken Fried Rice + 2 Lacha Paratha",
+        "description": "Chilly Chicken (5 Pcs) + Chicken Fried Rice + 2 Crispy Laccha Parathas (Serves 1-2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -172,7 +172,7 @@
         "name": "Meals for one - Lacha Paratha Paneer Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Paneer (4 pcs) + Lacha Paratha",
+        "description": "2 Flaky crispy Laccha Parathas paired with spiced wok-tossed Chilly Paneer (4 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -182,7 +182,7 @@
         "name": "Meals for one - Veg Noodles Paneer Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Paneer (4 pcs) + Veg Noodles",
+        "description": "Classic street-style Veg Hakka Noodles paired with spiced Chilly Paneer (4 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -193,7 +193,7 @@
         "name": "Meals for one - Veg Fried Rice Paneer Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Paneer (4 pcs) + Veg Fried Rice",
+        "description": "Aromatic Veg Fried Rice paired with crispy wok-tossed Chilly Paneer (4 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -203,7 +203,7 @@
         "name": "Meals for one - Veg Fried Rice Chicken Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Chicken (4 pcs) + Veg Fried Rice",
+        "description": "Aromatic Veg Fried Rice paired with tender spicy Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -213,7 +213,7 @@
         "name": "Meals for one - Lacha Paratha Chicken Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Chicken (4 pcs) + Lacha Paratha",
+        "description": "2 Flaky crispy Laccha Parathas paired with fiery wok-tossed Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -223,7 +223,7 @@
         "name": "Meals for one - Veg Noodles Chicken Chilly",
         "category": "Littiwale Meal for One",
         "price": 160,
-        "description": "Chilly Chicken (4 pcs) + Veg Noodles",
+        "description": "Classic street-style Veg Hakka Noodles paired with spicy Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -234,7 +234,7 @@
         "name": "Meals for one - Egg Fried Rice Chilly Chicken",
         "category": "Littiwale Meal for One",
         "price": 170,
-        "description": "Egg Fried Rice paired with tender Chilly Chicken bites (4 Pcs \u2022 Serves 1)",
+        "description": "Egg Fried Rice paired with tender Chilly Chicken bites (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -245,7 +245,7 @@
         "name": "Meals for one - Egg Noodles Chilly Chicken",
         "category": "Littiwale Meal for One",
         "price": 170,
-        "description": "Egg Hakka Noodles served with hot Chilly Chicken (4 Pcs \u2022 Serves 1)",
+        "description": "Egg Hakka Noodles served with hot Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -256,7 +256,7 @@
         "name": "Meals for one - Chicken Noodles Chilly Chicken",
         "category": "Littiwale Meal for One",
         "price": 180,
-        "description": "Chicken Hakka Noodles paired with spicy Chilly Chicken (4 Pcs \u2022 Serves 1)",
+        "description": "Chicken Hakka Noodles paired with spicy Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -267,7 +267,7 @@
         "name": "Meals for one - Chicken Fried Rice Chilly Chicken",
         "category": "Littiwale Meal for One",
         "price": 180,
-        "description": "Chicken Fried Rice paired with spicy Chilly Chicken (4 Pcs \u2022 Serves 1)",
+        "description": "Chicken Fried Rice paired with spicy Chilly Chicken (4 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -278,7 +278,7 @@
         "name": "Veg Sandwich",
         "category": "Sandwiches",
         "price": 50,
-        "description": "Fresh vegetable sandwich with cucumbers, tomatoes & house green chutney (2 Slices \u2022 Serves 1)",
+        "description": "Fresh vegetable sandwich with cucumbers, tomatoes & house green chutney (2 Slices • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -288,7 +288,7 @@
         "name": "Cheese Veg Grilled Sandwich",
         "category": "Sandwiches",
         "price": 60,
-        "description": "Golden grilled sandwich packed with fresh veggies and gooey melted cheese (2 Slices \u2022 Serves 1)",
+        "description": "Golden grilled sandwich packed with fresh veggies and gooey melted cheese (2 Slices • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -298,7 +298,7 @@
         "name": "Veg Sandwich Clubbed (3 layered)",
         "category": "Sandwiches",
         "price": 80,
-        "description": "Triple-decker toasted club sandwich layered with seasoned veggies & cheese (3 Layers \u2022 Serves 1-2)",
+        "description": "Triple-decker toasted club sandwich layered with seasoned veggies & cheese (3 Layers • Serves 1-2)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -308,7 +308,7 @@
         "name": "Corn Cheese Sandwich Grilled",
         "category": "Sandwiches",
         "price": 80,
-        "description": "Sweet corn kernels and melted mozzarella cheese grilled to golden perfection (2 Slices \u2022 Serves 1)",
+        "description": "Sweet corn kernels and melted mozzarella cheese grilled to golden perfection (2 Slices • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -318,7 +318,7 @@
         "name": "Cheese Chicken Sandwich",
         "category": "Sandwiches",
         "price": 90,
-        "description": "Juicy seasoned chicken shreds and melted cheese grilled in golden crust bread (2 Slices \u2022 Serves 1)",
+        "description": "Juicy seasoned chicken shreds and melted cheese grilled in golden crust bread (2 Slices • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -328,7 +328,7 @@
         "name": "Corn Sandwich Clubbed (3 layered)",
         "category": "Sandwiches",
         "price": 100,
-        "description": "Triple-layered toasted club sandwich loaded with golden corn, cheese & herbs (3 Layers \u2022 Serves 1-2)",
+        "description": "Triple-layered toasted club sandwich loaded with golden corn, cheese & herbs (3 Layers • Serves 1-2)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -338,7 +338,7 @@
         "name": "Paneer Sandwich Clubbed (3 layered)",
         "category": "Sandwiches",
         "price": 100,
-        "description": "Triple-layered toasted club sandwich packed with spiced paneer cubes & cheese (3 Layers \u2022 Serves 1-2)",
+        "description": "Triple-layered toasted club sandwich packed with spiced paneer cubes & cheese (3 Layers • Serves 1-2)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -348,7 +348,7 @@
         "name": "Chicken Clubbed Sandwich (3 layered)",
         "category": "Sandwiches",
         "price": 100,
-        "description": "Hearty triple-decker club sandwich stuffed with spiced chicken, cheese & veggies (3 Layers \u2022 Serves 1-2)",
+        "description": "Hearty triple-decker club sandwich stuffed with spiced chicken, cheese & veggies (3 Layers • Serves 1-2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -358,7 +358,7 @@
         "name": "Mix Veg Sandwich Clubbed (3 layered)",
         "category": "Sandwiches",
         "price": 120,
-        "description": "3-Layered jumbo club sandwich loaded with assorted crunchy garden veggies & sauces (3 Layers \u2022 Serves 1-2)",
+        "description": "3-Layered jumbo club sandwich loaded with assorted crunchy garden veggies & sauces (3 Layers • Serves 1-2)",
         "veg": "veg",
         "inStock": true,
         "availability": "both"
@@ -368,7 +368,7 @@
         "name": "Veg Noodles (Half)",
         "category": "Noodles/Rice",
         "price": 70,
-        "description": "Classic street-style Hakka noodles tossed with crunchy vegetables (Half \u2022 Serves 1)",
+        "description": "Classic street-style Hakka noodles tossed with crunchy vegetables (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -379,7 +379,7 @@
         "name": "Veg Noodles (Full)",
         "category": "Noodles/Rice",
         "price": 120,
-        "description": "Classic street-style Hakka noodles tossed with crunchy vegetables (Full \u2022 Serves 2)",
+        "description": "Classic street-style Hakka noodles tossed with crunchy vegetables (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -390,7 +390,7 @@
         "name": "Egg Noodles (Half)",
         "category": "Noodles/Rice",
         "price": 90,
-        "description": "Stir-fried noodles with scrambled eggs and fresh veggies (Half \u2022 Serves 1)",
+        "description": "Stir-fried noodles with scrambled eggs and fresh veggies (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -400,7 +400,7 @@
         "name": "Egg Noodles (Full)",
         "category": "Noodles/Rice",
         "price": 160,
-        "description": "Stir-fried noodles with scrambled eggs and fresh veggies (Full \u2022 Serves 2)",
+        "description": "Stir-fried noodles with scrambled eggs and fresh veggies (Full • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -410,7 +410,7 @@
         "name": "Chicken Noodles (Half)",
         "category": "Noodles/Rice",
         "price": 110,
-        "description": "Stir-fried noodles loaded with succulent chicken shreds & veggies (Half \u2022 Serves 1)",
+        "description": "Stir-fried noodles loaded with succulent chicken shreds & veggies (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -420,7 +420,7 @@
         "name": "Chicken Noodles (Full)",
         "category": "Noodles/Rice",
         "price": 200,
-        "description": "Stir-fried noodles loaded with succulent chicken shreds & veggies (Full \u2022 Serves 2)",
+        "description": "Stir-fried noodles loaded with succulent chicken shreds & veggies (Full • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -430,7 +430,7 @@
         "name": "Mix Veg Noodles (Half)",
         "category": "Noodles/Rice",
         "price": 120,
-        "description": "Hakka noodles tossed with chef special mixed vegetables & paneer (Half \u2022 Serves 1)",
+        "description": "Hakka noodles tossed with chef special mixed vegetables & paneer (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -441,7 +441,7 @@
         "name": "Mix Veg Noodles (Full)",
         "category": "Noodles/Rice",
         "price": 220,
-        "description": "Hakka noodles tossed with chef special mixed vegetables & paneer (Full \u2022 Serves 2)",
+        "description": "Hakka noodles tossed with chef special mixed vegetables & paneer (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -452,7 +452,7 @@
         "name": "Mix Non Veg Noodles (Half)",
         "category": "Noodles/Rice",
         "price": 150,
-        "description": "Ultimate street noodles packed with chicken, egg & mixed seasonings (Half \u2022 Serves 1)",
+        "description": "Ultimate street noodles packed with chicken, egg & mixed seasonings (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -463,7 +463,7 @@
         "name": "Mix Non Veg Noodles (Full)",
         "category": "Noodles/Rice",
         "price": 280,
-        "description": "Ultimate street noodles packed with chicken, egg & mixed seasonings (Full \u2022 Serves 2)",
+        "description": "Ultimate street noodles packed with chicken, egg & mixed seasonings (Full • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -474,7 +474,7 @@
         "name": "Veg Fried Rice (Half)",
         "category": "Noodles/Rice",
         "price": 90,
-        "description": "Aromatic basmati rice stir-fried with diced garden veggies (Half \u2022 Serves 1)",
+        "description": "Aromatic basmati rice stir-fried with diced garden veggies (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -484,7 +484,7 @@
         "name": "Veg Fried Rice (Full)",
         "category": "Noodles/Rice",
         "price": 160,
-        "description": "Aromatic basmati rice stir-fried with diced garden veggies (Full \u2022 Serves 2)",
+        "description": "Aromatic basmati rice stir-fried with diced garden veggies (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -494,7 +494,7 @@
         "name": "Egg Fried Rice (Half)",
         "category": "Noodles/Rice",
         "price": 120,
-        "description": "Fragrant fried rice tossed with scrambled eggs, scallions & spices (Half \u2022 Serves 1)",
+        "description": "Fragrant fried rice tossed with scrambled eggs, scallions & spices (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -504,17 +504,17 @@
         "name": "Egg Fried Rice (Full)",
         "category": "Noodles/Rice",
         "price": 230,
-        "description": "Fragrant fried rice tossed with scrambled eggs, scallions & spices (Full \u2022 Serves 2)",
+        "description": "Fragrant fried rice tossed with scrambled eggs, scallions & spices (Full • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
     },
     {
         "id": "chicken-fried-rice-half",
-        "name": "Chicken Fried RIce (Half)",
+        "name": "Chicken Fried Rice (Half)",
         "category": "Noodles/Rice",
         "price": 130,
-        "description": "Classic Chinese fried rice loaded with juicy chicken chunks & egg (Half \u2022 Serves 1)",
+        "description": "Classic Chinese fried rice loaded with juicy chicken chunks & egg (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -522,10 +522,10 @@
     },
     {
         "id": "chicken-fried-rice-full",
-        "name": "Chicken Fried RIce (Full)",
+        "name": "Chicken Fried Rice (Full)",
         "category": "Noodles/Rice",
         "price": 240,
-        "description": "Classic Chinese fried rice loaded with juicy chicken chunks & egg (Full \u2022 Serves 2)",
+        "description": "Classic Chinese fried rice loaded with juicy chicken chunks & egg (Full • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -536,7 +536,7 @@
         "name": "Chilly Gobi (Half)",
         "category": "Starters",
         "price": 80,
-        "description": "Crispy cauliflower florets tossed in spicy garlic soy sauce (5 Pcs \u2022 Serves 1)",
+        "description": "Crispy cauliflower florets tossed in spicy garlic soy sauce (5 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -546,7 +546,7 @@
         "name": "Chilly Gobi (Full)",
         "category": "Starters",
         "price": 150,
-        "description": "Crispy cauliflower florets tossed in spicy garlic soy sauce (10 Pcs \u2022 Serves 2-3)",
+        "description": "Crispy cauliflower florets tossed in spicy garlic soy sauce (10 Pcs • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -556,7 +556,7 @@
         "name": "Veg Manchurian (Half)",
         "category": "Starters",
         "price": 80,
-        "description": "Golden fried vegetable balls tossed in rich ginger-garlic Manchurian sauce (5 Pcs \u2022 Serves 1)",
+        "description": "Golden fried vegetable balls tossed in rich ginger-garlic Manchurian sauce (5 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -566,7 +566,7 @@
         "name": "Veg Manchurian (Full)",
         "category": "Starters",
         "price": 150,
-        "description": "Golden fried vegetable balls tossed in rich ginger-garlic Manchurian sauce (10 Pcs \u2022 Serves 2-3)",
+        "description": "Golden fried vegetable balls tossed in rich ginger-garlic Manchurian sauce (10 Pcs • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -576,7 +576,7 @@
         "name": "Mushroom Chilly (Half)",
         "category": "Starters",
         "price": 100,
-        "description": "Batter-fried fresh button mushrooms tossed with onions & bell peppers (5 Pcs \u2022 Serves 1)",
+        "description": "Batter-fried fresh button mushrooms tossed with onions & bell peppers (5 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -586,7 +586,7 @@
         "name": "Mushroom Chilly (Full)",
         "category": "Starters",
         "price": 180,
-        "description": "Batter-fried fresh button mushrooms tossed with onions & bell peppers (10 Pcs \u2022 Serves 2-3)",
+        "description": "Batter-fried fresh button mushrooms tossed with onions & bell peppers (10 Pcs • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -596,7 +596,7 @@
         "name": "Chilly Paneer (Half)",
         "category": "Starters",
         "price": 100,
-        "description": "Soft paneer cubes wok-tossed with green chillies, capsicum & dark soy (5 Pcs \u2022 Serves 1)",
+        "description": "Soft paneer cubes wok-tossed with green chillies, capsicum & dark soy (5 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -606,7 +606,7 @@
         "name": "Chilly Paneer (Full)",
         "category": "Starters",
         "price": 180,
-        "description": "Soft paneer cubes wok-tossed with green chillies, capsicum & dark soy (10 Pcs \u2022 Serves 2-3)",
+        "description": "Soft paneer cubes wok-tossed with green chillies, capsicum & dark soy (10 Pcs • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -616,7 +616,7 @@
         "name": "Chilly Chicken (Half)",
         "category": "Starters",
         "price": 120,
-        "description": "Tender boneless chicken bites tossed with chillies, garlic & Chinese sauces (6 Pcs \u2022 Serves 1)",
+        "description": "Tender boneless chicken bites tossed with chillies, garlic & Chinese sauces (6 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -627,7 +627,7 @@
         "name": "Chilly Chicken (Full)",
         "category": "Starters",
         "price": 220,
-        "description": "Tender boneless chicken bites tossed with chillies, garlic & Chinese sauces (12 Pcs \u2022 Serves 2-3)",
+        "description": "Tender boneless chicken bites tossed with chillies, garlic & Chinese sauces (12 Pcs • Serves 2-3)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -661,7 +661,7 @@
         "name": "Garam Gobi Gully Paratha",
         "category": "Breads",
         "price": 90,
-        "description": "Grated cauliflower spiced with carom seeds & roasted on tawa (2 Pcs \u2022 Served with dahi & achaar)",
+        "description": "Grated cauliflower spiced with carom seeds & roasted on tawa (2 Pcs • Served with dahi & achaar)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -672,7 +672,7 @@
         "name": "Punjabi Patiala Aloo Paratha",
         "category": "Breads",
         "price": 90,
-        "description": "Classic spiced mashed potato stuffed whole wheat parathas (2 Pcs \u2022 Served with dahi & achaar)",
+        "description": "Classic spiced mashed potato stuffed whole wheat parathas (2 Pcs • Served with dahi & achaar)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -683,7 +683,7 @@
         "name": "Dil Se Paneer Paratha",
         "category": "Breads",
         "price": 100,
-        "description": "Grated fresh paneer & herb stuffed flaky parathas (2 Pcs \u2022 Served with dahi & achaar)",
+        "description": "Grated fresh paneer & herb stuffed flaky parathas (2 Pcs • Served with dahi & achaar)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -694,7 +694,7 @@
         "name": "Cheesy Corn Chulbuli Paratha",
         "category": "Breads",
         "price": 110,
-        "description": "Gooey cheese and sweet corn stuffed hot parathas (2 Pcs \u2022 Served with dahi & achaar)",
+        "description": "Gooey cheese and sweet corn stuffed hot parathas (2 Pcs • Served with dahi & achaar)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -705,7 +705,7 @@
         "name": "Littiwale Loaded Paratha",
         "category": "Breads",
         "price": 130,
-        "description": "Signature chef special loaded mixed vegetable & paneer paratha (2 Pcs \u2022 Served with dahi & achaar)",
+        "description": "Signature chef special loaded mixed vegetable & paneer paratha (2 Pcs • Served with dahi & achaar)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -757,7 +757,7 @@
         "name": "Red Sauce Pasta (Half)",
         "category": "Pasta",
         "price": 100,
-        "description": "Penne pasta tossed in tangy Italian tomato & basil marinara sauce (Half \u2022 Serves 1)",
+        "description": "Penne pasta tossed in tangy Italian tomato & basil marinara sauce (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -767,7 +767,7 @@
         "name": "Red Sauce Pasta (Full)",
         "category": "Pasta",
         "price": 180,
-        "description": "Penne pasta tossed in tangy Italian tomato & basil marinara sauce (Full \u2022 Serves 2)",
+        "description": "Penne pasta tossed in tangy Italian tomato & basil marinara sauce (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -777,7 +777,7 @@
         "name": "White Sauce Pasta (Half)",
         "category": "Pasta",
         "price": 120,
-        "description": "Creamy cheesy Alfredo penne pasta with garlic & Italian herbs (Half \u2022 Serves 1)",
+        "description": "Creamy cheesy Alfredo penne pasta with garlic & Italian herbs (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -787,7 +787,7 @@
         "name": "White Sauce Pasta (Full)",
         "category": "Pasta",
         "price": 200,
-        "description": "Creamy cheesy Alfredo penne pasta with garlic & Italian herbs (Full \u2022 Serves 2)",
+        "description": "Creamy cheesy Alfredo penne pasta with garlic & Italian herbs (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -797,7 +797,7 @@
         "name": "Veg Maggie (Half)",
         "category": "Maggi",
         "price": 50,
-        "description": "Hot street-style masala Maggi tossed with fresh green vegetables (Half \u2022 Serves 1)",
+        "description": "Hot street-style masala Maggi tossed with fresh green vegetables (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -807,7 +807,7 @@
         "name": "Veg Maggie (Full)",
         "category": "Maggi",
         "price": 80,
-        "description": "Hot street-style masala Maggi tossed with fresh green vegetables (Full \u2022 Serves 2)",
+        "description": "Hot street-style masala Maggi tossed with fresh green vegetables (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -817,7 +817,7 @@
         "name": "Cheese Maggie (Half)",
         "category": "Maggi",
         "price": 60,
-        "description": "Classic masala Maggi enriched with melted butter & shredded cheese (Half \u2022 Serves 1)",
+        "description": "Classic masala Maggi enriched with melted butter & shredded cheese (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -827,7 +827,7 @@
         "name": "Cheese Maggie (Full)",
         "category": "Maggi",
         "price": 100,
-        "description": "Classic masala Maggi enriched with melted butter & shredded cheese (Full \u2022 Serves 2)",
+        "description": "Classic masala Maggi enriched with melted butter & shredded cheese (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -837,7 +837,7 @@
         "name": "Dal Makhani (Half)",
         "category": "Main Course",
         "price": 120,
-        "description": "Slow-cooked black lentils in creamy butter and tomato gravy (Half \u2022 Serves 1)",
+        "description": "Slow-cooked black lentils in creamy butter and tomato gravy (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -847,7 +847,7 @@
         "name": "Dal Makhani (Full)",
         "category": "Main Course",
         "price": 200,
-        "description": "Slow-cooked black lentils in creamy butter and tomato gravy (Full \u2022 Serves 2-3)",
+        "description": "Slow-cooked black lentils in creamy butter and tomato gravy (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -857,7 +857,7 @@
         "name": "Dal Tadka (Half)",
         "category": "Main Course",
         "price": 100,
-        "description": "Yellow lentils tempered with desi ghee, cumin, garlic & red chillies (Half \u2022 Serves 1)",
+        "description": "Yellow lentils tempered with desi ghee, cumin, garlic & red chillies (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -867,7 +867,7 @@
         "name": "Dal Tadka (Full)",
         "category": "Main Course",
         "price": 180,
-        "description": "Yellow lentils tempered with desi ghee, cumin, garlic & red chillies (Full \u2022 Serves 2-3)",
+        "description": "Yellow lentils tempered with desi ghee, cumin, garlic & red chillies (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -877,7 +877,7 @@
         "name": "Mix Veg (Half)",
         "category": "Main Course",
         "price": 100,
-        "description": "Medley of seasonal vegetables cooked in traditional semi-gravy masala (Half \u2022 Serves 1)",
+        "description": "Medley of seasonal vegetables cooked in traditional semi-gravy masala (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -887,7 +887,7 @@
         "name": "Mix Veg (Full)",
         "category": "Main Course",
         "price": 190,
-        "description": "Medley of seasonal vegetables cooked in traditional semi-gravy masala (Full \u2022 Serves 2-3)",
+        "description": "Medley of seasonal vegetables cooked in traditional semi-gravy masala (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -897,7 +897,7 @@
         "name": "Paneer Butter Masala (Half)",
         "category": "Main Course",
         "price": 130,
-        "description": "Soft paneer cubes simmered in rich creamy butter tomato gravy (Half \u2022 Serves 1)",
+        "description": "Soft paneer cubes simmered in rich creamy butter tomato gravy (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -908,7 +908,7 @@
         "name": "Paneer Butter Masala (Full)",
         "category": "Main Course",
         "price": 220,
-        "description": "Soft paneer cubes simmered in rich creamy butter tomato gravy (Full \u2022 Serves 2-3)",
+        "description": "Soft paneer cubes simmered in rich creamy butter tomato gravy (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only",
@@ -919,7 +919,7 @@
         "name": "Paneer Masala (Half)",
         "category": "Main Course",
         "price": 100,
-        "description": "Cottage cheese cubes cooked in spicy onion-tomato gravy with herbs (Half \u2022 Serves 1)",
+        "description": "Cottage cheese cubes cooked in spicy onion-tomato gravy with herbs (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -929,7 +929,7 @@
         "name": "Paneer Masala (Full)",
         "category": "Main Course",
         "price": 190,
-        "description": "Cottage cheese cubes cooked in spicy onion-tomato gravy with herbs (Full \u2022 Serves 2-3)",
+        "description": "Cottage cheese cubes cooked in spicy onion-tomato gravy with herbs (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -939,7 +939,7 @@
         "name": "Egg tadka (Half)",
         "category": "Main Course",
         "price": 120,
-        "description": "Scrambled and boiled eggs cooked in spicy spiced dal tadka gravy (Half \u2022 Serves 1)",
+        "description": "Scrambled and boiled eggs cooked in spicy spiced dal tadka gravy (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -949,7 +949,7 @@
         "name": "Egg tadka (Full)",
         "category": "Main Course",
         "price": 200,
-        "description": "Scrambled and boiled eggs cooked in spicy spiced dal tadka gravy (Full \u2022 Serves 2-3)",
+        "description": "Scrambled and boiled eggs cooked in spicy spiced dal tadka gravy (Full • Serves 2-3)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -959,7 +959,7 @@
         "name": "Mushroom Masala (Half)",
         "category": "Main Course",
         "price": 100,
-        "description": "Tender button mushrooms simmered in aromatic homestyle masala curry (Half \u2022 Serves 1)",
+        "description": "Tender button mushrooms simmered in aromatic homestyle masala curry (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -969,7 +969,7 @@
         "name": "Mushroom Masala (Full)",
         "category": "Main Course",
         "price": 190,
-        "description": "Tender button mushrooms simmered in aromatic homestyle masala curry (Full \u2022 Serves 2-3)",
+        "description": "Tender button mushrooms simmered in aromatic homestyle masala curry (Full • Serves 2-3)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -979,7 +979,7 @@
         "name": "Chicken Chatpata (Half)",
         "category": "Main Course",
         "price": 180,
-        "description": "Juicy chicken cooked in zesty, tangy & spicy semi-dry masala gravy (Half \u2022 Serves 1)",
+        "description": "Juicy chicken cooked in zesty, tangy & spicy semi-dry masala gravy (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -989,7 +989,7 @@
         "name": "Chicken Chatpata (Full)",
         "category": "Main Course",
         "price": 300,
-        "description": "Juicy chicken cooked in zesty, tangy & spicy semi-dry masala gravy (Full \u2022 Serves 2-3)",
+        "description": "Juicy chicken cooked in zesty, tangy & spicy semi-dry masala gravy (Full • Serves 2-3)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -999,7 +999,7 @@
         "name": "Chicken Masala (Half)",
         "category": "Main Course",
         "price": 150,
-        "description": "Classic chicken curry cooked with roasted whole spices & onions (Half \u2022 2 Pcs \u2022 Serves 1)",
+        "description": "Classic chicken curry cooked with roasted whole spices & onions (Half • 2 Pcs • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1009,7 +1009,7 @@
         "name": "Chicken Masala (Full)",
         "category": "Main Course",
         "price": 250,
-        "description": "Classic chicken curry cooked with roasted whole spices & onions (Full \u2022 4 Pcs \u2022 Serves 2-3)",
+        "description": "Classic chicken curry cooked with roasted whole spices & onions (Full • 4 Pcs • Serves 2-3)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1019,7 +1019,7 @@
         "name": "Chicken Handi (Half)",
         "category": "Main Course",
         "price": 140,
-        "description": "Slow-cooked royal chicken curry with yogurt, cashew paste & rich spices (Half \u2022 Serves 1)",
+        "description": "Slow-cooked royal chicken curry with yogurt, cashew paste & rich spices (Half • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1029,7 +1029,7 @@
         "name": "Chicken Handi (Full)",
         "category": "Main Course",
         "price": 280,
-        "description": "Slow-cooked royal chicken curry with yogurt, cashew paste & rich spices (Full \u2022 Serves 2-3)",
+        "description": "Slow-cooked royal chicken curry with yogurt, cashew paste & rich spices (Full • Serves 2-3)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1039,7 +1039,7 @@
         "name": "Chicken Champaran (Half)",
         "category": "Main Course",
         "price": 290,
-        "description": "Traditional Ahuna earthenware slow-cooked chicken with whole garlic & mustard oil (Half Kg \u2022 Serves 1-2)",
+        "description": "Traditional Ahuna earthenware slow-cooked chicken with whole garlic & mustard oil (Half Kg • Serves 1-2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1049,7 +1049,7 @@
         "name": "Chicken Champaran (Full)",
         "category": "Main Course",
         "price": 550,
-        "description": "Traditional Ahuna earthenware slow-cooked chicken with whole garlic & mustard oil (1 Kg \u2022 Serves 3-4)",
+        "description": "Traditional Ahuna earthenware slow-cooked chicken with whole garlic & mustard oil (1 Kg • Serves 3-4)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1059,7 +1059,7 @@
         "name": "Fish Curry (Half)",
         "category": "Main Course",
         "price": 50,
-        "description": "Fresh river fish simmered in mustard-tomato spiced Odia curry (Half \u2022 1 Pc \u2022 Serves 1)",
+        "description": "Fresh river fish simmered in mustard-tomato spiced Odia curry (Half • 1 Pc • Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1069,7 +1069,7 @@
         "name": "Fish Curry (Full)",
         "category": "Main Course",
         "price": 100,
-        "description": "Fresh river fish simmered in mustard-tomato spiced Odia curry (Full \u2022 2 Pcs \u2022 Serves 2)",
+        "description": "Fresh river fish simmered in mustard-tomato spiced Odia curry (Full • 2 Pcs • Serves 2)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1079,13 +1079,46 @@
         "name": "Veg Thali",
         "category": "Thali",
         "price": 90,
-        "description": "5 Tawa Rotis (or Steamed Rice + Dal) + Seasonal Sabzi + Bhujia + Papad + Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Homestyle Seasonal Sabzi, Crispy Aloo Bhujia, Roasted Papad & Pickle (Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both",
         "options": [
-            "roti",
-            "rice"
+            {
+                "desc": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "label": "Rice + Dal"
+            },
+            {
+                "desc": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "label": "5 Roti (5 Pcs)"
+            },
+            {
+                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "label": "Mix (Rice + Dal + 2 Rotis)"
+            }
+        ],
+        "variants": [
+            {
+                "image": "",
+                "label": "Rice + Dal",
+                "price": 90,
+                "description": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "5 Roti (5 Pcs)",
+                "price": 90,
+                "description": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "price": 90,
+                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "isAvailable": true
+            }
         ]
     },
     {
@@ -1093,13 +1126,46 @@
         "name": "Paneer Thali",
         "category": "Thali",
         "price": 110,
-        "description": "5 Tawa Rotis (or Steamed Rice + Dal) + Paneer Butter Masala + Bhujia + Papad + Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Rich Creamy Paneer Butter Masala, Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both",
         "options": [
-            "roti",
-            "rice"
+            {
+                "desc": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "label": "Rice + Dal"
+            },
+            {
+                "desc": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "label": "5 Roti (5 Pcs)"
+            },
+            {
+                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "label": "Mix (Rice + Dal + 2 Rotis)"
+            }
+        ],
+        "variants": [
+            {
+                "image": "",
+                "label": "Rice + Dal",
+                "price": 110,
+                "description": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "5 Roti (5 Pcs)",
+                "price": 110,
+                "description": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "price": 110,
+                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "isAvailable": true
+            }
         ]
     },
     {
@@ -1107,43 +1173,142 @@
         "name": "Egg Thali",
         "category": "Thali",
         "price": 120,
-        "description": "5 Tawa Rotis (or Steamed Rice + Dal) + Egg Curry (2 Pcs) + Bhujia + Papad + Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Homestyle Spiced Egg Curry (2 Eggs), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
         "options": [
-            "roti",
-            "rice"
+            {
+                "desc": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "label": "Rice + Dal"
+            },
+            {
+                "desc": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "label": "5 Roti (5 Pcs)"
+            },
+            {
+                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "label": "Mix (Rice + Dal + 2 Rotis)"
+            }
         ],
-        "variant": "Roti(5pc) or (Rice+Dal)+Egg Curry (2 pcs)+ 1 type of Bhujia+Papad"
+        "variant": "Roti(5pc) or (Rice+Dal)+Egg Curry (2 pcs)+ 1 type of Bhujia+Papad",
+        "variants": [
+            {
+                "image": "",
+                "label": "Rice + Dal",
+                "price": 120,
+                "description": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "5 Roti (5 Pcs)",
+                "price": 120,
+                "description": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "price": 120,
+                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "isAvailable": true
+            }
+        ]
     },
     {
         "id": "fish-thali",
         "name": "Fish Thali",
         "category": "Thali",
         "price": 150,
-        "description": "5 Tawa Rotis (or Steamed Rice + Dal) + Fish Curry (2 Pcs) + Bhujia + Papad + Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Traditional Mustard-Spiced Fish Curry (2 Pcs), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
         "options": [
-            "roti",
-            "rice"
+            {
+                "desc": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "label": "Rice + Dal"
+            },
+            {
+                "desc": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "label": "5 Roti (5 Pcs)"
+            },
+            {
+                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "label": "Mix (Rice + Dal + 2 Rotis)"
+            }
         ],
-        "variant": "Roti(5pc) or (Rice+Dal)+Fish Curry(2 pcs )+ 1 type of Bhujia+Papad"
+        "variant": "Roti(5pc) or (Rice+Dal)+Fish Curry(2 pcs )+ 1 type of Bhujia+Papad",
+        "variants": [
+            {
+                "image": "",
+                "label": "Rice + Dal",
+                "price": 150,
+                "description": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "5 Roti (5 Pcs)",
+                "price": 150,
+                "description": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "price": 150,
+                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "isAvailable": true
+            }
+        ]
     },
     {
         "id": "chicken-thali",
         "name": "Chicken Thali",
         "category": "Thali",
         "price": 150,
-        "description": "5 Tawa Rotis (or Steamed Rice + Dal) + Chicken Curry (4 Pcs) + Bhujia + Papad + Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Desi Chicken Curry (2-4 Pcs, subject to availability of piece sizes), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
         "options": [
-            "roti",
-            "rice"
+            {
+                "desc": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "label": "Rice + Dal"
+            },
+            {
+                "desc": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "label": "5 Roti (5 Pcs)"
+            },
+            {
+                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "label": "Mix (Rice + Dal + 2 Rotis)"
+            }
+        ],
+        "variants": [
+            {
+                "image": "",
+                "label": "Rice + Dal",
+                "price": 150,
+                "description": "Steamed Basmati Rice with Homestyle Tadka Dal",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "5 Roti (5 Pcs)",
+                "price": 150,
+                "description": "5 Fresh Hot Whole Wheat Tawa Rotis",
+                "isAvailable": true
+            },
+            {
+                "image": "",
+                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "price": 150,
+                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "isAvailable": true
+            }
         ]
     },
     {
@@ -1151,7 +1316,7 @@
         "name": "Masterchef Ka Thecha Tadka Chowmein (Half)",
         "category": "Star Special",
         "price": 80,
-        "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Half \u2022 Serves 1)",
+        "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Half • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1161,7 +1326,7 @@
         "name": "Masterchef Ka Thecha Tadka Chowmein (Full)",
         "category": "Star Special",
         "price": 150,
-        "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Full \u2022 Serves 2)",
+        "description": "Spicy street noodles flavored with fiery Kolhapuri green chilli thecha (Full • Serves 2)",
         "veg": "veg",
         "inStock": true,
         "availability": "cloud_only"
@@ -1204,7 +1369,7 @@
         "name": "Steam Veg Momo",
         "category": "Momos",
         "price": 50,
-        "description": "Thin-wrapper steamed dumplings stuffed with spiced minced vegetables (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Thin-wrapper steamed dumplings stuffed with spiced minced vegetables (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1214,7 +1379,7 @@
         "name": "Steam Paneer Momo",
         "category": "Momos",
         "price": 60,
-        "description": "Steamed juicy dumplings stuffed with freshly grated cottage cheese & herbs (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Steamed juicy dumplings stuffed with freshly grated cottage cheese & herbs (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1224,7 +1389,7 @@
         "name": "Kurkure Veg Momo",
         "category": "Momos",
         "price": 80,
-        "description": "Super crunchy crumb-coated fried vegetable dumplings (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Super crunchy crumb-coated fried vegetable dumplings (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1234,7 +1399,7 @@
         "name": "Paneer Kurkure Momo",
         "category": "Momos",
         "price": 100,
-        "description": "Crunchy golden crumb-crusted paneer dumplings (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Crunchy golden crumb-crusted paneer dumplings (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1244,7 +1409,7 @@
         "name": "Fried Veg Momo",
         "category": "Momos",
         "price": 60,
-        "description": "Golden crisp deep-fried vegetable dumplings (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Golden crisp deep-fried vegetable dumplings (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1254,7 +1419,7 @@
         "name": "Fried Paneer Momo",
         "category": "Momos",
         "price": 80,
-        "description": "Golden crisp deep-fried paneer dumplings (6 Pcs \u2022 Served with spicy red dip)",
+        "description": "Golden crisp deep-fried paneer dumplings (6 Pcs • Served with spicy red dip)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1264,7 +1429,7 @@
         "name": "Pan Fried Veg Momo",
         "category": "Momos",
         "price": 80,
-        "description": "Pan-seared vegetable dumplings tossed in spicy schezwan sauce (6 Pcs \u2022 Serves 1)",
+        "description": "Pan-seared vegetable dumplings tossed in spicy schezwan sauce (6 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1274,7 +1439,7 @@
         "name": "Pan Fried Paneer Momo",
         "category": "Momos",
         "price": 120,
-        "description": "Pan-seared cottage cheese dumplings tossed in spicy schezwan sauce (6 Pcs \u2022 Serves 1)",
+        "description": "Pan-seared cottage cheese dumplings tossed in spicy schezwan sauce (6 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1284,7 +1449,7 @@
         "name": "Aloo Paratha (2 Pc)",
         "category": "Parathas",
         "price": 50,
-        "description": "Traditional spiced potato parathas served with fresh dahi & tangy pickle (2 Pcs \u2022 Serves 1)",
+        "description": "Traditional spiced potato parathas served with fresh dahi & tangy pickle (2 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1294,7 +1459,7 @@
         "name": "Gobi Paratha (2 Pc)",
         "category": "Parathas",
         "price": 50,
-        "description": "Fresh spiced cauliflower stuffed parathas served with dahi & pickle (2 Pcs \u2022 Serves 1)",
+        "description": "Fresh spiced cauliflower stuffed parathas served with dahi & pickle (2 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1304,7 +1469,7 @@
         "name": "Paneer Paratha (2 Pc)",
         "category": "Parathas",
         "price": 60,
-        "description": "Fresh cottage cheese stuffed golden parathas served with dahi & pickle (2 Pcs \u2022 Serves 1)",
+        "description": "Fresh cottage cheese stuffed golden parathas served with dahi & pickle (2 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only"
@@ -1314,7 +1479,7 @@
         "name": "Chakuli Pitha with Sabzi",
         "category": "Tiffin Specials",
         "price": 40,
-        "description": "Soft traditional Odia rice-urad dal flatbreads served with hot spiced aloo-tarkari (3 Pcs \u2022 Serves 1)",
+        "description": "Soft traditional Odia rice-urad dal flatbreads served with hot spiced aloo-tarkari (3 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only",
@@ -1336,7 +1501,7 @@
         "name": "Idli",
         "category": "Tiffin Specials",
         "price": 30,
-        "description": "Steamed fluffy rice cakes served with hot vegetable sambar & coconut chutney (3 Pcs \u2022 Serves 1)",
+        "description": "Steamed fluffy rice cakes served with hot vegetable sambar & coconut chutney (3 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "outlet_only",
@@ -1347,7 +1512,7 @@
         "name": "Dhokla",
         "category": "Tiffin Specials",
         "price": 30,
-        "description": "Steamed spongy savory gram flour cakes tempered with mustard seeds & green chillies (4 Pcs \u2022 Serves 1)",
+        "description": "Steamed spongy savory gram flour cakes tempered with mustard seeds & green chillies (4 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "outlet_only",
@@ -1358,7 +1523,7 @@
         "name": "Puri Sabzi",
         "category": "Tiffin Specials",
         "price": 40,
-        "description": "Puffy golden deep-fried whole wheat puris served with spicy aloo sabzi (4 Pcs \u2022 Serves 1)",
+        "description": "Puffy golden deep-fried whole wheat puris served with spicy aloo sabzi (4 Pcs • Serves 1)",
         "veg": "veg",
         "inStock": false,
         "availability": "outlet_only",
@@ -1369,7 +1534,7 @@
         "name": "Chole Bhature",
         "category": "Tiffin Specials",
         "price": 50,
-        "description": "Fluffy golden fried bhatures served with rich spicy Amritsari chole & pickled onions (2 Pcs Bhature + Chole \u2022 Serves 1)",
+        "description": "Fluffy golden fried bhatures served with rich spicy Amritsari chole & pickled onions (2 Pcs Bhature + Chole • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "outlet_only",
@@ -1522,7 +1687,7 @@
         "name": "Rice",
         "category": "Extras",
         "price": 20,
-        "description": "Extra portion of steaming hot basmati rice (1 Plate \u2022 Serves 1)",
+        "description": "Extra portion of steaming hot basmati rice (1 Plate • Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "outlet_only"
@@ -1554,7 +1719,7 @@
         "name": "Kadi Chawal",
         "category": "Daily Meal Specials",
         "price": 80,
-        "description": "Available Thu & Sat",
+        "description": "Available Thu & Sat • Tangy yogurt-besan kadhi with soft gram-flour pakodas served over steamed basmati rice (Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "outlet_only"

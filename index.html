@@ -227,7 +227,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link rel="stylesheet" href="css/style.css?v=20261216-ann-v1">
+    <link rel="stylesheet" href="css/style.css?v=20261216-menu-v3">
     <link rel="stylesheet" href="css/animations.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
@@ -299,7 +299,36 @@
         </div>
     </section>
 
-
+    <!-- VISUAL QUICK CATEGORY MENU STRIP (Instant 1-Tap Menu Navigation Before Hero) -->
+    <section id="home-quick-categories" class="home-quick-cats-section" aria-label="Browse Menu Categories">
+        <div class="container">
+            <div class="home-quick-cats-header">
+                <div class="home-quick-cats-heading-wrap">
+                    <span class="home-quick-cats-title">🍽️ What are you craving?</span>
+                    <span class="home-quick-cats-sub">Tap any category to open menu directly</span>
+                </div>
+                <a href="/menu" class="home-section-see-all">Explore Full Menu <i class="fas fa-arrow-right"></i></a>
+            </div>
+            <div id="home-quick-cats-strip" class="home-quick-cats-strip">
+                <a href="/menu" class="home-quick-cat-card">
+                    <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="All Menu" loading="lazy"></div>
+                    <span class="home-quick-cat-label">All Menu</span>
+                </a>
+                <a href="/menu#cat-new-arrivals" class="home-quick-cat-card">
+                    <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Star Special/Litti.webp" alt="New Arrivals" loading="lazy"></div>
+                    <span class="home-quick-cat-label">✨ New Arrivals</span>
+                </a>
+                <a href="/#best-seller" class="home-quick-cat-card">
+                    <div class="home-quick-cat-thumb-wrap"><img src="images/menu/Full Menu/Thali/Chicken.webp" alt="Popular Dishes" loading="lazy"></div>
+                    <span class="home-quick-cat-label">🔥 Popular Dishes</span>
+                </a>
+                <a href="/menu#cat-kuch-meetha-ho-jaye-" class="home-quick-cat-card">
+                    <div class="home-quick-cat-thumb-wrap"><img src="images/logo.png" alt="Desserts" loading="lazy"></div>
+                    <span class="home-quick-cat-label">🍨 Desserts</span>
+                </a>
+            </div>
+        </div>
+    </section>
 
     <!-- HERO -->
     <header id="home" class="hero">
@@ -374,22 +403,6 @@
             </div>
         </div>
     </header>
-
-    <!-- QUICK CATEGORY SHORTCUTS -->
-    <section id="home-quick-categories" class="home-quick-cats-section" aria-label="Browse Menu Categories">
-        <div class="container">
-            <div class="home-quick-cats-header">
-                <span class="home-quick-cats-title">Explore Menu Categories</span>
-                <a href="/menu" class="home-section-see-all">Full Menu <i class="fas fa-arrow-right"></i></a>
-            </div>
-            <div id="home-quick-cats-strip" class="home-quick-cats-strip">
-                <a href="/menu" class="home-quick-cat-pill">🍽️ All Dishes</a>
-                <a href="/#best-seller" class="home-quick-cat-pill">🔥 Popular Dishes</a>
-                <a href="/menu#cat-new-arrivals" class="home-quick-cat-pill">✨ New Arrivals</a>
-                <a href="/menu#cat-kuch-meetha-ho-jaye-" class="home-quick-cat-pill">🍨 Desserts</a>
-            </div>
-        </div>
-    </section>
 
     <!-- MENU (HOME BESTSELLERS - PULLED UP DIRECTLY AFTER HERO FOR MAX CONVERSION) -->
     <section id="best-seller" class="menu-section" style="padding: 60px 0;">
@@ -1877,7 +1890,7 @@
         }
     </script>
 
-    <script src="js/main.js?v=20261216-wa-v2"></script>
+    <script src="js/main.js?v=20261216-menu-v3"></script>
     <script src="js/restaurant-timing.js?v=20261213-ux-v2"></script>
 
     <div id="cart-toast"></div>

@@ -485,15 +485,25 @@ document.addEventListener('DOMContentLoaded', () => {
                 window.lwPopularSelection = popRes;
                 try { localStorage.setItem('lw_popular_random_v1', JSON.stringify(popRes)); } catch (e) { }
                 schedulePopularRefreshTimer(popRes.nextRefreshAt);
-                if (isMenuDataLoaded) initMenuDisplay();
+                if (isMenuDataLoaded && !isDedicatedMenuPagePath()) initMenuDisplay();
             } else if (!silentRefresh && Array.isArray(popRes)) {
                 window.lwPopularSelection = { items: popRes, nextRefreshAt: Date.now() + 3600000 };
-                if (isMenuDataLoaded) initMenuDisplay();
+                if (isMenuDataLoaded && !isDedicatedMenuPagePath()) initMenuDisplay();
             }
         } catch (e) { }
     };
 
     async function initMenu() {
+        try {
+            const cachedCatsStr = localStorage.getItem('lw_cached_categories_v1');
+            if (cachedCatsStr) {
+                const parsedCats = JSON.parse(cachedCatsStr);
+                if (Array.isArray(parsedCats) && parsedCats.length > 0) {
+                    applyLiveCategories(parsedCats, { skipRender: true });
+                }
+            }
+        } catch (e) { }
+
         try {
             const cachedOverrideStr = localStorage.getItem('lw_cached_featured_override_v1');
             if (cachedOverrideStr) {
@@ -618,6 +628,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // 4. Categories fetch
         fetchWithTimeout(`${ADMIN_API_BASE_URL}/categories`, 5000).then(apiCategories => {
             if (apiCategories && Array.isArray(apiCategories)) {
+                try { localStorage.setItem('lw_cached_categories_v1', JSON.stringify(apiCategories)); } catch (e) { }
                 applyLiveCategories(apiCategories);
             }
         }).catch(() => { });
@@ -1380,7 +1391,7 @@ document.addEventListener('DOMContentLoaded', () => {
         "Parathas", "Daily Meal Specials", "Drinks", "Extras"
     ];
 
-    function applyLiveCategories(apiCategories) {
+    function applyLiveCategories(apiCategories, { skipRender = false } = {}) {
         if (!apiCategories || !Array.isArray(apiCategories) || apiCategories.length === 0) return;
         window.liveCategories = apiCategories;
         const activeCats = apiCategories
@@ -1389,7 +1400,7 @@ document.addEventListener('DOMContentLoaded', () => {
             .map(c => c.name);
         if (activeCats.length > 0) {
             CATEGORY_ORDER = activeCats;
-            if (isMenuDataLoaded) {
+            if (isMenuDataLoaded && !skipRender) {
                 initMenuDisplay();
             }
         }
@@ -1601,6 +1612,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return picked.sort((a, b) => getGroupMinPrice(a) - getGroupMinPrice(b));
     }
 
+    let lastQuickCatsSig = '';
     function renderHomeQuickCategories(groups) {
         const strip = document.getElementById('home-quick-cats-strip');
         if (!strip) return;
@@ -1609,24 +1621,79 @@ document.addEventListener('DOMContentLoaded', () => {
         const catsPresent = new Set(list.map(g => g.category).filter(Boolean));
         const orderedCats = [...new Set([...CATEGORY_ORDER, ...catsPresent])].filter(c => catsPresent.has(c));
 
-        const pills = [
-            `<a href="/menu" class="home-quick-cat-pill">🍽️ All Menu</a>`,
-            `<a href="/#best-seller" class="home-quick-cat-pill">🔥 Popular Dishes</a>`,
-            `<a href="/menu#cat-new-arrivals" class="home-quick-cat-pill">✨ New Arrivals</a>`
+        const pickCatThumb = (catName) => {
+            const match = list.find(g => g.category === catName && g.image && !String(g.image).includes('logo.png'))
+                || list.find(g => g.category === catName && g.image);
+            return match ? resolveAssetUrl(match.image, match.displayName) : 'images/logo.png';
+        };
+
+        const newArrivalsList = getNewArrivalsGroups(list, 1);
+        const newArrivalThumb = newArrivalsList.length && newArrivalsList[0].image
+            ? resolveAssetUrl(newArrivalsList[0].image, newArrivalsList[0].displayName)
+            : 'images/menu/Full Menu/Star Special/Litti.webp';
+        const popThumb = pickCatThumb(orderedCats[0] || 'Littiwale Ke Top Hits');
+        const allThumb = 'images/logo.png';
+
+        const cards = [
+            { href: '/menu', img: allThumb, label: 'All Menu' },
+            { href: '/menu#cat-new-arrivals', img: newArrivalThumb, label: '✨ New Arrivals' },
+            { href: '/#best-seller', img: popThumb, label: '🔥 Popular' }
         ];
 
         orderedCats.forEach(cat => {
             const slug = 'cat-' + cat.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-            pills.push(`<a href="/menu#${slug}" class="home-quick-cat-pill">${cat}</a>`);
+            cards.push({
+                href: `/menu#${slug}`,
+                img: pickCatThumb(cat),
+                label: cat
+            });
         });
 
-        strip.innerHTML = pills.join('');
+        const sig = cards.map(c => `${c.href}:${c.label}:${c.img}`).join('|');
+        if (sig === lastQuickCatsSig) return;
+        lastQuickCatsSig = sig;
+
+        strip.innerHTML = cards.map(c => {
+            const safeLabel = String(c.label || '').replace(/"/g, '&quot;');
+            const safeImg = String(c.img || 'images/logo.png').replace(/"/g, '&quot;');
+            return `
+                <a href="${c.href}" class="home-quick-cat-card" title="Browse ${safeLabel}">
+                    <div class="home-quick-cat-thumb-wrap">
+                        <img src="${safeImg}" alt="${safeLabel}" loading="lazy" onerror="this.src='images/logo.png'">
+                    </div>
+                    <span class="home-quick-cat-label">${c.label}</span>
+                </a>
+            `;
+        }).join('');
     }
 
-    function initMenuDisplay() {
+    let lastMenuRenderSignature = '';
+    function isDedicatedMenuPagePath() {
+        const p = window.location.pathname || '';
+        return p.includes('menu.html') || p.endsWith('/menu') || p.endsWith('/menu/') || document.body.classList.contains('menu-page');
+    }
+    function buildMenuRenderSignature(overrideMode) {
+        const mode = overrideMode || (window.location.pathname.includes('outlet-menu') ? 'outlet' : (isDedicatedMenuPagePath() ? 'menu' : 'home'));
+        const items = (menuData && menuData.length) ? menuData : (typeof initialBestsellers !== 'undefined' ? initialBestsellers : []);
+        const menuSig = items.map(it => `${it._id || it.id || ''}:${it.name || ''}:${it.price || 0}:${it.inStock !== false ? 1 : 0}:${(it.options || []).length}`).join('|');
+        const ov = window.lwFeaturedOverrideConfig || {};
+        const ovSig = `${isClientFeaturedOverrideActive(ov) ? 1 : 0}:${(ov.priorityProductIds || []).join(',')}`;
+        const catSig = Array.isArray(window.lwLiveCategories) ? window.lwLiveCategories.map(c => `${c.name}:${c.displayOrder ?? c.order ?? 999}`).join(',') : '';
+        const popSig = mode === 'home' && Array.isArray(window.lwPopularSelection?.items)
+            ? window.lwPopularSelection.items.map(i => i._id || i.id || i.name).join(',')
+            : '';
+        return `${mode}##${ovSig}##${catSig}##${popSig}##${menuSig}`;
+    }
+
+    function initMenuDisplay(options = {}) {
         const path = window.location.pathname;
-        const isFullMenuPage = path.includes('menu.html') || path.endsWith('/menu') || path.endsWith('/menu/') || document.body.classList.contains('menu-page');
+        const isFullMenuPage = isDedicatedMenuPagePath();
         const isOutletMenuPage = path.includes('outlet-menu');
+        const nextSig = buildMenuRenderSignature(isOutletMenuPage ? 'outlet' : (isFullMenuPage ? 'menu' : 'home'));
+        if (!options.force && nextSig && nextSig === lastMenuRenderSignature) {
+            return;
+        }
+        lastMenuRenderSignature = nextSig;
 
         if (isOutletMenuPage) {
             renderOutletMenuPage(menuData);
@@ -1982,7 +2049,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 btnHtml = `
                     <div id="menu-btn-container-${effBaseId}" style="width:100%;">
                         <button id="menu-add-btn-${effBaseId}" class="add-to-cart-btn add-to-cart" onclick="event.stopPropagation(); window.openGroupVariantSheet('${gKey}')">
-                            <span class="btn-desktop-text">Choose Options — from ₹${minPrice}</span>
+                            <span class="btn-desktop-text">Add to Cart — ₹${minPrice}</span>
                             <span class="btn-mobile-text">ADD +</span>
                         </button>
                         <div id="menu-qty-ctrl-${effBaseId}" class="menu-qty-ctrl" style="display:none; align-items:center; justify-content:space-between; background:rgba(0,0,0,0.85); border: 1.5px solid #22c55e; border-radius:10px; padding:2px; height: 32px; cursor:pointer;" onclick="event.stopPropagation(); window.openGroupVariantSheet('${gKey}')">
@@ -2064,9 +2131,8 @@ document.addEventListener('DOMContentLoaded', () => {
         let priceDisplay = '';
         if (customVariants.length) {
             const prices = customVariants.map(option => Number(option.price) || 0);
-            priceDisplay = prices.length === 1
-                ? `₹${prices[0]}`
-                : `₹${Math.min(...prices)} - ₹${Math.max(...prices)}`;
+            const minCustomPrice = prices.length ? Math.min(...prices) : 0;
+            priceDisplay = `₹${minCustomPrice}`;
         } else if (v1 && v2) {
             priceDisplay = `₹${v1.price} <span style="font-size:0.75rem; color:#94a3b8; font-weight:normal;">(${v1Label})</span> • ₹${v2.price} <span style="font-size:0.75rem; color:#94a3b8; font-weight:normal;">(${v2Label})</span>`;
         } else {
@@ -3449,11 +3515,46 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     };
 
+    let cartSyncListenersAttached = false;
+    function syncCartFromStorage() {
+        try {
+            const rawCart = localStorage.getItem('littiWaleCart');
+            const parsed = rawCart ? JSON.parse(rawCart) : [];
+            cart = Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+            cart = [];
+        }
+        try {
+            const rawCoupon = localStorage.getItem('littiWaleAppliedCoupon');
+            appliedCoupon = (rawCoupon && cart.length > 0) ? JSON.parse(rawCoupon) : null;
+            discountAmount = appliedCoupon ? (Number(localStorage.getItem('littiWaleDiscountAmount')) || 0) : 0;
+        } catch (e) {
+            appliedCoupon = null;
+            discountAmount = 0;
+        }
+        if (typeof updateCartUI === 'function') {
+            updateCartUI();
+        }
+    }
+
     // Initialize Cart
     function initCart() {
         const storedCart = localStorage.getItem('littiWaleCart');
         if (storedCart) {
             cart = JSON.parse(storedCart);
+        }
+
+        if (!cartSyncListenersAttached) {
+            cartSyncListenersAttached = true;
+            window.addEventListener('pageshow', () => syncCartFromStorage());
+            document.addEventListener('visibilitychange', () => {
+                if (document.visibilityState === 'visible') syncCartFromStorage();
+            });
+            window.addEventListener('storage', (e) => {
+                if (!e.key || e.key === 'littiWaleCart' || e.key === 'littiWaleAppliedCoupon' || e.key === 'littiWaleDiscountAmount') {
+                    syncCartFromStorage();
+                }
+            });
         }
 
         // Fetch live coupons from Admin API to validate stored coupon state
@@ -4660,7 +4761,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 cart = [];
                 restaurantNote = '';
+                appliedCoupon = null;
+                discountAmount = 0;
                 try {
+                    localStorage.removeItem('littiWaleAppliedCoupon');
+                    localStorage.removeItem('littiWaleDiscountAmount');
                     localStorage.removeItem('lw_pending_upi_order');
                     localStorage.removeItem('paymentInitiated');
                     localStorage.removeItem('paymentSharedPending');
