@@ -1,4 +1,4 @@
-const CACHE_NAME = 'littiwale-client-pwa-v1.22-popular-v2';
+const CACHE_NAME = 'littiwale-client-pwa-v1.23-ann-v1';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -11,8 +11,8 @@ const STATIC_ASSETS = [
   '/css/receipt-printer.css',
   '/js/main.js',
   '/js/restaurant-timing.js',
-  '/css/style.css?v=20261215-festive-v1',
-  '/js/main.js?v=20261216-popular-v2',
+  '/css/style.css?v=20261216-ann-v1',
+  '/js/main.js?v=20261216-ann-v1',
   '/js/restaurant-timing.js?v=20261213-ux-v2',
   '/js/location-picker.js?v=20261203-zomato-v7',
   '/js/receipt-printer.js',

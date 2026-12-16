@@ -1159,18 +1159,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Initialize Live Admin Announcements
     let announcementInterval = null;
+    let announcementTouchAbort = null;
+    let lastRenderedAnnouncementSig = '';
     function initAnnouncements(announcements) {
         const section = document.getElementById('announcement');
         const carousel = document.getElementById('announcement-carousel');
         const dotsContainer = document.getElementById('announcement-dots');
         if (!section || !carousel) return;
 
-        if (announcementInterval) {
-            clearInterval(announcementInterval);
-            announcementInterval = null;
-        }
-
         if (!announcements || !Array.isArray(announcements) || announcements.length === 0) {
+            if (announcementInterval) {
+                clearInterval(announcementInterval);
+                announcementInterval = null;
+            }
+            lastRenderedAnnouncementSig = '';
             section.style.display = 'none';
             return;
         }
@@ -1186,8 +1188,28 @@ document.addEventListener('DOMContentLoaded', () => {
             return true;
         });
         if (active.length === 0) {
+            if (announcementInterval) {
+                clearInterval(announcementInterval);
+                announcementInterval = null;
+            }
+            lastRenderedAnnouncementSig = '';
             section.style.display = 'none';
             return;
+        }
+
+        const nextSig = active.map(a => `${a._id || a.id || ''}|${a.displayOrder ?? ''}|${a.image || a.imageUrl || ''}`).join('||');
+        if (nextSig === lastRenderedAnnouncementSig && carousel.children.length === active.length) {
+            return;
+        }
+        lastRenderedAnnouncementSig = nextSig;
+
+        if (announcementInterval) {
+            clearInterval(announcementInterval);
+            announcementInterval = null;
+        }
+        if (announcementTouchAbort) {
+            announcementTouchAbort.abort();
+            announcementTouchAbort = null;
         }
 
         let slidesHtml = '';
@@ -1196,22 +1218,36 @@ document.addEventListener('DOMContentLoaded', () => {
         active.forEach((item, index) => {
             const imgUrl = resolveAssetUrl(item.image || item.imageUrl);
             slidesHtml += `
-                <div class="announcement-slide" style="min-width: 100%; box-sizing: border-box; text-align: center; padding: 0 8px;">
+                <div class="announcement-slide" style="flex: 0 0 100%; width: 100%; min-width: 100%; max-width: 100%; box-sizing: border-box; text-align: center; padding: 0 6px;">
                     <div style="width: 100%; max-width: 760px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 1.5px solid rgba(249, 115, 22, 0.4); box-shadow: 0 10px 30px rgba(0,0,0,0.6); background: #0c0c0e;">
-                        <img src="${imgUrl}" alt="Announcement" style="width: 100%; height: auto; max-height: 400px; object-fit: contain; display: block; margin: 0 auto;">
+                        <img src="${imgUrl}" alt="${item.title ? String(item.title).replace(/"/g, '&quot;') : 'Announcement'}" style="width: 100%; max-width: 100%; height: auto; max-height: 450px; object-fit: contain; display: block; margin: 0 auto;">
                     </div>
                 </div>
             `;
-            dotsHtml += `<span class="dot ${index === 0 ? 'active' : ''}" data-idx="${index}" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${index === 0 ? '#f97316' : 'rgba(255,255,255,0.3)'}; margin:0 5px; cursor:pointer; transition:all 0.2s ease;"></span>`;
+            if (active.length > 1) {
+                dotsHtml += `<span class="dot ${index === 0 ? 'active' : ''}" data-idx="${index}" style="display:inline-block; width:10px; height:10px; border-radius:50%; background:${index === 0 ? '#f97316' : 'rgba(255,255,255,0.3)'}; margin:0 5px; cursor:pointer; transition:all 0.2s ease;"></span>`;
+            }
         });
 
         carousel.innerHTML = slidesHtml;
         section.style.display = 'block';
 
         let currentIndex = 0;
+        function resetAutoSlide() {
+            if (announcementInterval) {
+                clearInterval(announcementInterval);
+                announcementInterval = null;
+            }
+            if (active.length > 1) {
+                announcementInterval = setInterval(() => {
+                    updateSlide(currentIndex + 1);
+                }, 4500);
+            }
+        }
+
         function updateSlide(idx) {
-            currentIndex = (idx + active.length) % active.length;
-            carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
+            currentIndex = ((idx % active.length) + active.length) % active.length;
+            carousel.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
             if (dotsContainer) {
                 const dots = dotsContainer.querySelectorAll('.dot');
                 dots.forEach((d, i) => {
@@ -1221,37 +1257,78 @@ document.addEventListener('DOMContentLoaded', () => {
             }
         }
 
+        updateSlide(0);
+
         if (dotsContainer) {
             dotsContainer.innerHTML = dotsHtml;
             dotsContainer.querySelectorAll('.dot').forEach((dot, idx) => {
                 dot.addEventListener('click', (e) => {
                     e.stopPropagation();
                     updateSlide(idx);
+                    resetAutoSlide();
                 });
             });
         }
 
-        // Touch Swipe Navigation for mobile
+        const containerEl = section.querySelector('.announcement-container');
+        if (containerEl) {
+            const existingPrev = document.getElementById('announcement-prev-btn');
+            const existingNext = document.getElementById('announcement-next-btn');
+            if (existingPrev) existingPrev.remove();
+            if (existingNext) existingNext.remove();
+
+            if (active.length > 1) {
+                const arrowBase = 'position:absolute; top:45%; transform:translateY(-50%); background:rgba(12,12,14,0.72); color:#fff; border:1px solid rgba(249,115,22,0.45); width:34px; height:34px; border-radius:50%; cursor:pointer; font-size:15px; font-weight:800; z-index:12; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(4px);';
+                const prevBtn = document.createElement('button');
+                prevBtn.id = 'announcement-prev-btn';
+                prevBtn.type = 'button';
+                prevBtn.setAttribute('aria-label', 'Previous banner');
+                prevBtn.innerHTML = '&#10094;';
+                prevBtn.style.cssText = `${arrowBase} left:14px;`;
+                prevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateSlide(currentIndex - 1);
+                    resetAutoSlide();
+                });
+
+                const nextBtn = document.createElement('button');
+                nextBtn.id = 'announcement-next-btn';
+                nextBtn.type = 'button';
+                nextBtn.setAttribute('aria-label', 'Next banner');
+                nextBtn.innerHTML = '&#10095;';
+                nextBtn.style.cssText = `${arrowBase} right:14px;`;
+                nextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    updateSlide(currentIndex + 1);
+                    resetAutoSlide();
+                });
+
+                containerEl.appendChild(prevBtn);
+                containerEl.appendChild(nextBtn);
+            }
+        }
+
+        // Single clean Touch Swipe Navigation for mobile (no duplicate listeners across refreshes)
+        announcementTouchAbort = new AbortController();
         let touchStartX = 0;
         let touchEndX = 0;
         carousel.addEventListener('touchstart', (e) => {
             touchStartX = e.changedTouches[0].screenX;
-        }, { passive: true });
+        }, { passive: true, signal: announcementTouchAbort.signal });
 
         carousel.addEventListener('touchend', (e) => {
+            if (active.length <= 1) return;
             touchEndX = e.changedTouches[0].screenX;
-            if (touchStartX - touchEndX > 50) {
+            if (touchStartX - touchEndX > 45) {
                 updateSlide(currentIndex + 1);
-            } else if (touchEndX - touchStartX > 50) {
+                resetAutoSlide();
+            } else if (touchEndX - touchStartX > 45) {
                 updateSlide(currentIndex - 1);
+                resetAutoSlide();
             }
-        }, { passive: true });
+        }, { passive: true, signal: announcementTouchAbort.signal });
 
-        if (active.length > 1) {
-            announcementInterval = setInterval(() => {
-                updateSlide(currentIndex + 1);
-            }, 4500);
-        }
+        resetAutoSlide();
     }
 
     let isMenuExpanded = false;
