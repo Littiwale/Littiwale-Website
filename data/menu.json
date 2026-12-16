@@ -1079,7 +1079,7 @@
         "name": "Veg Thali",
         "category": "Thali",
         "price": 90,
-        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Homestyle Seasonal Sabzi, Crispy Aloo Bhujia, Roasted Papad & Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix (2 Tawa Rotis + 1 Bowl Rice + Dal), served with Homestyle Seasonal Sabzi, Crispy Aloo Bhujia, Roasted Papad & Pickle (Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both",
@@ -1093,8 +1093,8 @@
                 "label": "5 Roti (5 Pcs)"
             },
             {
-                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
-                "label": "Mix (Rice + Dal + 2 Rotis)"
+                "desc": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)"
             }
         ],
         "variants": [
@@ -1114,9 +1114,9 @@
             },
             {
                 "image": "",
-                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)",
                 "price": 90,
-                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "description": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
                 "isAvailable": true
             }
         ]
@@ -1126,7 +1126,7 @@
         "name": "Paneer Thali",
         "category": "Thali",
         "price": 110,
-        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Rich Creamy Paneer Butter Masala, Aloo Bhujia, Papad & Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix (2 Tawa Rotis + 1 Bowl Rice + Dal), served with Rich Creamy Paneer Butter Masala, Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "veg",
         "inStock": true,
         "availability": "both",
@@ -1140,8 +1140,8 @@
                 "label": "5 Roti (5 Pcs)"
             },
             {
-                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
-                "label": "Mix (Rice + Dal + 2 Rotis)"
+                "desc": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)"
             }
         ],
         "variants": [
@@ -1161,9 +1161,9 @@
             },
             {
                 "image": "",
-                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)",
                 "price": 110,
-                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "description": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
                 "isAvailable": true
             }
         ]
@@ -1173,7 +1173,7 @@
         "name": "Egg Thali",
         "category": "Thali",
         "price": 120,
-        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Homestyle Spiced Egg Curry (2 Eggs), Aloo Bhujia, Papad & Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix (2 Tawa Rotis + 1 Bowl Rice + Dal), served with Homestyle Spiced Egg Curry (2 Eggs), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -1187,8 +1187,8 @@
                 "label": "5 Roti (5 Pcs)"
             },
             {
-                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
-                "label": "Mix (Rice + Dal + 2 Rotis)"
+                "desc": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)"
             }
         ],
         "variant": "Roti(5pc) or (Rice+Dal)+Egg Curry (2 pcs)+ 1 type of Bhujia+Papad",
@@ -1209,9 +1209,9 @@
             },
             {
                 "image": "",
-                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)",
                 "price": 120,
-                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "description": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
                 "isAvailable": true
             }
         ]
@@ -1221,7 +1221,7 @@
         "name": "Fish Thali",
         "category": "Thali",
         "price": 150,
-        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Traditional Mustard-Spiced Fish Curry (2 Pcs), Aloo Bhujia, Papad & Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix (2 Tawa Rotis + 1 Bowl Rice + Dal), served with Traditional Mustard-Spiced Fish Curry (2 Pcs), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -1235,8 +1235,8 @@
                 "label": "5 Roti (5 Pcs)"
             },
             {
-                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
-                "label": "Mix (Rice + Dal + 2 Rotis)"
+                "desc": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)"
             }
         ],
         "variant": "Roti(5pc) or (Rice+Dal)+Fish Curry(2 pcs )+ 1 type of Bhujia+Papad",
@@ -1257,9 +1257,9 @@
             },
             {
                 "image": "",
-                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)",
                 "price": 150,
-                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "description": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
                 "isAvailable": true
             }
         ]
@@ -1269,7 +1269,7 @@
         "name": "Chicken Thali",
         "category": "Thali",
         "price": 150,
-        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix Option, served with Desi Chicken Curry (2-4 Pcs, subject to availability of piece sizes), Aloo Bhujia, Papad & Pickle (Serves 1)",
+        "description": "Choice of 5 Tawa Rotis / Rice + Dal / Mix (2 Tawa Rotis + 1 Bowl Rice + Dal), served with Desi Chicken Curry (2-4 Pcs, subject to availability of piece sizes), Aloo Bhujia, Papad & Pickle (Serves 1)",
         "veg": "nonveg",
         "inStock": true,
         "availability": "cloud_only",
@@ -1283,8 +1283,8 @@
                 "label": "5 Roti (5 Pcs)"
             },
             {
-                "desc": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
-                "label": "Mix (Rice + Dal + 2 Rotis)"
+                "desc": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)"
             }
         ],
         "variants": [
@@ -1304,9 +1304,9 @@
             },
             {
                 "image": "",
-                "label": "Mix (Rice + Dal + 2 Rotis)",
+                "label": "Mix (2 Tawa Rotis + 1 Bowl Rice + Dal)",
                 "price": 150,
-                "description": "Mini Rice, Homestyle Dal & 2 Hot Rotis",
+                "description": "2 Whole Wheat Tawa Rotis + 1 Bowl Steamed Basmati Rice + Homestyle Tadka Dal",
                 "isAvailable": true
             }
         ]
