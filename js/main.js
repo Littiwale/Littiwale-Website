@@ -6392,161 +6392,272 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
 
-    // --- Dynamic Reviews Carousel ---
+    // --- Dynamic Reviews Carousel ("Love from Customers") ---
+    const REVIEWS_CACHE_KEY = 'lw_cached_reviews_v1';
+    let lwReviewsTimer = null;
+    let lwReviewsResizeBound = false;
+    let lwReviewsSignature = '';
+
+    function escapeReviewHtml(str) {
+        return String(str || '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
     function initReviewsCarousel() {
         const reviewsSection = document.getElementById('reviews-section');
         const carousel = document.getElementById('reviews-carousel');
         const dotsContainer = document.getElementById('reviews-dots');
-
         if (!reviewsSection || !carousel || !dotsContainer) return;
 
-        const reviews = [
-            { text: "Best litti chokha in Barbil! Taste bilkul ghar jaisa ❤️", author: "Rahul" },
-            { text: "Barbil me fast food ke liye best place — pizza, burger sab mast 🔥", author: "Priya" },
-            { text: "Quality aur quantity dono top level 👌 Best restaurant in Barbil", author: "Aman" },
-            { text: "Affordable price aur mast taste. Barbil me must try spot!", author: "Neha" },
-            { text: "Packaging clean tha aur food fresh tha 👍 Fast delivery in Barbil", author: "Arjun" },
-            { text: "Bachelors and working employees ke liye daily meals ka best option hai in Barbil. Main roz bank me yahi se order karti hu 😋", author: "Sonali" },
-            { text: "Barbil me ghar jaisa taste + timely delivery. Highly recommended!", author: "Saurabh" },
-            { text: "Family ke liye perfect meal 👨👩👧 Best food in Barbil", author: "Pooja" },
-            { text: "Portion size bhi accha hai aur price bhi reasonable 👍 Best combo meals in Barbil", author: "Vivek" },
-            { text: "Quick service aur consistent taste — Barbil me best fast food restaurant 🔥", author: "Ankit" }
-        ];
+        const shell = carousel.closest('.lw-reviews-shell') || carousel.parentElement;
+        let currentReviews = [];
+        let currentIndex = 0;
+        let isPausedByExpand = false;
 
-        carousel.innerHTML = '';
-        dotsContainer.innerHTML = '';
+        const getVisibleCount = () => {
+            if (window.innerWidth <= 640) return 1;
+            if (window.innerWidth <= 992) return 2;
+            return 3;
+        };
 
-        reviews.forEach((review, index) => {
-            const item = document.createElement('div');
-            item.className = 'review-slide';
-            item.style.width = '100%';
-            item.style.flex = '0 0 100%';
-            item.style.boxSizing = 'border-box';
-            item.style.padding = '15px';
-            item.style.display = 'flex';
-            item.style.justifyContent = 'center';
+        const stopAutoSlide = () => {
+            if (lwReviewsTimer) {
+                clearInterval(lwReviewsTimer);
+                lwReviewsTimer = null;
+            }
+        };
 
-            const card = document.createElement('div');
-            card.style.background = '#f8f9fa';
-            card.style.borderRadius = '12px';
-            card.style.padding = '20px';
-            card.style.width = '100%';
-            card.style.maxWidth = '500px';
-            card.style.boxShadow = '0 4px 6px rgba(0,0,0,0.05)';
-            card.style.textAlign = 'center';
-            card.style.display = 'flex';
-            card.style.flexDirection = 'column';
-            card.style.justifyContent = 'center';
+        const startAutoSlide = () => {
+            stopAutoSlide();
+            if (isPausedByExpand) return;
+            const visible = getVisibleCount();
+            if (currentReviews.length <= visible) return;
+            lwReviewsTimer = setInterval(() => {
+                const maxIdx = Math.max(0, currentReviews.length - getVisibleCount());
+                currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+                updatePosition();
+            }, 4500);
+        };
 
-            card.innerHTML = `
-                <div style="color: #ffc107; font-size: 1.2rem; margin-bottom: 10px;">
-                    <i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i><i class="fas fa-star"></i>
-                </div>
-                <p style="font-size: 1rem; color: #333; font-style: italic; margin-bottom: 15px;">"${review.text}"</p>
-                <h4 style="font-size: 0.95rem; font-weight: 700; color: var(--primary-color);">— ${review.author}</h4>
-            `;
+        const updatePosition = () => {
+            const visible = getVisibleCount();
+            const maxIdx = Math.max(0, currentReviews.length - visible);
+            if (currentIndex > maxIdx) currentIndex = maxIdx;
+            const stepPct = 100 / visible;
+            carousel.style.transform = `translateX(-${currentIndex * stepPct}%)`;
+            Array.from(dotsContainer.children).forEach((dot, idx) => {
+                dot.classList.toggle('active', idx === currentIndex);
+            });
+        };
 
-            item.appendChild(card);
-            carousel.appendChild(item);
-        });
+        const renderDots = () => {
+            dotsContainer.innerHTML = '';
+            const visible = getVisibleCount();
+            const totalPositions = Math.max(1, currentReviews.length - visible + 1);
+            if (totalPositions <= 1) return;
 
-        if (reviews.length > 1) {
-            let currentIndex = 0;
-            let autoSlideInterval;
-
-            reviews.forEach((_, index) => {
-                const dot = document.createElement('span');
-                dot.style.display = 'inline-block';
-                dot.style.width = '10px';
-                dot.style.height = '10px';
-                dot.style.borderRadius = '50%';
-                dot.style.background = index === 0 ? 'var(--primary-color)' : '#ccc';
-                dot.style.margin = '0 5px';
-                dot.style.cursor = 'pointer';
-                dot.style.transition = 'background 0.3s ease';
-                dot.addEventListener('click', () => goToSlide(index));
+            for (let i = 0; i < totalPositions; i++) {
+                const dot = document.createElement('button');
+                dot.type = 'button';
+                dot.className = 'lw-review-dot' + (i === currentIndex ? ' active' : '');
+                dot.setAttribute('aria-label', `Go to review slide ${i + 1}`);
+                dot.addEventListener('click', () => {
+                    currentIndex = i;
+                    updatePosition();
+                    startAutoSlide();
+                });
                 dotsContainer.appendChild(dot);
+            }
+        };
+
+        const renderReviews = (reviews) => {
+            const cleanList = Array.isArray(reviews) ? reviews.filter(r => r && r.isActive !== false && r.reviewText) : [];
+            const nextSig = JSON.stringify(cleanList.map(r => [r._id, r.customerName, r.rating, r.dishTag, r.reviewText, r.displayOrder]));
+            if (nextSig === lwReviewsSignature && carousel.children.length > 0) return;
+            lwReviewsSignature = nextSig;
+
+            currentReviews = cleanList;
+            currentIndex = 0;
+            isPausedByExpand = false;
+            carousel.innerHTML = '';
+            dotsContainer.innerHTML = '';
+
+            if (cleanList.length === 0) {
+                reviewsSection.style.display = 'none';
+                stopAutoSlide();
+                return;
+            }
+            reviewsSection.style.display = '';
+
+            cleanList.forEach((rev) => {
+                const name = String(rev.customerName || 'Happy Customer').trim();
+                const initial = escapeReviewHtml(name.charAt(0).toUpperCase() || 'L');
+                const ratingNum = Math.min(5, Math.max(1, parseInt(rev.rating, 10) || 5));
+                const stars = '★'.repeat(ratingNum) + '☆'.repeat(5 - ratingNum);
+                const fullText = String(rev.reviewText || '').trim();
+                const isLong = fullText.length > 165;
+                const shortText = isLong ? fullText.slice(0, 162).trim() + '...' : fullText;
+                const dishTag = String(rev.dishTag || '').trim();
+
+                const slide = document.createElement('div');
+                slide.className = 'lw-review-slide';
+
+                const card = document.createElement('article');
+                card.className = 'lw-review-card';
+                card.innerHTML = `
+                    <div>
+                        <div class="lw-review-top">
+                            <span class="lw-review-stars" aria-label="${ratingNum} out of 5 stars">${stars}</span>
+                            <span class="lw-review-quote-mark" aria-hidden="true">&rdquo;</span>
+                        </div>
+                        <p class="lw-review-body">"${escapeReviewHtml(shortText)}"</p>
+                        ${isLong ? '<button type="button" class="lw-review-readmore">Read more</button>' : ''}
+                    </div>
+                    <div class="lw-review-author-row">
+                        <div class="lw-review-avatar" aria-hidden="true">${initial}</div>
+                        <div class="lw-review-author-meta">
+                            <h4 class="lw-review-author-name">${escapeReviewHtml(name)}</h4>
+                            ${dishTag ? `<span class="lw-review-dish-tag">${escapeReviewHtml(dishTag)}</span>` : ''}
+                        </div>
+                    </div>
+                `;
+
+                if (isLong) {
+                    const bodyEl = card.querySelector('.lw-review-body');
+                    const toggleBtn = card.querySelector('.lw-review-readmore');
+                    let expanded = false;
+                    toggleBtn.addEventListener('click', () => {
+                        expanded = !expanded;
+                        bodyEl.textContent = `"${expanded ? fullText : shortText}"`;
+                        toggleBtn.textContent = expanded ? 'Show less' : 'Read more';
+                        isPausedByExpand = expanded;
+                        if (expanded) stopAutoSlide();
+                        else startAutoSlide();
+                    });
+                }
+
+                slide.appendChild(card);
+                carousel.appendChild(slide);
             });
 
-            carousel.style.width = '100%';
-
-            carousel.parentElement.style.position = 'relative';
-
-            const updateCarousel = () => {
-                carousel.style.transform = `translateX(-${currentIndex * 100}%)`;
-                Array.from(dotsContainer.children).forEach((dot, idx) => {
-                    dot.style.background = idx === currentIndex ? 'var(--primary-color)' : '#ccc';
-                });
-            };
-
-            if (!document.getElementById('reviews-prev-btn')) {
+            if (shell && !document.getElementById('reviews-prev-btn')) {
                 const prevBtn = document.createElement('button');
                 prevBtn.id = 'reviews-prev-btn';
+                prevBtn.type = 'button';
+                prevBtn.className = 'lw-reviews-nav-btn lw-reviews-nav-prev';
+                prevBtn.setAttribute('aria-label', 'Previous customer review');
                 prevBtn.innerHTML = '&#10094;';
-                prevBtn.style.cssText = 'position: absolute; top: 50%; left: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.3); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
-                prevBtn.onmouseover = () => prevBtn.style.background = 'rgba(0,0,0,0.8)';
-                prevBtn.onmouseout = () => prevBtn.style.background = 'rgba(0,0,0,0.3)';
 
                 const nextBtn = document.createElement('button');
                 nextBtn.id = 'reviews-next-btn';
+                nextBtn.type = 'button';
+                nextBtn.className = 'lw-reviews-nav-btn lw-reviews-nav-next';
+                nextBtn.setAttribute('aria-label', 'Next customer review');
                 nextBtn.innerHTML = '&#10095;';
-                nextBtn.style.cssText = 'position: absolute; top: 50%; right: 10px; transform: translateY(-50%); background: rgba(0,0,0,0.3); color: white; border: none; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; font-size: 1.2rem; z-index: 10; display: flex; align-items: center; justify-content: center; transition: background 0.3s;';
-                nextBtn.onmouseover = () => nextBtn.style.background = 'rgba(0,0,0,0.8)';
-                nextBtn.onmouseout = () => nextBtn.style.background = 'rgba(0,0,0,0.3)';
 
-                carousel.parentElement.appendChild(prevBtn);
-                carousel.parentElement.appendChild(nextBtn);
+                shell.appendChild(prevBtn);
+                shell.appendChild(nextBtn);
 
-                prevBtn.addEventListener('click', () => { prevSlide(); resetInterval(); });
-                nextBtn.addEventListener('click', () => { nextSlide(); resetInterval(); });
+                prevBtn.addEventListener('click', () => {
+                    const maxIdx = Math.max(0, currentReviews.length - getVisibleCount());
+                    currentIndex = currentIndex <= 0 ? maxIdx : currentIndex - 1;
+                    updatePosition();
+                    startAutoSlide();
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    const maxIdx = Math.max(0, currentReviews.length - getVisibleCount());
+                    currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+                    updatePosition();
+                    startAutoSlide();
+                });
             }
 
-            const nextSlide = () => {
-                currentIndex = (currentIndex + 1) % reviews.length;
-                updateCarousel();
-            };
+            const prevBtnEl = document.getElementById('reviews-prev-btn');
+            const nextBtnEl = document.getElementById('reviews-next-btn');
+            const hasMoreThanVisible = currentReviews.length > getVisibleCount();
+            if (prevBtnEl) prevBtnEl.style.display = hasMoreThanVisible ? 'flex' : 'none';
+            if (nextBtnEl) nextBtnEl.style.display = hasMoreThanVisible ? 'flex' : 'none';
 
-            const prevSlide = () => {
-                currentIndex = (currentIndex - 1 + reviews.length) % reviews.length;
-                updateCarousel();
-            };
+            renderDots();
+            updatePosition();
+            startAutoSlide();
+        };
 
-            const startInterval = () => autoSlideInterval = setInterval(nextSlide, 4000);
-            const resetInterval = () => { clearInterval(autoSlideInterval); startInterval(); };
+        if (!lwReviewsResizeBound) {
+            lwReviewsResizeBound = true;
+            let resizeDebounce;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeDebounce);
+                resizeDebounce = setTimeout(() => {
+                    if (currentReviews.length > 0) {
+                        const prevBtnEl = document.getElementById('reviews-prev-btn');
+                        const nextBtnEl = document.getElementById('reviews-next-btn');
+                        const hasMore = currentReviews.length > getVisibleCount();
+                        if (prevBtnEl) prevBtnEl.style.display = hasMore ? 'flex' : 'none';
+                        if (nextBtnEl) nextBtnEl.style.display = hasMore ? 'flex' : 'none';
+                        renderDots();
+                        updatePosition();
+                        startAutoSlide();
+                    }
+                }, 150);
+            });
 
-            const goToSlide = (index) => {
-                currentIndex = index;
-                updateCarousel();
-                resetInterval();
-            };
-
-            startInterval();
+            if (shell) {
+                shell.addEventListener('mouseenter', stopAutoSlide);
+                shell.addEventListener('mouseleave', startAutoSlide);
+            }
 
             let touchStartX = 0;
-            let touchEndX = 0;
             let isDragging = false;
-
-            carousel.addEventListener('touchstart', e => {
+            carousel.addEventListener('touchstart', (e) => {
                 touchStartX = e.changedTouches[0].screenX;
                 isDragging = true;
-                clearInterval(autoSlideInterval);
+                stopAutoSlide();
             }, { passive: true });
-
-            carousel.addEventListener('touchmove', e => {
-                if (!isDragging) return;
-                touchEndX = e.changedTouches[0].screenX;
-            }, { passive: true });
-
-            carousel.addEventListener('touchend', e => {
+            carousel.addEventListener('touchend', (e) => {
                 if (!isDragging) return;
                 isDragging = false;
-                touchEndX = e.changedTouches[0].screenX;
-                const diff = touchStartX - touchEndX;
-                if (diff > 50) nextSlide();
-                else if (diff < -50) prevSlide();
-                startInterval();
+                const diff = touchStartX - e.changedTouches[0].screenX;
+                const maxIdx = Math.max(0, currentReviews.length - getVisibleCount());
+                if (diff > 45) currentIndex = currentIndex >= maxIdx ? 0 : currentIndex + 1;
+                else if (diff < -45) currentIndex = currentIndex <= 0 ? maxIdx : currentIndex - 1;
+                updatePosition();
+                startAutoSlide();
             }, { passive: true });
         }
+
+        // 1. Instant cached render (only if cached from real API)
+        try {
+            const cachedRaw = localStorage.getItem(REVIEWS_CACHE_KEY);
+            if (cachedRaw) {
+                const cached = JSON.parse(cachedRaw);
+                if (Array.isArray(cached) && cached.length > 0) {
+                    renderReviews(cached);
+                }
+            }
+        } catch (e) {}
+
+        // 2. Fetch live Customer Reviews from Admin Supabase API
+        const apiBase = window.ADMIN_API_BASE_URL || ((window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 'http://localhost:5001/api' : 'https://admin.littiwale.co.in/api');
+        fetch(`${apiBase}/reviews/public?t=${Date.now()}`, { cache: 'no-store' })
+            .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+            .then(liveReviews => {
+                if (Array.isArray(liveReviews)) {
+                    try { localStorage.setItem(REVIEWS_CACHE_KEY, JSON.stringify(liveReviews)); } catch (e) {}
+                    renderReviews(liveReviews);
+                }
+            })
+            .catch(err => {
+                console.warn('Live customer reviews fetch fallback:', err.message);
+                if (carousel.children.length === 0) {
+                    reviewsSection.style.display = 'none';
+                }
+            });
     }
 
     document.addEventListener('littiWaleLocationSelected', function (e) {

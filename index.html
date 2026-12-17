@@ -227,7 +227,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
     <link rel="manifest" href="/manifest.json">
 
-    <link rel="stylesheet" href="css/style.css?v=20261216-menu-v4">
+    <link rel="stylesheet" href="css/style.css?v=20261217-rev-v1">
     <link rel="stylesheet" href="css/animations.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
@@ -531,27 +531,30 @@
 
 
     <!-- REVIEWS SECTION -->
-    <section id="reviews-section" class="reviews-section bg-light"
-        style="padding: 40px 0; overflow: hidden; position: relative;">
+    <section id="reviews-section" class="reviews-section lw-reviews-section"
+        style="padding: 48px 0; overflow: hidden; position: relative;">
         <div class="container text-center">
-            <h2 class="section-title">⭐ Rated 4.7 by 100+ happy customers</h2>
+            <h2 class="section-title">❤️ Love <span>from Customers</span></h2>
             <div class="divider"></div>
+            <p class="lw-reviews-subtitle">Real words &amp; 5★ experiences from food lovers across Barbil</p>
 
-            <div style="max-width: 800px; margin: 0 auto; overflow: hidden; touch-action: pan-y;">
-                <div id="reviews-carousel" style="display:flex; transition: transform 0.5s ease; width: 100%;">
-                    <!-- Reviews injected here -->
+            <div class="lw-reviews-shell">
+                <div class="lw-reviews-viewport">
+                    <div id="reviews-carousel" class="lw-reviews-track">
+                        <!-- Reviews injected dynamically from Admin CMS -->
+                    </div>
                 </div>
-                <div id="reviews-dots" style="text-align:center; margin-top:20px;">
-                    <!-- Dots injected here -->
+                <div id="reviews-dots" class="lw-reviews-dots">
+                    <!-- Dots injected dynamically -->
                 </div>
             </div>
 
-            <div style="margin-top: 30px; display:flex; justify-content:center; gap:30px; flex-wrap:wrap;">
-                <p style="font-size: 1.1rem; margin:0;">👉 <a href="https://g.page/r/CYlrxD6jO24cEAE/review"
+            <div style="margin-top: 28px; display:flex; justify-content:center; gap:24px; flex-wrap:wrap;">
+                <p style="font-size: 1rem; margin:0;">👉 <a href="https://g.page/r/CYlrxD6jO24cEAE/review"
                         target="_blank"
                         style="color:var(--primary-color); font-weight:bold; text-decoration:underline;">Review Cloud
                         Kitchen</a></p>
-                <p style="font-size: 1.1rem; margin:0;">👉 <a href="https://g.page/r/CWt0NauZrydZEAE/review"
+                <p style="font-size: 1rem; margin:0;">👉 <a href="https://g.page/r/CWt0NauZrydZEAE/review"
                         target="_blank" style="color:#4ade80; font-weight:bold; text-decoration:underline;">Review
                         Physical Outlet</a></p>
             </div>
@@ -1898,8 +1901,8 @@
         }
     </script>
 
-    <script src="js/main.js?v=20261216-menu-v4"></script>
-    <script src="js/restaurant-timing.js?v=20261216-menu-v4"></script>
+    <script src="js/main.js?v=20261217-rev-v1"></script>
+    <script src="js/restaurant-timing.js?v=20261217-rev-v1"></script>
 
     <div id="cart-toast"></div>
 </body>
